@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build: v120 -->
+<!-- build: v121 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -1417,7 +1417,7 @@ window.GoogleDrive = (() => {
 
 </script>
 <script>
-const _BUILD_VERSION = 'v120';
+const _BUILD_VERSION = 'v121';
 // airmapper-lib (burritojustice/airmapper-lib), shared with Airmapper: how a row picks its shape, CNNs or
 // lat / lon (geometryOf), and the switch from dots to shapes by zoom (autoZoom). Pinned to a commit, with
 // the same commit in vendor/airmapper-lib.js for when jsDelivr can't be reached.
@@ -5512,12 +5512,12 @@ let landCats = new Set(LAND_DEFAULT);
 const landColor = ['match', ['get', 'cat'], ...LAND_CATS.flatMap(([k, c]) => [k, c]), '#5F5E5A'];
 const MARSH_LAYERS = ['bp-lyr-marsh-fill', 'bp-lyr-marsh-pat', 'bp-lyr-marsh-water'];
 // the Coast Survey charts (v120): David Rumsey's scans, warped into map tiles by Allmaps from a georeference
-// (Allmaps reads the annotation from its URL). 1853: sf-blocks' own, fitted to 146 street corners; 1857: one
-// made in Allmaps in 2022 from 3 points, close but rough until sf-blocks has its own
+// (Allmaps reads the annotation from its URL). Both are sf-blocks' own, fitted to street corners: 1853 to 146,
+// 1857 to 338 (v121; it was a 3-point one made in Allmaps in 2022)
 const CHARTS = {
   c1853: { y: '1853', annotation: 'https://burritojustice.github.io/sf-blocks/data/georef/uscs-1853/annotation.json',
     page: 'https://www.davidrumsey.com/luna/servlet/detail/RUMSEY~8~1~2210~180022' },
-  c1857: { y: '1857', annotation: 'https://annotations.allmaps.org/images/33bfac893e1eb729',
+  c1857: { y: '1857', annotation: 'https://burritojustice.github.io/sf-blocks/data/georef/uscs-1857/annotation.json',
     page: 'https://www.davidrumsey.com/luna/servlet/detail/RUMSEY~8~1~239938~5512085' },
 };
 const chartTiles = k => `https://allmaps.xyz/{z}/{x}/{y}.png?url=${encodeURIComponent(CHARTS[k].annotation)}`;
