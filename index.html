@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build: v117 -->
+<!-- build: v118 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -1413,7 +1413,7 @@ window.GoogleDrive = (() => {
 
 </script>
 <script>
-const _BUILD_VERSION = 'v117';
+const _BUILD_VERSION = 'v118';
 // airmapper-lib (burritojustice/airmapper-lib), shared with Airmapper: how a row picks its shape, CNNs or
 // lat / lon (geometryOf), and the switch from dots to shapes by zoom (autoZoom). Pinned to a commit, with
 // the same commit in vendor/airmapper-lib.js for when jsDelivr can't be reached.
@@ -5722,7 +5722,7 @@ const HIST_QUIET = ['muni', 'osm', 'bike'];
 // Mission Bay's marsh (v116): sf-blocks' shoreline_marsh.geojson, loaded once the water is on. Shown with the
 // 1850–52 and 1853 water; older sf-blocks copies don't have the file, and then there's no marsh
 const MARSH_SURVEYS = ['1850–52', '1853'];
-const MARSH = { tint: '#D9DCB4', olive: '#6B6B2E', brown: 'rgba(122, 90, 46, 0.22)', waterEdge: '#1971C2', marshEdge: '#4C8C2B' };
+const MARSH = { tint: '#D9DCB4', olive: 'rgba(107, 107, 46, 0.4)', brown: 'rgba(122, 90, 46, 0.12)', waterEdge: '#1971C2', marshEdge: '#4C8C2B' };
 let marshLoaded = false, marshLoading = null;
 function loadMarsh() {
   marshLoading ||= SFBlocks.ready.then(reg => SFBlocks.json(reg.layers + 'shoreline_marsh.geojson'))
@@ -5730,17 +5730,17 @@ function loadMarsh() {
     .catch(err => { console.warn('[block-party] no Mission Bay marsh', err); });
   return marshLoading;
 }
-// the marsh's ruled lines: a tile of short olive dashes, staggered row to row; the close-up tile is wider apart,
-// with an extremely faint brown line ruled between the rows
+// the marsh's ruled lines: a tile of thin, light olive dashes, staggered row to row, on a clear ground (the tint is
+// its own layer underneath); the close-up tile is wider apart, with an extremely faint brown line between the rows
 function marshTile(gap, dash, faint) {
   const r = 2, w = dash * 4 * r, h = gap * 2 * r, c = document.createElement('canvas'); c.width = w; c.height = h;
-  const g = c.getContext('2d'); g.fillStyle = MARSH.tint; g.fillRect(0, 0, w, h); g.lineCap = 'round';
+  const g = c.getContext('2d'); g.lineCap = 'round';
   if (faint) {
-    g.strokeStyle = MARSH.brown; g.lineWidth = 0.8 * r; g.beginPath();
+    g.strokeStyle = MARSH.brown; g.lineWidth = 0.4 * r; g.beginPath();
     for (const y of [gap * 0.25 * r, gap * 1.25 * r]) { g.moveTo(0, y); g.lineTo(w, y); }
     g.stroke();
   }
-  g.strokeStyle = MARSH.olive; g.lineWidth = 1.1 * r; g.beginPath();
+  g.strokeStyle = MARSH.olive; g.lineWidth = 0.5 * r; g.beginPath();
   for (const [y, x0] of [[gap * 0.75 * r, dash * 0.3 * r], [gap * 1.75 * r, dash * 1.3 * r]])
     for (const x of [x0, x0 + dash * 2 * r]) { g.moveTo(x, y); g.lineTo(x + dash * 1.3 * r, y); }
   g.stroke();
