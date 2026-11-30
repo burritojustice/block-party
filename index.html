@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build: v119 -->
+<!-- build: v120 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -563,6 +563,9 @@ body.bp-full .map-wrap { position: fixed !important; inset: 0; height: 100vh; he
 .lyr-row > .lseg.flavor-seg { grid-column: 1 / -1 !important; justify-self: start; }
 .flavor-seg button { padding: 4px 8px; }
 .legend li.lg-has-box { position: relative; padding-left: 20px; }
+.chart-op { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #555; }
+.chart-op input { flex: 1; min-width: 80px; }
+.chart-op output { min-width: 3em; text-align: right; }
 .legend .lg-onoff { position: absolute; left: 0; top: 3px; margin: 0; width: 13px; height: 13px; cursor: pointer; }
 .legend li.lg-off > :not(.lg-onoff) { opacity: .45; }
 .legend tr[data-hl] { cursor: pointer; }
@@ -1068,6 +1071,7 @@ li.seg[tabindex]:focus-visible { outline: 3px solid #1C7ED6; outline-offset: 2px
         <li class="lg-shore lg-has-box" data-shore="1853" hidden><input type="checkbox" class="lg-onoff" data-lg-shore="1853" checked><span class="sw"><svg viewBox="0 0 24 12"><line x1="1" y1="6" x2="23" y2="6" stroke="#E8590C" stroke-width="2.2"/></svg><svg viewBox="0 0 16 16" class="dot"></svg></span><span></span></li>
         <li class="lg-shore lg-has-box" data-shore="1857" hidden><input type="checkbox" class="lg-onoff" data-lg-shore="1857" checked><span class="sw"><svg viewBox="0 0 24 12"><line x1="1" y1="6" x2="23" y2="6" stroke="#2F9E44" stroke-width="2.2"/></svg><svg viewBox="0 0 16 16" class="dot"></svg></span><span></span></li>
         <li id="lg-lyr-water1850" hidden><span class="sw"><svg viewBox="0 0 24 12"><rect width="24" height="12" rx="2" fill="#A6C8E0" class="lg-water1850"/></svg><svg viewBox="0 0 16 16" class="dot"></svg></span><span data-i18n="lgWater1850">Water in 1850–52</span></li>
+        <li id="lg-lyr-chart" hidden><span class="sw"><svg viewBox="0 0 24 12"><rect width="24" height="12" rx="2" fill="#E9DFC6"/><path d="M1 8 C6 5 10 10 15 6 S21 7 23 5" fill="none" stroke="#8C7A55" stroke-width="1.2"/></svg><svg viewBox="0 0 16 16" class="dot"></svg></span><span id="lg-chart-text"></span></li>
         <li id="lg-marsh" hidden><span class="sw"><svg viewBox="0 0 24 12"><rect width="24" height="12" rx="2" fill="#D9DCB4"/><path d="M3 3.5h7M14 3.5h7M8 8.5h7M19 8.5h3" stroke="#6B6B2E" stroke-width="1.2" stroke-linecap="round"/></svg><svg viewBox="0 0 16 16" class="dot"></svg></span><span data-i18n="lgMarsh">Marsh, Mission Bay</span></li>
         <li id="lg-marsh-edge" hidden><span class="sw"><svg viewBox="0 0 24 12"><line x1="1" y1="6" x2="23" y2="6" stroke="#4C8C2B" stroke-width="2.2"/></svg><svg viewBox="0 0 16 16" class="dot"></svg></span><span data-i18n="lgMarshEdge">Marsh edge, 1850–52</span></li>
         <li id="lg-bay-edge" hidden><span class="sw"><svg viewBox="0 0 24 12"><line x1="1" y1="6" x2="23" y2="6" stroke="#1971C2" stroke-width="2.2"/></svg><svg viewBox="0 0 16 16" class="dot"></svg></span><span data-i18n="lgBayEdge">Water's edge, 1853</span></li>
@@ -1413,7 +1417,7 @@ window.GoogleDrive = (() => {
 
 </script>
 <script>
-const _BUILD_VERSION = 'v119';
+const _BUILD_VERSION = 'v120';
 // airmapper-lib (burritojustice/airmapper-lib), shared with Airmapper: how a row picks its shape, CNNs or
 // lat / lon (geometryOf), and the switch from dots to shapes by zoom (autoZoom). Pinned to a commit, with
 // the same commit in vendor/airmapper-lib.js for when jsDelivr can't be reached.
@@ -1645,6 +1649,7 @@ const I18N = {
     shoreY1850: '1850–52', shoreY1853: '1853', shoreY1857: '1857', shoreAll: 'All', lgShoreY: 'Shoreline {y}',
     lyr_slr: 'Sea level rise', lyr_slrHint: '24″ and 66″ with a 100-year storm; SFPUC’s 108″ zone', slrBtn24: '24″', slrBtn66: '66″', slrBtn108: '108″',
     histQuiet: 'Turned off Muni, OSM paths and bike lanes so the shoreline shows. Turn them back on in the map key.',
+    lyr_chart: 'Coast Survey chart', lyr_chartHint: 'The engraved map, from David Rumsey', chartY1853: '1853', chartY1857: '1857', chartOpacity: 'Opacity', lgChartY: 'Coast Survey chart, {y}',
     lyr_water1850: 'Water in the 1850s', lyr_water1850Hint: 'Land made since then shows as water', lgWater1850: 'Water in 1850–52', lgWaterY: 'Water in {y}', lgMarsh: 'Marsh, Mission Bay', lgMarshEdge: 'Marsh edge, 1850–52', lgBayEdge: "Water's edge, 1853",
     lyr_slr24: 'Sea level rise 24″', lyr_slr24Hint: 'With a 100-year storm (66″ of water)', lgSlr24: 'Sea level rise 24″ + 100-year storm',
     lyr_slr66: 'Sea level rise 66″', lyr_slr66Hint: 'With a 100-year storm (108″ of water)', lgSlr66: 'Sea level rise 66″ + 100-year storm',
@@ -5336,7 +5341,7 @@ let basemapLabelIds = [], satOn = false;
 //   3D           buildings, when tilted
 //   labels       all of them, the basemap's (street and place names) included, so nothing above covers a name
 const LAYER_ORDER = [
-  ['shading', id => id === 'bp-place-lot-fill' || id === 'bp-pick-fill' || id === 'bp-near-fill' || id === 'bp-pick-hover-fill' || /^bp-drop-\d+-fill$/.test(id) || /^bp-area-.*-fill$/.test(id) || /^bp-water-over-/.test(id) || /^bp-lyr-slr\d+-fill$/.test(id) || ['bp-lyr-water1850', ...MARSH_LAYERS, 'bp-lyr-landuse-fill', 'bp-lyr-lands-fill', 'bp-lyr-buildings-fill'].includes(id)],
+  ['shading', id => id === 'bp-place-lot-fill' || id === 'bp-pick-fill' || id === 'bp-near-fill' || id === 'bp-pick-hover-fill' || /^bp-drop-\d+-fill$/.test(id) || /^bp-area-.*-fill$/.test(id) || /^bp-water-over-/.test(id) || /^bp-lyr-slr\d+-fill$/.test(id) || ['bp-chart', 'bp-lyr-water1850', ...MARSH_LAYERS, 'bp-lyr-landuse-fill', 'bp-lyr-lands-fill', 'bp-lyr-buildings-fill'].includes(id)],
   ['edges', id => id === CONTOUR_LINE || /^bp-lyr-slr\d+-line$/.test(id) || ['bp-lyr-shoreline', 'bp-lyr-curbs', 'bp-lyr-landuse-line', 'bp-adj-lots-casing', 'bp-adj-lots', 'bp-lyr-lands-line', 'bp-lyr-lands-park', 'bp-lyr-buildings-line'].includes(id)
     || /^bp-area-.*-(case|line)$/.test(id)],
   ['streets', id => ['bp-lyr-muni', 'bp-all', 'bp-lyr-osm', 'bp-lyr-osm-steps', 'bp-lyr-osm-hit', 'bp-lyr-bike', 'bp-lyr-bike-dash', 'bp-lyr-slow', 'bp-quiet', 'bp-oneway', 'bp-all-hit'].includes(id)],
@@ -5506,6 +5511,18 @@ const LAND_DEFAULT = LAND_CATS.filter(c => c[2]).map(c => c[0]);
 let landCats = new Set(LAND_DEFAULT);
 const landColor = ['match', ['get', 'cat'], ...LAND_CATS.flatMap(([k, c]) => [k, c]), '#5F5E5A'];
 const MARSH_LAYERS = ['bp-lyr-marsh-fill', 'bp-lyr-marsh-pat', 'bp-lyr-marsh-water'];
+// the Coast Survey charts (v120): David Rumsey's scans, warped into map tiles by Allmaps from a georeference
+// (Allmaps reads the annotation from its URL). 1853: sf-blocks' own, fitted to 146 street corners; 1857: one
+// made in Allmaps in 2022 from 3 points, close but rough until sf-blocks has its own
+const CHARTS = {
+  c1853: { y: '1853', annotation: 'https://burritojustice.github.io/sf-blocks/data/georef/uscs-1853/annotation.json',
+    page: 'https://www.davidrumsey.com/luna/servlet/detail/RUMSEY~8~1~2210~180022' },
+  c1857: { y: '1857', annotation: 'https://annotations.allmaps.org/images/33bfac893e1eb729',
+    page: 'https://www.davidrumsey.com/luna/servlet/detail/RUMSEY~8~1~239938~5512085' },
+};
+const chartTiles = k => `https://allmaps.xyz/{z}/{x}/{y}.png?url=${encodeURIComponent(CHARTS[k].annotation)}`;
+const CHART_OP_KEY = 'bp-chart-opacity';
+let chartOpacity = (() => { try { const v = +localStorage.getItem(CHART_OP_KEY); return v >= 0.2 && v <= 1 ? v : 0.85; } catch (e) { return 0.85; } })();
 const OVERLAYS = {
   // routes from a zoom before Close up; route numbers from Close up, with the checkbox in the map key
   muni:     { url: 'muni.geojson',     layers: ['bp-lyr-muni', 'bp-lyr-muni-label'], shift: { min: -1 } },
@@ -5528,13 +5545,14 @@ const OVERLAYS = {
   // one survey at a time (v114): 1853 and 1857 cover only the northeast waterfront
   // Mission Bay (v116): marsh between the 1850–52 and 1853 shores, with the 1853 water over it (sf-blocks
   // shoreline_marsh.geojson, loaded with the water)
+  chart: { raster: true, layers: ['bp-chart'], minzoom: 0, modes: [['off', 'lyrOff'], ['c1853', 'chartY1853'], ['c1857', 'chartY1857']] },
   water1850: { url: 'shoreline_water.geojson', layers: ['bp-lyr-water1850', ...MARSH_LAYERS], minzoom: 0,
     modes: [['off', 'lyrOff'], ['y1850', 'shoreY1850'], ['y1853', 'shoreY1853'], ['y1857', 'shoreY1857']] },
   schools:  { url: 'schools.geojson',  layers: ['bp-lyr-schools'] },
   stations: { url: 'stations.geojson', layers: ['bp-lyr-stations'] },
   health:   { url: 'health.geojson',   layers: ['bp-lyr-health'] },
 };
-const OVERLAY_DEFAULT = { muni: 'close', bike: 'close', slow: 'close', osm: 'paths', landuse: 'off', lands: 'close', schools: 'close', stations: 'close', health: 'close', shoreline: 'off', water1850: 'off', contours: 'off', hillshade: 'on' };
+const OVERLAY_DEFAULT = { muni: 'close', bike: 'close', slow: 'close', osm: 'paths', landuse: 'off', lands: 'close', schools: 'close', stations: 'close', health: 'close', shoreline: 'off', water1850: 'off', chart: 'off', contours: 'off', hillshade: 'on' };
 const overlayMode = { ...OVERLAY_DEFAULT };
 const overlayLoaded = new Set();
 const POI_LAYERS = ['bp-lyr-schools', 'bp-lyr-stations', 'bp-lyr-health'];
@@ -5552,7 +5570,7 @@ const LAYER_SECTIONS = [
   ['grpAround', ['muni', 'bike', 'slow', 'osm']],
   ['grpStreet', ['businesses', 'schools', 'stations', 'health', 'trees']],
   ['grpLand', ['landuse', 'lands', 'buildings', 'curbs']],
-  ['grpWater', ['shoreline', 'water1850', 'slr']],   // slr: one pill for slr24 / slr66 / slr108 (v112)
+  ['grpWater', ['chart', 'shoreline', 'water1850', 'slr']],   // slr: one pill for slr24 / slr66 / slr108 (v112)
   ['grpTerrain', ['contours', 'hillshade']],
   ['grpBasemap', ['basemap']],
 ];
@@ -5751,9 +5769,12 @@ function histOpacity() {
 const MARSH_SURVEYS = ['1850–52', '1853'];
 const MARSH = { tint: '#D9DCB4', olive: 'rgba(107, 107, 46, 0.4)', brown: 'rgba(122, 90, 46, 0.12)', tuft: 'rgba(107, 107, 46, 0.45)', waterEdge: '#1971C2', marshEdge: '#4C8C2B' };
 let marshLoaded = false, marshLoading = null;
+const marshOutside = new Set();   // surveys whose water outside the bay is in the marsh file (v120)
 function loadMarsh() {
   marshLoading ||= SFBlocks.ready.then(reg => SFBlocks.json(reg.layers + 'shoreline_marsh.geojson'))
-    .then(d => { map.getSource('lyr-marsh')?.setData(d); marshLoaded = true; updateOverlays(); })
+    .then(d => { map.getSource('lyr-marsh')?.setData(d); marshLoaded = true;
+      for (const f of d.features || []) if (f.properties.kind === 'outside') marshOutside.add(f.properties.survey);
+      applyOverlay('water1850'); updateOverlays(); })
     .catch(err => { console.warn('[block-party] no Mission Bay marsh', err); });
   return marshLoading;
 }
@@ -5859,6 +5880,10 @@ function addOverlayLayers(popup) {
     ['bp-lyr-landuse-fill', 'bp-lyr-lands-fill'].find(id => map.getLayer(id)) || landBelow);   // under today's land use and city land
   // Mission Bay's marsh (v116): a muddy tint, ruled olive lines from zoom 15 (faint brown lines and grass tufts from 17),
   // then the 1853 water over it so Mission Creek's channels show
+  map.addSource('chart', { type: 'raster', tiles: [chartTiles('c1853')], tileSize: 256, maxzoom: 19,
+    attribution: 'Coast Survey charts: <a href="https://www.davidrumsey.com/" target="_blank" rel="noopener">David Rumsey Map Collection</a> (CC BY-NC-SA), tiles by <a href="https://allmaps.org/" target="_blank" rel="noopener">Allmaps</a>' });
+  map.addLayer({ id: 'bp-chart', type: 'raster', source: 'chart', layout: { visibility: 'none' }, paint: { 'raster-opacity': chartOpacity, 'raster-fade-duration': 0 } },
+    map.getLayer('bp-lyr-water1850') ? 'bp-lyr-water1850' : landBelow);
   addMarshImages(); map.addSource('lyr-marsh', { type: 'geojson', data: EMPTY });
   const mBelow = ['bp-lyr-landuse-fill', 'bp-lyr-lands-fill'].find(id => map.getLayer(id)) || landBelow;
   map.addLayer({ id: 'bp-lyr-marsh-fill', type: 'fill', source: 'lyr-marsh', filter: ['==', ['get', 'kind'], 'marsh'], layout: { visibility: 'none' },
@@ -6032,10 +6057,22 @@ function applyOverlay(k) {
   }
   if (k === 'water1850' && map.getLayer('bp-lyr-water1850')) {
     const y = (SHORE_MODE[overlayMode.water1850] || ['1850–52'])[0];
-    map.setFilter('bp-lyr-water1850', ['==', ['get', 'survey'], y]);
-    for (const id of MARSH_LAYERS) if (map.getLayer(id)) map.setFilter(id, ['all', ['literal', MARSH_SURVEYS.includes(y)], ['==', ['get', 'kind'], id === 'bp-lyr-marsh-water' ? 'water' : 'marsh']]);
+    for (const id of MARSH_LAYERS) if (map.getLayer(id)) map.setFilter(id, ['all', ['literal', MARSH_SURVEYS.includes(y)], id === 'bp-lyr-marsh-water'
+      // the 1853 water in the bay, and (v120) this survey's water outside the bay, drawn instead of the whole water
+      // area so the bay's layers sit side by side: see-through over satellite, stacked they came out nearly solid
+      ? ['any', ['==', ['get', 'kind'], 'water'], ['all', ['==', ['get', 'kind'], 'outside'], ['==', ['get', 'survey'], y]]]
+      : ['==', ['get', 'kind'], 'marsh']]);
+    // the whole water area only when there's no water outside the bay for this survey (1857, or an older sf-blocks)
+    map.setFilter('bp-lyr-water1850', ['all', ['==', ['get', 'survey'], y], ['literal', !(MARSH_SURVEYS.includes(y) && marshOutside.has(y))]]);
     if (overlayMode.water1850 !== 'off') loadMarsh();
     const lab = $('lg-lyr-water1850')?.lastElementChild; if (lab) lab.textContent = t('lgWaterY', { y });
+  }
+  if (k === 'chart' && map.getSource('chart')) {
+    // one raster source; its tiles follow the chart picked (v120)
+    const c = CHARTS[overlayMode.chart];
+    if (c) { const tiles = chartTiles(overlayMode.chart), src = map.getSource('chart'); if (src.tiles?.[0] !== tiles) src.setTiles([tiles]); }
+    const lab = $('lg-chart-text'); if (lab) lab.textContent = c ? t('lgChartY', { y: c.y }) : '';
+    map.setPaintProperty('bp-chart', 'raster-opacity', chartOpacity);
   }
   if (k === 'landuse' && map.getLayer('bp-lyr-landuse-fill')) {
     map.setPaintProperty('bp-lyr-landuse-fill', 'fill-color', overlayMode.landuse === 'zoning' ? zoningColor : landuseColor);
@@ -6087,7 +6124,7 @@ function fetchLayer(k) {
     .catch(err => { delete layerFetches[k]; throw err; });
 }
 async function loadOverlay(k) {
-  if (overlayLoaded.has(k) || OVERLAYS[k].pmtiles || OVERLAYS[k].tiled) return;
+  if (overlayLoaded.has(k) || OVERLAYS[k].pmtiles || OVERLAYS[k].tiled || OVERLAYS[k].raster) return;
   overlayLoaded.add(k);
   try {
     const data = await fetchLayer(k);
@@ -11189,6 +11226,7 @@ function setupMapMenus() {
     muni: '<svg viewBox="0 0 26 16"><line x1="3" y1="8" x2="23" y2="8" stroke="#D9480F" stroke-opacity=".35" stroke-width="11" stroke-linecap="round"/><rect x="7" y="3.5" width="12" height="9" rx="2.5" fill="#D9480F"/></svg>',
     bike: '<svg viewBox="0 0 26 16"><line x1="2" y1="5" x2="24" y2="5" stroke="#1A7F37" stroke-width="3"/><line x1="2" y1="11" x2="24" y2="11" stroke="#1A7F37" stroke-width="1.6" stroke-dasharray="3 2.5"/></svg>',
     slow: '<svg viewBox="0 0 26 16"><line x1="3" y1="8" x2="23" y2="8" stroke="#2457D6" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="0.1 7"/></svg>',
+    osm: '<svg viewBox="0 0 26 16"><line x1="2" y1="6" x2="24" y2="6" stroke="#8A5A2B" stroke-width="2"/><line x1="2" y1="10" x2="24" y2="10" stroke="#8A5A2B" stroke-width="1.6" stroke-dasharray="1.5 2"/></svg>',
     landuse: '<svg viewBox="0 0 26 16"><rect x="1" y="2" width="8" height="12" fill="#E9C845" fill-opacity=".55"/><rect x="9" y="2" width="8" height="12" fill="#F0A04B" fill-opacity=".55"/><rect x="17" y="2" width="8" height="12" fill="#9C6FB6" fill-opacity=".55"/><rect x="1" y="2" width="24" height="12" fill="none" stroke="#8A8478" stroke-width=".6"/></svg>',
     lands: '<svg viewBox="0 0 26 16"><rect x="2" y="2" width="22" height="12" rx="2" fill="#8A5A00" fill-opacity=".12" stroke="#8A5A00" stroke-width="1.2"/></svg>',
     schools: '<svg viewBox="0 0 26 16"><rect x="6" y="1" width="14" height="14" rx="3.5" fill="#8A5A00"/><path d="M9 8.5 L13 5 L17 8.5 V12.5 H9Z" fill="#fff"/></svg>',
@@ -11196,6 +11234,7 @@ function setupMapMenus() {
     health: '<svg viewBox="0 0 26 16"><rect x="0.5" y="1.5" width="13" height="13" rx="3" fill="#0B7285"/><text x="7" y="11.5" font-size="9" font-weight="700" text-anchor="middle" fill="#fff">H</text><circle cx="20" cy="8" r="5.5" fill="#0B7285"/><path d="M20 5v6M17 8h6" stroke="#fff" stroke-width="1.8"/></svg>',
     shoreline: '<svg viewBox="0 0 26 16"><path d="M2 4 C8 6 12 2 24 5" fill="none" stroke="#1C7ED6" stroke-width="1.6"/><path d="M2 8 C8 10 12 6 24 9" fill="none" stroke="#E8590C" stroke-width="1.6"/><path d="M2 12 C8 14 12 10 24 13" fill="none" stroke="#2F9E44" stroke-width="1.6"/></svg>',
     water1850: '<svg viewBox="0 0 26 16"><rect width="26" height="16" rx="3" fill="#EEECE8"/><path d="M0 16 V7 C6 4 10 10 16 6 S24 8 26 5 V16Z" fill="#A6C8E0"/></svg>',
+    chart: '<svg viewBox="0 0 26 16"><rect width="26" height="16" rx="3" fill="#E9DFC6"/><path d="M0 11 C6 8 10 13 16 9 S24 10 26 8" fill="none" stroke="#8C7A55" stroke-width="1.2"/><path d="M4 3h7M14 5h6M6 13h5" stroke="#B3A27D" stroke-width="1"/></svg>',
     slr: '<svg viewBox="0 0 26 16"><rect x="1" y="2" width="24" height="12" rx="2" fill="#7048E8" fill-opacity=".18" stroke="#7048E8" stroke-width="1"/><path d="M1 10 C7 7 12 12 25 8" fill="none" stroke="#0B7285" stroke-width="1.6"/></svg>',
     slr24: '<svg viewBox="0 0 26 16"><rect x="2" y="2" width="22" height="12" rx="2" fill="#1971C2" fill-opacity=".25" stroke="#1971C2" stroke-width="1.2"/></svg>',
     slr66: '<svg viewBox="0 0 26 16"><rect x="2" y="2" width="22" height="12" rx="2" fill="#7048E8" fill-opacity=".25" stroke="#7048E8" stroke-width="1.2"/></svg>',
@@ -11231,7 +11270,9 @@ function setupMapMenus() {
     <div class="lseg" role="group" aria-label="${esc(t('bm3d'))}">${[['on', 'bm3dOn'], ['off', 'bm3dOff']].map(([v, l]) =>
       `<button type="button" data-flat="${v}" aria-pressed="${(v === 'off') === flatMap}">${esc(t(l))}</button>`).join('')}</div></div>`;
   const slrRow = () => row('slr', [['off', 'lyrOff'], ...SEA_KEYS.filter(s => OVERLAYS[s]).map(s => [s, 'slrBtn' + s.slice(3)])]);
-  const rowFor = k => k === 'basemap' ? basemapRow() : k === 'slr' ? slrRow() : k === 'contours' || k === 'hillshade' ? row(k, [['off', 'lyrOff'], ['on', 'lyrOn']]) : OVERLAYS[k].modes ? row(k, OVERLAYS[k].modes)
+  const chartRow = () => row('chart', OVERLAYS.chart.modes) + `<div class="lyr-row lyr-sub" data-chart-op-row><span></span><label class="chart-op">${esc(t('chartOpacity'))}
+    <input type="range" min="20" max="100" step="5" value="${Math.round(chartOpacity * 100)}" data-chart-op aria-label="${esc(t('chartOpacity'))}"><output>${Math.round(chartOpacity * 100)}%</output></label></div>`;
+  const rowFor = k => k === 'basemap' ? basemapRow() : k === 'slr' ? slrRow() : k === 'chart' ? chartRow() : k === 'contours' || k === 'hillshade' ? row(k, [['off', 'lyrOff'], ['on', 'lyrOn']]) : OVERLAYS[k].modes ? row(k, OVERLAYS[k].modes)
     : row(k, three) + (k === 'lands' ? chipsFold(k, landChips) : k === 'trees' ? chipsFold(k, treeChips()) : k === 'businesses' ? chipsFold(k, bizChips()) : '');
   // in sections; a layer sf-blocks adds later that isn't in one goes at the end
   const listed = new Set([...LAYER_SECTIONS.flatMap(([, ks]) => ks), ...SEA_KEYS]);
@@ -11239,6 +11280,12 @@ function setupMapMenus() {
     ['grpMore', Object.keys(OVERLAYS).filter(k => !listed.has(k))]].filter(([, ks]) => ks.length);
   setupMapMenusRows = () => { rowsEl.innerHTML = sections.map(([cap, ks]) => `<p class="areas-cap">${esc(t(cap))}</p>` + ks.map(rowFor).join('')).join(''); syncChipCounts(); syncSlrPill(); };
   setupMapMenusRows();
+  rowsEl.addEventListener('input', e => {
+    if (!('chartOp' in e.target.dataset)) return;
+    chartOpacity = +e.target.value / 100; e.target.nextElementSibling.textContent = e.target.value + '%';
+    try { localStorage.setItem(CHART_OP_KEY, String(chartOpacity)); } catch (err) { }
+    if (map.getLayer('bp-chart')) map.setPaintProperty('bp-chart', 'raster-opacity', chartOpacity);
+  });
   rowsEl.addEventListener('change', e => {
     setTimeout(syncChipCounts);
     if (e.target.dataset.land) setLandCats([...rowsEl.querySelectorAll('[data-land]:checked')].map(i => i.dataset.land));
