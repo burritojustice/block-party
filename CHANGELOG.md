@@ -2,6 +2,12 @@
 
 All changes are in `index.html` unless noted. `data/streets.json` and `scripts/build_data.py` are unchanged since v1.
 
+## v116
+
+- Water in the 1850s now shows Mission Bay's marsh: the space between the 1850–52 shore and the 1853 shore, from Steamboat Point to Pt. San Quentin. It's a muddy tint zoomed out, with ruled olive and brown lines from zoom 15 and grass tufts from 17, the way the Coast Survey engraved marsh. The 1853 water is drawn over it, so Mission Creek's channels show winding through to the lagoon.
+- In Mission Bay the 1850–52 and 1853 shorelines show together; downtown and out to Fort Mason they still show one survey at a time.
+- The marsh shows with the 1850–52 and 1853 water, not 1857, and has its own row in the map key. It comes from sf-blocks' new `shoreline_marsh` layer; until that's live there's no marsh.
+
 ## v115
 
 - **Ride moved to the map controls** on the right, as a bike button under ◎. It turns blue while you ride, with a blinking dot (yellow and still while paused). Tap it to show or hide the ride bar. The toolbar on phones is now just ☰ and Nearby.
