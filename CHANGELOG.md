@@ -2,6 +2,12 @@
 
 All changes are in `index.html` unless noted. `data/streets.json` and `scripts/build_data.py` are unchanged since v1.
 
+## v120
+
+- The Coast Survey charts as a map layer: Layers → Shoreline and sea level → Coast Survey chart, 1853 or 1857, with an opacity slider (remembered). They're David Rumsey's scans, warped into map tiles by Allmaps. 1853 uses sf-blocks' georeference (146 street corners); 1857 uses one made in Allmaps from 3 points, so it's close but rough until sf-blocks has its own. Credited to the David Rumsey Map Collection and Allmaps in the map's credits.
+- Over satellite, Mission Bay's marsh and water are see-through like the rest of the 1850s water. Its three layers were stacked, which came out nearly solid; they now sit side by side, using sf-blocks' water with the bay cut out (until that's live, the bay stays as it was).
+- The OSM paths row in Layers has its swatch (it showed "undefined").
+
 ## v119
 
 - One-way arrows have a box in the map key, remembered between visits. They turn off by themselves while the historic shoreline or water is on (freeways under the 1850s bay were thick with arrows); tick the box to bring them back.
