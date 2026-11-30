@@ -2,6 +2,10 @@
 
 All changes are in `index.html` unless noted. `data/streets.json` and `scripts/build_data.py` are unchanged since v1.
 
+## v118
+
+- The marsh's ruled lines are much lighter, so streets and the basemap show through: olive dashes 0.5 px wide at 40% from zoom 15 (they were 1.1 px and solid), drawn over the tint instead of repainting it. Zoomed in close, the brown line between them is 0.4 px at 12% (it was 0.8 px at 22%).
+
 ## v117
 
 - In Mission Bay, the 1853 shore is drawn in blue, so Mission Creek's channels stand out, and the 1850–52 shore (the marsh's upland edge) in green. Both have rows in the map key while the shoreline is on.
