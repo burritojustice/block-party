@@ -2,6 +2,12 @@
 
 All changes are in `index.html` unless noted. `data/streets.json` and `scripts/build_data.py` are unchanged since v1.
 
+## v122
+
+- Shoreline colors: 1850–52 is now violet and 1857 dark red (1853 stays orange), so they can't be confused with a marsh's edges, which are always green (marsh edge) and blue (water's edge).
+- Those edge colors come from each line's role in sf-blocks, not from being in Mission Bay, so Crissy Field and the Islais / Du Vrees Creek marsh will color the same way when they're added. In any marsh area, both of its surveys' shores show together.
+- The map key's marsh rows say "Marsh", "Marsh edge (earlier survey)" and "Water's edge (later survey)", since they'll cover more than Mission Bay.
+
 ## v121
 
 - The 1857 Coast Survey chart uses sf-blocks' new georeference, fitted to 338 street corners (3.7 m), instead of the 3-point one from Allmaps. It also keeps the bay and the shore in view; the old one cut the chart off at the waterline. Needs burritojustice/sf-blocks#81 to be live.
