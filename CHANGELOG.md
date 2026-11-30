@@ -2,6 +2,12 @@
 
 All changes are in `index.html` unless noted. `data/streets.json` and `scripts/build_data.py` are unchanged since v1.
 
+## v119
+
+- One-way arrows have a box in the map key, remembered between visits. They turn off by themselves while the historic shoreline or water is on (freeways under the 1850s bay were thick with arrows); tick the box to bring them back.
+- Over satellite, the 1850s water and Mission Bay's marsh are a little see-through (75%).
+- The salt marsh's grass tufts are back from zoom 17, small and light: 0.5 px at 45%, on every other dash.
+
 ## v118
 
 - The marsh's ruled lines are much lighter, so streets and the basemap show through: olive dashes 0.5 px wide at 40% from zoom 15 (they were 1.1 px and solid), drawn over the tint instead of repainting it. Zoomed in close, the brown line between them is 0.4 px at 12% (it was 0.8 px at 22%).

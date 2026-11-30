@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build: v118 -->
+<!-- build: v119 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -1050,7 +1050,7 @@ li.seg[tabindex]:focus-visible { outline: 3px solid #1C7ED6; outline-offset: 2px
         <li><span class="sw"><svg viewBox="0 0 24 12"></svg><svg viewBox="0 0 16 16" class="dot"><circle cx="8" cy="8" r="4" fill="#fff" stroke="#1E2340" stroke-width="2"/></svg></span><span data-i18n="lgEnds">Corners</span></li>
         <li><span class="sw"><svg viewBox="0 0 24 12"><line class="lg-other" x1="3" y1="6" x2="21" y2="6" stroke="#7D86B5" stroke-opacity=".6" stroke-width="2"/></svg><svg viewBox="0 0 16 16" class="dot"></svg></span><span data-i18n="lgOther">Other streets</span></li>
         <li id="lg-quiet" hidden><span class="sw"><svg viewBox="0 0 24 12"><line x1="3" y1="6" x2="21" y2="6" stroke="#B5179E" stroke-width="6" stroke-linecap="round"/></svg><svg viewBox="0 0 16 16" class="dot"></svg></span><span data-i18n="lgQuiet">Quiet street matches</span></li>
-        <li id="lg-oneway" hidden><span class="sw"><svg viewBox="0 0 24 12"><line x1="1" y1="6" x2="23" y2="6" stroke="#7D86B5" stroke-opacity=".6" stroke-width="2"/><path d="M15 6 l-6 -4 v8z" fill="#545B7F"/></svg><svg viewBox="0 0 16 16" class="dot"></svg></span><span data-i18n="lgOneway">One-way</span></li>
+        <li id="lg-oneway" hidden><label class="lg-toggle" data-i18n-title="lgOnewayTitle" title="One-way arrows (off by themselves while a historic layer is on)"><span class="sw"><svg viewBox="0 0 24 12"><line x1="1" y1="6" x2="23" y2="6" stroke="#7D86B5" stroke-opacity=".6" stroke-width="2"/><path d="M15 6 l-6 -4 v8z" fill="#545B7F"/></svg><svg viewBox="0 0 16 16" class="dot"></svg></span><span data-i18n="lgOneway">One-way</span><input autocomplete="off" type="checkbox" id="lg-oneway-on" checked></label></li>
         <li id="lg-lyr-muni" hidden><label class="lg-toggle" data-i18n-title="lgMuniNumsTitle" title="Show the route numbers on the map (there are a lot downtown)"><span class="sw"><svg viewBox="0 0 24 12"><line x1="2" y1="6" x2="22" y2="6" stroke="#D9480F" stroke-opacity=".3" stroke-width="10" stroke-linecap="round"/><line x1="2" y1="6" x2="22" y2="6" stroke="#7D86B5" stroke-opacity=".6" stroke-width="2"/></svg><svg viewBox="0 0 16 16" class="dot"></svg></span><span><span data-i18n="lgMuni">Muni routes</span>, <svg class="lg-shield" viewBox="0 0 16 12" aria-hidden="true"><rect x="0" y="1" width="16" height="10" rx="3" fill="#D9480F"/><text x="8" y="9" font-size="8" font-weight="700" text-anchor="middle" fill="#fff">14</text></svg> <span data-i18n="lgMuniNums">numbers</span></span><input autocomplete="off" type="checkbox" id="lg-muni-nums-check" checked></label></li>
         <li id="lg-lyr-bike" hidden><span class="sw"><svg viewBox="0 0 24 12"><line x1="1" y1="3" x2="23" y2="3" stroke="#1A7F37" stroke-width="3"/><line x1="1" y1="9.5" x2="23" y2="9.5" stroke="#1A7F37" stroke-width="1.6" stroke-dasharray="3 2.5"/></svg><svg viewBox="0 0 16 16" class="dot"></svg></span><span data-i18n="lgBike">Bike lanes (dashed: shared routes)</span></li>
         <li id="lg-lyr-osm" hidden><span class="sw"><svg viewBox="0 0 24 12"><line x1="1" y1="3.5" x2="23" y2="3.5" stroke="#8B5A2B" stroke-width="2.4" stroke-linecap="round"/><line x1="1" y1="9" x2="23" y2="9" stroke="#6B4423" stroke-width="3" stroke-dasharray="1.5 1.5"/></svg><svg viewBox="0 0 16 16" class="dot"></svg></span><span data-i18n="lgOsm">OSM paths (click to add)</span></li>
@@ -1413,7 +1413,7 @@ window.GoogleDrive = (() => {
 
 </script>
 <script>
-const _BUILD_VERSION = 'v118';
+const _BUILD_VERSION = 'v119';
 // airmapper-lib (burritojustice/airmapper-lib), shared with Airmapper: how a row picks its shape, CNNs or
 // lat / lon (geometryOf), and the switch from dots to shapes by zoom (autoZoom). Pinned to a commit, with
 // the same commit in vendor/airmapper-lib.js for when jsDelivr can't be reached.
@@ -1605,7 +1605,7 @@ const I18N = {
     quietCount: '{n} streets match', quietIntCount: '{n} intersections', quietCorners: 'Intersections',
     quiet_tee: 'T intersections', quiet_teeHint: 'Only three streets meet, like an alley off a street', quiet_skew: 'Streets meeting at an angle',
     quiet_skewHint: 'A corner sharper than {a}° between two streets', quietIntTip: '{legs} streets meet · sharpest corner {corner}°', quietNone: 'Pick at least one in the first group', quietHint: 'Matches show in magenta. Tap one to add it to your list.',
-    quietClear: 'Clear', lgQuiet: 'Quiet street matches', lgOneway: 'One-way',
+    quietClear: 'Clear', lgQuiet: 'Quiet street matches', lgOneway: 'One-way', lgOnewayTitle: 'One-way arrows (off by themselves while a historic layer is on)',
     north: 'north', south: 'south', east: 'east', west: 'west',
     dataNote: 'Street data from DataSF, Streets – Active and Retired, updated {date}.',
     typeMore: 'Keep typing to see more streets',
@@ -2734,6 +2734,11 @@ function setupForm() {
     try { localStorage.setItem(MUNI_NUMS_KEY, showMuniNums ? '1' : '0'); } catch (err) { }
     updateOverlays();
   });
+  $('lg-oneway-on').addEventListener('change', e => {
+    showOneway = e.target.checked; onewayForced = showOneway && histOn();
+    try { localStorage.setItem(ONEWAY_KEY, showOneway ? '1' : '0'); } catch (err) { }
+    updateOneway();
+  });
   $('lg-cross').checked = showCross;
   $('lg-cross').addEventListener('change', e => {
     showCross = e.target.checked;
@@ -3321,6 +3326,21 @@ let showMuniNums = (() => { try { return localStorage.getItem(MUNI_NUMS_KEY) !==
 let showCross = (() => { try { return localStorage.getItem(CROSS_KEY) !== '0'; } catch (e) { return true; } })();
 const CROSS_MAX = 3;      // more streets than this picked: cross streets stay off unless turned on (crossForced)
 let crossForced = false;
+// one-way arrows (v119): a box in the map key, saved; off by themselves while the historic shoreline or water is
+// on (freeways under the 1850s bay are thick with arrows), unless the box is ticked again then (onewayForced)
+const ONEWAY_KEY = 'bp-oneway';
+let showOneway = (() => { try { return localStorage.getItem(ONEWAY_KEY) !== '0'; } catch (e) { return true; } })();
+let onewayForced = false;
+const histOn = () => typeof overlayMode !== 'undefined' && (overlayMode.shoreline !== 'off' || overlayMode.water1850 !== 'off');
+const onewayOn = () => showOneway && (!histOn() || onewayForced);
+function updateOneway() {
+  if (typeof map === 'undefined' || !map || !map.getLayer('bp-oneway')) return;
+  if (!histOn()) onewayForced = false;
+  const on = onewayOn(), box = $('lg-oneway-on');
+  if (box && box.checked !== on) box.checked = on;
+  $('lg-oneway').classList.toggle('lg-off', !on);
+  map.setPaintProperty('bp-oneway', 'icon-opacity', on ? 0.8 : 0);
+}
 function updateCross() {
   if (typeof map === 'undefined' || !map || !map.getLayer('bp-context')) return;
   const many = state.checked.size > CROSS_MAX && !crossForced;
@@ -5403,6 +5423,7 @@ function setBasemap(sat) {
     for (const id of ['bp-lyr-bike', 'bp-lyr-bike-dash']) map.setPaintProperty(id, 'line-color', sat ? BIKE_COLOR.sat : BIKE_COLOR.map);
     map.setPaintProperty('bp-lyr-slow', 'line-color', sat ? SLOW_COLOR.sat : SLOW_COLOR.map);
   }
+  histOpacity();
   map.setPaintProperty('bp-all', 'line-color', sat ? '#FFFFFF' : '#7D86B5');
   map.setPaintProperty('bp-all', 'line-opacity', sat ? 0.5 : 0.45);
   document.querySelector('.lg-other').setAttribute('stroke', sat ? '#B8BCD6' : '#7D86B5');
@@ -5719,10 +5740,16 @@ function syncSlrPill() {
 }
 // the historic layers turn off Muni, OSM paths and bike lanes, the way their map-key boxes do, so they stay listed
 const HIST_QUIET = ['muni', 'osm', 'bike'];
+// over satellite the 1850s water and the marsh are a little see-through (v119)
+const HIST_SAT_OPACITY = 0.75;
+function histOpacity() {
+  for (const id of ['bp-lyr-water1850', 'bp-lyr-marsh-fill', 'bp-lyr-marsh-water']) if (map.getLayer(id)) map.setPaintProperty(id, 'fill-opacity', satOn ? HIST_SAT_OPACITY : 1);
+  if (map.getLayer('bp-lyr-marsh-pat')) map.setPaintProperty('bp-lyr-marsh-pat', 'fill-opacity', ['step', ['zoom'], 0, 15, satOn ? HIST_SAT_OPACITY : 1]);
+}
 // Mission Bay's marsh (v116): sf-blocks' shoreline_marsh.geojson, loaded once the water is on. Shown with the
 // 1850–52 and 1853 water; older sf-blocks copies don't have the file, and then there's no marsh
 const MARSH_SURVEYS = ['1850–52', '1853'];
-const MARSH = { tint: '#D9DCB4', olive: 'rgba(107, 107, 46, 0.4)', brown: 'rgba(122, 90, 46, 0.12)', waterEdge: '#1971C2', marshEdge: '#4C8C2B' };
+const MARSH = { tint: '#D9DCB4', olive: 'rgba(107, 107, 46, 0.4)', brown: 'rgba(122, 90, 46, 0.12)', tuft: 'rgba(107, 107, 46, 0.45)', waterEdge: '#1971C2', marshEdge: '#4C8C2B' };
 let marshLoaded = false, marshLoading = null;
 function loadMarsh() {
   marshLoading ||= SFBlocks.ready.then(reg => SFBlocks.json(reg.layers + 'shoreline_marsh.geojson'))
@@ -5732,6 +5759,7 @@ function loadMarsh() {
 }
 // the marsh's ruled lines: a tile of thin, light olive dashes, staggered row to row, on a clear ground (the tint is
 // its own layer underneath); the close-up tile is wider apart, with an extremely faint brown line between the rows
+// and a small, light grass tuft on every other dash (v119), the way the Coast Survey engraved salt marsh
 function marshTile(gap, dash, faint) {
   const r = 2, w = dash * 4 * r, h = gap * 2 * r, c = document.createElement('canvas'); c.width = w; c.height = h;
   const g = c.getContext('2d'); g.lineCap = 'round';
@@ -5744,6 +5772,14 @@ function marshTile(gap, dash, faint) {
   for (const [y, x0] of [[gap * 0.75 * r, dash * 0.3 * r], [gap * 1.75 * r, dash * 1.3 * r]])
     for (const x of [x0, x0 + dash * 2 * r]) { g.moveTo(x, y); g.lineTo(x + dash * 1.3 * r, y); }
   g.stroke();
+  if (faint) {
+    g.strokeStyle = MARSH.tuft; g.lineWidth = 0.5 * r; g.beginPath();
+    for (const [y, x0] of [[gap * 0.75 * r, dash * 0.3 * r], [gap * 1.75 * r, dash * 1.3 * r]]) {
+      const t = gap * 0.32 * r, x = x0 + dash * 0.65 * r;
+      g.moveTo(x - t * 0.45, y); g.lineTo(x - t * 0.7, y - t); g.moveTo(x, y); g.lineTo(x, y - t * 1.15); g.moveTo(x + t * 0.45, y); g.lineTo(x + t * 0.7, y - t);
+    }
+    g.stroke();
+  }
   return { img: g.getImageData(0, 0, w, h), r };
 }
 function addMarshImages() {
@@ -5821,7 +5857,7 @@ function addOverlayLayers(popup) {
   map.addLayer({ id: 'bp-lyr-water1850', type: 'fill', source: 'lyr-water1850', layout: { visibility: 'none' },
     paint: { 'fill-color': basemapWater(), 'fill-opacity': 1, 'fill-antialias': false } },
     ['bp-lyr-landuse-fill', 'bp-lyr-lands-fill'].find(id => map.getLayer(id)) || landBelow);   // under today's land use and city land
-  // Mission Bay's marsh (v116): a muddy tint, ruled olive lines from zoom 15 (faint brown lines between them from 17),
+  // Mission Bay's marsh (v116): a muddy tint, ruled olive lines from zoom 15 (faint brown lines and grass tufts from 17),
   // then the 1853 water over it so Mission Creek's channels show
   addMarshImages(); map.addSource('lyr-marsh', { type: 'geojson', data: EMPTY });
   const mBelow = ['bp-lyr-landuse-fill', 'bp-lyr-lands-fill'].find(id => map.getLayer(id)) || landBelow;
@@ -5831,6 +5867,7 @@ function addOverlayLayers(popup) {
     paint: { 'fill-pattern': ['step', ['zoom'], 'bp-marsh-1', 17, 'bp-marsh-2'], 'fill-opacity': ['step', ['zoom'], 0, 15, 1] } }, mBelow);
   map.addLayer({ id: 'bp-lyr-marsh-water', type: 'fill', source: 'lyr-marsh', filter: ['==', ['get', 'kind'], 'water'], layout: { visibility: 'none' },
     paint: { 'fill-color': basemapWater(), 'fill-opacity': 1, 'fill-antialias': false } }, mBelow);
+  if (satOn) setTimeout(histOpacity);
   map.addLayer({ id: 'bp-lyr-shoreline', type: 'line', source: 'lyr-shoreline', layout: { visibility: 'none', 'line-cap': 'round', 'line-join': 'round' },
     paint: { 'line-color': ['case', ['==', ['get', 'mission_bay'], true], ['match', ['get', 'survey'], '1853', MARSH.waterEdge, '1850–52', MARSH.marshEdge, '#868E96'],
       ['match', ['get', 'survey'], ...Object.entries(SHORE_COLORS).flat(), '#868E96']], 'line-opacity': 0.9,
@@ -6020,6 +6057,7 @@ function updateOverlays() {
   // one-way arrows: in the map key only from the zoom they draw at
   const ow = map.getLayer('bp-oneway');
   $('lg-oneway').hidden = !(ow && z >= ow.minzoom && map.getLayoutProperty('bp-oneway', 'visibility') !== 'none');
+  updateOneway();
   for (const k of Object.keys(OVERLAYS)) {
     const on = overlayMode[k] !== 'off' && !(OVERLAYS[k].pmtiles && !map.getSource('lyr-' + k)) && !(OVERLAYS[k].tiled && !map.getSource('tl-' + k));
     for (const id of OVERLAYS[k].layers) {
