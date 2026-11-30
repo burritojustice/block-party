@@ -2,6 +2,10 @@
 
 All changes are in `index.html` unless noted. `data/streets.json` and `scripts/build_data.py` are unchanged since v1.
 
+## v121
+
+- The 1857 Coast Survey chart uses sf-blocks' new georeference, fitted to 338 street corners (3.7 m), instead of the 3-point one from Allmaps. It also keeps the bay and the shore in view; the old one cut the chart off at the waterline. Needs burritojustice/sf-blocks#81 to be live.
+
 ## v120
 
 - The Coast Survey charts as a map layer: Layers → Shoreline and sea level → Coast Survey chart, 1853 or 1857, with an opacity slider (remembered). They're David Rumsey's scans, warped into map tiles by Allmaps. 1853 uses sf-blocks' georeference (146 street corners); 1857 uses one made in Allmaps from 3 points, so it's close but rough until sf-blocks has its own. Credited to the David Rumsey Map Collection and Allmaps in the map's credits.
