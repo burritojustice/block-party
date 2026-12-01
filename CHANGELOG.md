@@ -2,6 +2,15 @@
 
 All changes are in `index.html` unless noted. `data/streets.json` and `scripts/build_data.py` are unchanged since v1.
 
+## v126
+
+- **Nearby gives the same answer everywhere.** A block's card, the ◎ Nearby panel and its table now use one rule for "how near" and the same boundary on the map. Before, the panel tested areas at a single point and used a slightly wider "on this block" distance than the cards.
+- **One boundary at a time:** the how-near outline shows for the card, table row or starting place you focus, whenever Nearby is in use: a file is on, or the Nearby panel is open. It goes when Nearby closes.
+- **Curbs turn off under a Coast Survey chart,** since they draw road edges the 1850s didn't have. They come back when the chart goes.
+- **The map key has the basemap's boxes:** Places, Buildings and Addresses, kept in step with the ones in Layers.
+- **Clicking a picked block or corner on the map again removes its card,** instead of leaving an unchecked card and a dashed line.
+- **Closed cards keep their ×,** so you can clear one without opening it.
+
 ## v125
 
 - Airtable: a link to a view reads only the fields that view shows, the same as the view's Download CSV, so a "minimal" view comes in minimal. Fields that put rows on the map (wkt / geometry, cnn, latitude / longitude) are read even if the view hides them. Linked records come in as their names (and shapes), not all their fields. A link to a table with no view reads everything, as before.
