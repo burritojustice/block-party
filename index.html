@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build: v127 -->
+<!-- build: v128 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -1431,7 +1431,7 @@ window.GoogleDrive = (() => {
 
 </script>
 <script>
-const _BUILD_VERSION = 'v127';
+const _BUILD_VERSION = 'v128';
 // airmapper-lib (burritojustice/airmapper-lib), shared with Airmapper: how a row picks its shape, CNNs or
 // lat / lon (geometryOf), and the switch from dots to shapes by zoom (autoZoom). Pinned to a commit, with
 // the same commit in vendor/airmapper-lib.js for when jsDelivr can't be reached.
@@ -1522,7 +1522,10 @@ const SITES = {
     pageTitle: 'Pathfinder: find your block',
     logo: 'sites/pathfinder/civic-joy.png',
     features: { ride: false, history: false },
-    strings: { grpWater: 'Sea level rise' },
+    strings: {
+      grpWater: 'Sea level rise',
+      intro: 'Learn more about your street, your block, your neighborhood and city. Find San Francisco businesses, trees, bike lanes, street slope, land use, parcels and more!',
+    },
     files: [
       { url: 'sites/pathfinder/block-party-2026.csv', name: 'Block Parties 2026' },
       { url: 'sites/pathfinder/green-infrastructure.csv', name: 'Green Infrastructure' },

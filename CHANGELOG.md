@@ -2,6 +2,10 @@
 
 All changes are in `index.html` unless noted. `data/streets.json` and `scripts/build_data.py` are unchanged since v1.
 
+## v128
+
+- Pathfinder has its own intro: "Learn more about your street, your block, your neighborhood and city. Find San Francisco businesses, trees, bike lanes, street slope, land use, parcels and more!" Block Party's stays as it was.
+
 ## v127
 
 - **Cross streets show where they help you pick:** at the ends of streets you found by typing (up to three), and for the one street in focus, the card or block you're pointing at or last clicked. Streets you click on the map no longer all draw their cross streets, which got busy fast.
