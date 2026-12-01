@@ -2,6 +2,14 @@
 
 All changes are in `index.html` unless noted. `data/streets.json` and `scripts/build_data.py` are unchanged since v1.
 
+## v132
+
+- **Street sweeping on cards:** each side of the street with its schedule ("1st and 3rd Tuesday, 12 – 2 PM", "Every Friday, 6 – 8 AM") and when it's next swept: "Sweeping now · until 11 AM", "In 45 min", "Today in 2 hr", "Tomorrow 9 AM", "Thursday · in 2 days", "Next Tuesday · in 7 days", or a date further out. The countdown keeps time while the page is open. From sf-blocks' street sweeping layer (SF Public Works, DataSF).
+- **Closed cards always show sweeping that's under way or within 24 hours.**
+- **Intersection cards** list every street leading into the corner, folded to start, with the soonest sweeping beside the fold.
+- **Intersection cards have a Street View link,** next to the elevation, like streets.
+- The countdown doesn't know the city's holidays. A side that isn't swept on holidays says "Not on holidays".
+
 ## v131
 
 - **Nearby moved into the sidebar,** as a fold above the cards next to Copy / Save and Import. The ◎ Nearby button on the map opens it there. While the map is full screen and the cards are hidden, Nearby floats on the map as before.

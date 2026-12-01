@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build: v131 -->
+<!-- build: v132 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -683,6 +683,13 @@ summary::marker { font-size: 1.15em; }
 }
 .near-head { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; justify-content: space-between;
   margin: 12px 0 2px; padding-top: 10px; border-top: 2px solid var(--line); font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-soft); }
+/* v132: street sweeping */
+.sw-side { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin-bottom: 4px; }
+.sw-side b { font-weight: 700; min-width: 80px; }
+.sw-next { font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 999px; white-space: nowrap; }
+.sw-now { background: #FFE3E3; color: #9B1C1C; } .sw-soon { background: #FFF0C2; color: #6B4500; } .sw-later { background: #EEF0F6; color: #4A5072; }
+.sw-street { margin-bottom: 6px; } .sw-st { margin: 0 0 2px; font-weight: 700; } .sw-foot { display: block; font-size: 12px; }
+.seg-sum .sw-next { align-self: center; }
 .near-how { font-size: 12.5px; font-weight: 600; letter-spacing: 0; text-transform: none; margin-right: auto; }   /* v130 */
 .near-pick { display: inline-flex; gap: 6px; align-items: center; font-size: 12.5px; font-weight: 600; letter-spacing: 0; text-transform: none; }
 .near-pick select { font: inherit; font-weight: 600; padding: 2px 6px; border: 1.5px solid var(--ink); border-radius: 999px; background: #fff; max-width: 190px; }
@@ -1439,7 +1446,7 @@ window.GoogleDrive = (() => {
 
 </script>
 <script>
-const _BUILD_VERSION = 'v131';
+const _BUILD_VERSION = 'v132';
 // airmapper-lib (burritojustice/airmapper-lib), shared with Airmapper: how a row picks its shape, CNNs or
 // lat / lon (geometryOf), and the switch from dots to shapes by zoom (autoZoom). Pinned to a commit, with
 // the same commit in vendor/airmapper-lib.js for when jsDelivr can't be reached.
@@ -1777,7 +1784,14 @@ const I18N = {
     cardsAll: 'Open all', cardsFold: 'Compact', cvBtn: 'Compact cards show ▾', cvHint: 'On each closed card (up to 6; phones show the first 2):',
     cvSlope: 'Slope', cvHomes: 'Homes', cvBiz: 'Businesses', cvTrees: 'Trees', cvLen: 'Length', cvMuni: 'Muni', cvPeople: 'People', cvZone: 'Zoning', cvSup: 'Supervisor district', cvZip: 'ZIP code', cvHood: 'Neighborhood',
     sumSlope: '{pct}% slope', sumHomes: '{n} homes', sumBiz: '{n} biz', sumTrees: '{n} trees', sumMuni: 'Muni {r}', sumNoMuni: 'no Muni', sumPeople: '{n} people', sumLegs: '{n} streets meet',
-    streetView: 'Street View ↗', streetViewShort: 'Open ↗', street_view: 'Street View', gapRow: 'Gap', gapFrom: '{street} at {corner}',
+    streetView: 'Street View ↗',
+    swTitle: 'Street sweeping', swNone: 'No sweeping listed', swSource: 'SF Public Works', swNoHolidays: 'Not on holidays · SF Public Works',
+    swAnd: 'and', swDays: 'Sunday,Monday,Tuesday,Wednesday,Thursday,Friday,Saturday', swOrd: '1st,2nd,3rd,4th,5th',
+    swEvery: 'Every {day}', swNth: '{nth} {day}', swHolidayRow: 'Holidays, {time}',
+    swNow: 'Sweeping now · until {until}', swInMin: 'In {m} min', swTodayHM: 'Today in {h} hr {m} min', swTodayH: 'Today in {h} hr',
+    swTomorrow: 'Tomorrow {time}', swThisDay: '{day} · in {n} days', swNextDay: 'Next {day} · in {n} days', swOnDate: '{day} {date} · in {n} days',
+    swSide: '{side} side', swLeft: 'Left side', swRight: 'Right side', swStreets: '{n} streets', swChip: 'Sweeping: {when}',
+    swDir_North: 'North', swDir_South: 'South', swDir_East: 'East', swDir_West: 'West', swDir_NorthEast: 'Northeast', swDir_NorthWest: 'Northwest', swDir_SouthEast: 'Southeast', swDir_SouthWest: 'Southwest', streetViewShort: 'Open ↗', street_view: 'Street View', gapRow: 'Gap', gapFrom: '{street} at {corner}',
     bizCatNote: 'Kinds come from each business’s self-reported NAICS code, which is sometimes wrong.',
     sinceAge: 'Here since {d} · {age}', sinceOnly: 'Here since {d}', ageYears: '{n} years', ageMonths: '{n} months', ageNew: 'new this month',
     meTitle: 'Where am I? (then ◎ Nearby → Near me)', meFound: 'Found you. Open Nearby and pick “Near me” to see what’s around.',
@@ -4224,9 +4238,10 @@ const CardView = (() => {
   const LABELS = { slope: 'cvSlope', homes: 'cvHomes', biz: 'cvBiz', trees: 'cvTrees', len: 'cvLen', muni: 'cvMuni', people: 'cvPeople', zone: 'cvZone', sup: 'cvSup', zip: 'cvZip', hood: 'cvHood' };
   const isCompact = s => !all && state.results.length > 1 && s.cnn !== open;
   function sumHTML(s) {
-    if (isInt(s)) return `<div class="seg-sum"><span class="sv">${esc(t('sumLegs', { n: (s.legs || []).length || (s.streets || []).length }))}</span><span class="caret">▸</span></div>`;
+    // v132: street sweeping within 24 hours always shows on a closed card
+    if (isInt(s)) return `<div class="seg-sum"><span class="sv">${esc(t('sumLegs', { n: (s.legs || []).length || (s.streets || []).length }))}</span>${Sweep.soonHTML(s)}<span class="caret">▸</span></div>`;
     const out = vals.map(k => VALS[k] && VALS[k](s)).filter(Boolean);
-    return `<div class="seg-sum">${out.map(v => `<span class="sv">${esc(v)}</span>`).join('')}<span class="caret">▸</span></div>`;
+    return `<div class="seg-sum">${out.map(v => `<span class="sv">${esc(v)}</span>`).join('')}${Sweep.soonHTML(s)}<span class="caret">▸</span></div>`;
   }
   // a route's cards start with their place along it
   const orderTag = s => { if (!state.route || state.results.length < 2) return ''; const i = state.results.indexOf(s); return i < 0 ? '' : `<span class="ord">${i + 1}</span>`; };
@@ -4276,7 +4291,8 @@ function intCardHTML(i) {
       <dt>${esc(t('zip'))}</dt><dd>${esc(i.zip)}</dd>
       <dt>${esc(t('nhood'))}</dt><dd>${hoodsHTML(i)}</dd>
       ${censusFacts(i)}
-      <dt>${esc(t('elevation'))}</dt><dd data-elev="${i.cnn}">${esc(elev)}</dd>
+      <dt>${esc(t('elevation'))}</dt><dd data-elev="${i.cnn}">${esc(elev)} · <a href="${esc(streetViewUrl(i))}" target="_blank" rel="noopener" class="sv-link">${esc(t('streetView'))}</a></dd>
+      ${Sweep.row(i)}
       ${transitFacts(i)}
       ${parcelFacts(i)}
       ${tileFacts(i, 'trees')}
@@ -4377,6 +4393,7 @@ function cardHTML(s) {
       ${censusFacts(s)}
       <dt>${esc(t('length'))}</dt><dd>${esc(t('ft', { n: fmtFt(s.len) }))} · <a href="${esc(streetViewUrl(s))}" target="_blank" rel="noopener" class="sv-link">${esc(t('streetView'))}</a></dd>
       <dt>${esc(t('slope'))}</dt><dd data-slope="${s.cnn}">${slopeHTML(s)}</dd>
+      ${Sweep.row(s)}
       ${transitFacts(s)}
       ${parcelFacts(s)}
       ${tileFacts(s, 'trees')}
@@ -6604,6 +6621,115 @@ function decodeMVT(buf, wantLayer) {
    sf-blocks lists them in data/tiles/index.json (region.json "tiles"), each with a stats file. A layer shows
    in Layers ▾ only if sf-blocks has it. Trees and businesses also give card rows, read from the same tiles
    at their detail zoom (like Parcels): trees by CNN, businesses by address on this block. */
+// v132: street sweeping on cards, from sf-blocks' street_sweeping tiles (DataSF yhqp-riqs): each side's schedule and
+// when it's next swept. A row is one side on one weekday: weekday, fromhour / tohour (0–24), week1–5 (which of the
+// month's weekdays), holidays (1 = swept on holidays too), blockside / cnnrightleft. Times are the viewer's clock.
+const Sweep = (() => {
+  const cache = new Map(), pend = new Map();
+  const DAY = { Sun: 0, Mon: 1, Tues: 2, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+  const hh = h => (+h % 12) || 12, ap = h => (+h % 24) < 12 ? 'AM' : 'PM';
+  const span = (a, b) => ap(a) === ap(b) ? `${hh(a)} – ${hh(b)} ${ap(b)}` : `${hh(a)} ${ap(a)} – ${hh(b)} ${ap(b)}`;
+  const andList = xs => xs.length < 2 ? xs.join('') : xs.slice(0, -1).join(', ') + ' ' + t('swAnd') + ' ' + xs[xs.length - 1];
+  const dayName = d => t('swDays').split(',')[d];
+  // rows with the same weeks and hours share one line: "Every Monday, Wednesday and Friday, 6 – 8 AM"
+  function rulesText(rows) {
+    const by = new Map();
+    for (const p of rows) { const k = p.weekday === 'Holiday' ? 'H|' + p.fromhour + '|' + p.tohour : [1, 2, 3, 4, 5].map(n => +p['week' + n]).join('') + '|' + p.fromhour + '|' + p.tohour;
+      if (!by.has(k)) by.set(k, []); by.get(k).push(p); }
+    return [...by.values()].map(ps => ps[0].weekday === 'Holiday' ? ruleText(ps[0]) : ruleText(ps[0], andList(ps.map(p => dayName(DAY[p.weekday])))));
+  }
+  function ruleText(p, days) {
+    if (p.weekday === 'Holiday') return t('swHolidayRow', { time: span(p.fromhour, p.tohour) });
+    const w = [1, 2, 3, 4, 5].filter(n => +p['week' + n]), d = days || dayName(DAY[p.weekday]);
+    const when = w.length === 5 ? t('swEvery', { day: d }) : t('swNth', { nth: andList(w.map(n => t('swOrd').split(',')[n - 1])), day: d });
+    return `${when}, ${span(p.fromhour, p.tohour)}`;
+  }
+  // the next sweeping by this row (or the one going on now), within ten weeks
+  function nextOf(p, now) {
+    if (!(p.weekday in DAY)) return null;
+    const day = DAY[p.weekday], base = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    for (let d = 0; d < 70; d++) {
+      const dt = new Date(base.getFullYear(), base.getMonth(), base.getDate() + d);
+      if (dt.getDay() !== day || !+p['week' + Math.ceil(dt.getDate() / 7)]) continue;
+      const a = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate(), +p.fromhour), b = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate(), +p.tohour);
+      if (b > now) return { a, b };
+    }
+    return null;
+  }
+  const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const timeOf = d => d.getMinutes() ? `${hh(d.getHours())}:${String(d.getMinutes()).padStart(2, '0')} ${ap(d.getHours())}` : `${hh(d.getHours())} ${ap(d.getHours())}`;
+  // how soon, in words: now / within 24 hours (soon) / later
+  function when(n, now = new Date()) {
+    if (!n) return null;
+    if (n.a <= now) return { cls: 'now', text: t('swNow', { until: timeOf(n.b) }), ms: 0 };
+    const ms = n.a - now, min = Math.round(ms / 60000), days = Math.round((new Date(n.a.getFullYear(), n.a.getMonth(), n.a.getDate()) - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5);
+    const soon = ms < 864e5 ? 'soon' : 'later';
+    if (min < 60) return { cls: soon, text: t('swInMin', { m: min }), ms };
+    if (days === 0) { const h = Math.floor(min / 60), m = min % 60; return { cls: soon, text: h < 3 && m ? t('swTodayHM', { h, m }) : t('swTodayH', { h: Math.round(min / 60) }), ms }; }
+    if (days === 1) return { cls: soon, text: t('swTomorrow', { time: timeOf(n.a) }), ms };
+    if (days < 7) return { cls: soon, text: t('swThisDay', { day: dayName(n.a.getDay()), n: days }), ms };
+    if (days === 7) return { cls: soon, text: t('swNextDay', { day: dayName(n.a.getDay()), n: days }), ms };
+    return { cls: soon, text: t('swOnDate', { day: dayName(n.a.getDay()).slice(0, 3), date: ymd(n.a), n: days }), ms };
+  }
+  const sideKey = p => p.cnnrightleft + '|' + (p.blockside || '');
+  const sideName = p => p.blockside ? t('swSide', { side: t('swDir_' + p.blockside) }) : t(p.cnnrightleft === 'L' ? 'swLeft' : 'swRight');
+  // a street's rows, read once
+  function load(s) {
+    if (cache.has(s.cnn) || pend.has(s.cnn) || !Tiles.hasData('sweeping')) return;
+    pend.set(s.cnn, Tiles.rows('sweeping', s, 40).then(fs => {
+      const seen = new Set(), rows = [];
+      for (const f of fs) if (+f.p.cnn === s.cnn) { const k = f.p.blocksweepid ?? JSON.stringify(f.p); if (!seen.has(k)) { seen.add(k); rows.push(f.p); } }
+      cache.set(s.cnn, rows);
+    }).catch(e => { console.warn('[block-party] sweeping', e); cache.set(s.cnn, []); }).finally(() => { pend.delete(s.cnn); renderSoon(); }));
+  }
+  let rt = null; const renderSoon = () => { clearTimeout(rt); rt = setTimeout(render, 80); };
+  const streetsOf = s => isInt(s) ? [...new Map((Logic.db.segsAtNode.get(s.cnn) || []).filter(Logic.eligible).map(b => [b.cnn, b])).values()] : [s];
+  // each side of a street: its rules and the next sweeping
+  function sides(st, now) {
+    const by = new Map();
+    for (const p of cache.get(st.cnn) || []) { const k = sideKey(p); if (!by.has(k)) by.set(k, { name: sideName(p), rules: [], holidays: false, next: null }); const g = by.get(k);
+      g.rules.push(p); if (+p.holidays) g.holidays = true; const n = nextOf(p, now); if (n && (!g.next || n.a < g.next.a)) g.next = n; }
+    return [...by.values()].map(g => ({ ...g, rules: g.rules.sort((a, b) => (DAY[a.weekday] ?? 9) - (DAY[b.weekday] ?? 9) || a.fromhour - b.fromhour) }));
+  }
+  const chip = (w, attrs) => w ? `<span class="sw-next sw-${w.cls}" ${attrs}>${esc(w.text)}</span>` : '';
+  function sidesHTML(st, now) {
+    return sides(st, now).map(g => `<div class="sw-side"><b>${esc(g.name)}</b><span>${rulesText(g.rules).map(esc).join('; ')}</span>${chip(when(g.next, now), `data-sw="${st.cnn}" data-sw-k="${esc(g.name)}"`)}</div>`).join('');
+  }
+  // the card row: a street's sides; a corner's streets, folded
+  function row(s) {
+    if (isPiece(s) || !Tiles.hasData('sweeping')) return '';
+    const sts = streetsOf(s); sts.forEach(load);
+    if (sts.some(st => !cache.has(st.cnn))) return `<dt>${esc(t('swTitle'))}</dt><dd><span class="wait-inline">${esc(t('checking'))}</span></dd>`;
+    const now = new Date(), any = sts.filter(st => (cache.get(st.cnn) || []).length);
+    if (!any.length) return `<dt>${esc(t('swTitle'))}</dt><dd class="muted">${esc(t('swNone'))}</dd>`;
+    const foot = `<span class="muted sw-foot">${esc(t(sts.some(st => (cache.get(st.cnn) || []).some(p => !+p.holidays)) ? 'swNoHolidays' : 'swSource'))}</span>`;
+    if (!isInt(s)) return `<dt>${esc(t('swTitle'))}</dt><dd>${sidesHTML(s, now)}${foot}</dd>`;
+    const soonest = soon(s);
+    const body = any.map(st => `<div class="sw-street"><p class="sw-st">${esc(P(st.street))} <span class="muted">${esc(P(st.f))} – ${esc(P(st.t))}</span></p>${sidesHTML(st, now)}</div>`).join('') + foot;
+    return `<dt>${esc(t('swTitle'))}</dt><dd>${foldDD(esc(t('swStreets', { n: any.length })) + (soonest ? ' ' + chip(soonest, `data-sw="${s.cnn}" data-sw-k="*"`) : ''), body, 'sweep-' + s.cnn)}</dd>`;
+  }
+  // the soonest sweeping on a card's streets, if it's now or within 24 hours (closed cards show it)
+  function soon(s, now = new Date()) {
+    if (isPiece(s) || !Tiles.hasData('sweeping')) return null;
+    let best = null;
+    for (const st of streetsOf(s)) { load(st); for (const g of sides(st, now)) if (g.next && (!best || g.next.a < best.a)) best = g.next; }
+    const w = when(best, now); return w && w.ms < 864e5 ? w : null;
+  }
+  function soonHTML(s) { const w = soon(s); return w ? chip({ ...w, text: t('swChip', { when: w.text }) }, `data-sw="${s.cnn}" data-sw-k="*" data-sw-chip`) : ''; }
+  // the countdowns keep time while the page is open
+  setInterval(() => {
+    const now = new Date();
+    for (const el of document.querySelectorAll('[data-sw]')) {
+      const c = el.dataset.sw, k = el.dataset.swK, s = state.results.find(r => String(r.cnn) === c) || Logic.item(+c); if (!s) continue;
+      let w;
+      if (k === '*') w = soon(s, now);
+      else { const g = sides(isInt(s) ? s : s, now).find(x => x.name === k); w = g && when(g.next, now); }
+      if (!w) { el.remove(); continue; }
+      el.className = `sw-next sw-${w.cls}`; el.textContent = 'swChip' in el.dataset ? t('swChip', { when: w.text }) : w.text;
+    }
+  }, 60000);
+  return { row, soon, soonHTML, ruleText, when, nextOf };
+})();
 const TILE_SETS = {
   trees:      { set: 'street_trees', modes: 'three' },
   businesses: { set: 'businesses',   modes: 'three' },
@@ -6643,7 +6769,10 @@ function bizExprs() {
 const BIZ_ALL_KEY = 'bp-biz-all';
 let bizAll = (() => { try { return localStorage.getItem(BIZ_ALL_KEY) === '1'; } catch (e) { return false; } })();
 let treeGenera = null, bizCats = new Set(['food', 'retail', 'services', 'other']);
+// v132: tile sets read only for cards (no map layer): street sweeping
+const DATA_SETS = { sweeping: 'street_sweeping' };
 const Tiles = (() => {
+  const dataMeta = new Map(), metaOf = k => meta.get(k) || dataMeta.get(k);
   const meta = new Map(), stats = new Map(), readers = new Map(), tiles = new Map(), cache = new Map(), pending = new Map(), sea = new Map();
   const KX = 111320 * Math.cos(37.76 * Math.PI / 180), KY = 110540;
   let dir = '';
@@ -6659,7 +6788,7 @@ const Tiles = (() => {
   const streetKey = s => (s || '').toUpperCase().replace(/\b0+(\d)/g, '$1').split(' ').filter(w => !/^(ST|AVE?|BLVD|WAY|DR|CT|PL|TER|LN|RD|ALY|CIR|HWY|PARK|PLZ|EXPY|WALK|STWY|TUNL)$/.test(w)).join(' ');
   // points of one layer near a block, at the layer's detail zoom, in metres
   function tile(k, x, y) {
-    const m = meta.get(k), z = m.detailzoom || 15, key = k + '/' + x + '/' + y;
+    const m = metaOf(k), z = m.detailzoom || 15, key = k + '/' + x + '/' + y;
     if (!tiles.has(key)) tiles.set(key, readers.get(k).getZxy(z, x, y).then(r => !r ? [] :
       decodeMVT(new Uint8Array(r.data), m.layer).map(f => {
         const [px, py] = f.rings[0] ? f.rings[0][0] : [0, 0];
@@ -6669,7 +6798,7 @@ const Tiles = (() => {
     return tiles.get(key);
   }
   async function near(k, s, padM) {
-    const z = meta.get(k).detailzoom || 15;
+    const z = metaOf(k).detailzoom || 15;
     const xs = s.coords.map(c => c[0]), ys = s.coords.map(c => c[1]);
     const x0 = Math.floor(tx(Math.min(...xs) - padM / KX, z)), x1 = Math.floor(tx(Math.max(...xs) + padM / KX, z));
     const y0 = Math.floor(ty(Math.max(...ys) + padM / KY, z)), y1 = Math.floor(ty(Math.min(...ys) - padM / KY, z));
@@ -6721,6 +6850,7 @@ const Tiles = (() => {
   }
   return {
     has: k => meta.has(k),
+    hasData: k => dataMeta.has(k), rows: (k, s, padM) => near(k, s, padM), dataMeta: k => dataMeta.get(k),
     meta: k => meta.get(k),
     stats: k => stats.get(k),
     asOf: k => { const m = meta.get(k); return m && (m.year && m.year !== 'current' ? m.year : m.retrieved); },
@@ -6739,6 +6869,10 @@ const Tiles = (() => {
           OVERLAYS[k] = { tiled: dir + m.file, layers: [], modes: c.modes === 'onoff' ? [['off', 'lyrOff'], ['close', 'lyrOn']] : null,
             zooms: { close, always, label: close + 1 } };
           OVERLAY_DEFAULT[k] = c.default || 'off'; overlayMode[k] = overlayMode[k] || OVERLAY_DEFAULT[k];
+        }
+        for (const [k, id] of Object.entries(DATA_SETS)) {
+          const m = index.layers.find(l => l.id === id);
+          if (m && m.format === 'pmtiles') { dataMeta.set(k, m); readers.set(k, new pmtiles.PMTiles(SFBlocks.url(dir + m.file))); }
         }
         for (const [k, c] of Object.entries(SEA_SETS)) {
           const m = index.layers.find(l => l.id === c.set); if (!m) continue;
