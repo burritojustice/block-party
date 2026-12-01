@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build: v125 -->
+<!-- build: v126 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -513,6 +513,9 @@ body.bp-full .map-wrap { position: fixed !important; inset: 0; height: 100vh; he
 .legend li > span:last-child, .legend li summary > span:not(.sw) { min-width: 0; overflow-wrap: anywhere; }
 .legend li:has(.lg-toggle) { display: block; }
 .legend .lg-toggle { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+/* v126: the basemap's places, buildings and addresses, from the key */
+.legend li.lg-bm { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-top: 4px; padding-top: 6px; border-top: 1px solid rgba(30, 35, 64, .12); }
+.legend li.lg-bm .lg-bm-name { font-weight: 600; } .legend li.lg-bm label { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
 .legend .lg-shield { width: 16px; height: 12px; vertical-align: -1px; }
 .legend .lg-toggle input:disabled { opacity: .45; }
 .legend .lg-toggle input { width: 14px; height: 14px; margin: 0 0 0 auto; accent-color: var(--pool); flex: none; }
@@ -742,7 +745,8 @@ summary::marker { font-size: 1.15em; }
 .seg .ord { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 5px; margin-right: 6px; border-radius: 11px; background: var(--ink); color: #fff; font-size: 12px; font-weight: 800; vertical-align: 2px; }
 .seg-sum { display: none; }
 li.seg.compact { padding-top: 8px; padding-bottom: 8px; cursor: pointer; }
-li.seg.compact .tags, li.seg.compact .facts, li.seg.compact .profile, li.seg.compact .seg-btns, li.seg.compact .kind { display: none; }
+li.seg.compact .tags, li.seg.compact .facts, li.seg.compact .profile, li.seg.compact .seg-btns > :not(.remove-btn), li.seg.compact .kind { display: none; }
+li.seg.compact .seg-btns { flex: none; margin-left: 6px; }   /* v126: × stays on closed cards */
 li.seg.compact .seg-top { align-items: center; }
 li.seg.compact .seg-name { font-size: 16px; }
 li.seg.compact .seg-between { font-size: 13px; }
@@ -1088,6 +1092,7 @@ li.seg[tabindex]:focus-visible { outline: 3px solid #1C7ED6; outline-offset: 2px
         <li id="lg-lyr-slr66" hidden><span class="sw"><svg viewBox="0 0 24 12"><rect x="1" y="1" width="22" height="10" rx="2" fill="#7048E8" fill-opacity=".25" stroke="#7048E8"/></svg><svg viewBox="0 0 16 16" class="dot"></svg></span><span data-i18n="lgSlr66">Sea level rise 66″ + 100-year storm</span></li>
         <li id="lg-lyr-slr108" hidden><span class="sw"><svg viewBox="0 0 24 12"><line x1="1" y1="6" x2="23" y2="6" stroke="#0B7285" stroke-width="2"/></svg><svg viewBox="0 0 16 16" class="dot"></svg></span><span data-i18n="lgSlr108">Sea level rise 108″ zone (edge)</span></li>
         <li id="lg-contours" hidden><span class="sw"><svg viewBox="0 0 24 12"><rect class="lg-contour-bg" width="24" height="12" rx="2" fill="#E2DFDA"/><path class="lg-contour" d="M1 8 C7 2 15 11 23 4" fill="none" stroke="#FFFFFF" stroke-width="1.5"/></svg><svg viewBox="0 0 16 16" class="dot"></svg></span><span id="lg-contours-text"></span></li>
+        <li id="lg-basemap" class="lg-bm"><span class="lg-bm-name" data-i18n="grpBasemap">Basemap</span><label><input autocomplete="off" type="checkbox" data-lg-bm="pois" checked><span data-i18n="lgBmPois">Places</span></label><label><input autocomplete="off" type="checkbox" data-lg-bm="buildings" checked><span data-i18n="lgBmBuildings">Buildings</span></label><label><input autocomplete="off" type="checkbox" data-lg-bm="addresses" checked><span data-i18n="lgBmAddresses">Addresses</span></label></li>
       </ul>
       <ul id="lg-areas" class="lg-areas"></ul>
       <p class="legend-hint" data-i18n="lgHint">Tap any street to add it.</p>
@@ -1426,7 +1431,7 @@ window.GoogleDrive = (() => {
 
 </script>
 <script>
-const _BUILD_VERSION = 'v125';
+const _BUILD_VERSION = 'v126';
 // airmapper-lib (burritojustice/airmapper-lib), shared with Airmapper: how a row picks its shape, CNNs or
 // lat / lon (geometryOf), and the switch from dots to shapes by zoom (autoZoom). Pinned to a commit, with
 // the same commit in vendor/airmapper-lib.js for when jsDelivr can't be reached.
@@ -1669,7 +1674,7 @@ const I18N = {
     btnAreas: 'Areas', areasElected: 'Elected districts', areasSpecial: 'Special districts', areasSpecialNote: '(not elected)',
     areasAdmin: 'Administrative', areasAdminLater: 'ZIP codes are on the cards; a map layer later.', areasShow: 'Show',
     areasPop: 'Population', areasPopHint: '2020 Census', aDensity: 'Density', area_cblk: 'Blocks', area_ctract: 'Tracts',
-    aNoneHint: 'With borders only, there has to be a line', aColors: 'Colors', grpBasemap: 'Basemap', bmPois: 'Places (shops, restaurants, landmarks)', bmBuildings: 'Buildings (the basemap\'s outlines)',
+    aNoneHint: 'With borders only, there has to be a line', aColors: 'Colors', grpBasemap: 'Basemap', lgBmPois: 'Places', lgBmBuildings: 'Buildings', lgBmAddresses: 'Addresses', bmPois: 'Places (shops, restaurants, landmarks)', bmBuildings: 'Buildings (the basemap\'s outlines)',
     bizRetail: 'Retail', bizServices: 'Services', recTree: 'Street tree', recTreeId: 'Tree {id}', recSpecies: 'Species', recGenus: 'Genus', recTrunk: 'Trunk', recStatus: 'Status',
     recPlanted: 'Planted', recSite: 'Site', recCare: 'Cared for by', recAddress: 'Address', recCnn: 'Block (CNN)', recOwner: 'Owner', recMail: 'Mail to', recLicense: 'License',
     recIndustry: 'Industry', recSince: 'Here since', recHidden: 'Hidden unless Show all: {kind}', recBizN: '{n} businesses here', recSource: 'Source: {src}', chipsShown: '{n} of {of} kinds shown', chipsShownN: '{n} of {of} kinds · {total}', treesTotal: '{n} trees',
@@ -2750,6 +2755,7 @@ function setupForm() {
     try { localStorage.setItem(MUNI_NUMS_KEY, showMuniNums ? '1' : '0'); } catch (err) { }
     updateOverlays();
   });
+  $('legend').addEventListener('change', e => { if (e.target.dataset.lgBm) setBasemapHide(e.target.dataset.lgBm, !e.target.checked); });   // v126
   $('lg-oneway-on').addEventListener('change', e => {
     showOneway = e.target.checked; onewayForced = showOneway && histOn();
     try { localStorage.setItem(ONEWAY_KEY, showOneway ? '1' : '0'); } catch (err) { }
@@ -5654,7 +5660,21 @@ const BASEMAP_KEY = 'bp-basemap-hide';
 let basemapHide = (() => { try { return JSON.parse(localStorage.getItem(BASEMAP_KEY)) || {}; } catch (e) { return {}; } })();
 // the basemap's places and buildings, hidden by the Basemap checkboxes; places and colored land also under
 // population density when "Hide parks and places" is on
+// v126: one change for the Layers menu's basemap boxes and the key's (buildings take addresses with them)
+function setBasemapHide(k, hide) {
+  basemapHide[k] = hide;
+  if (k === 'buildings') basemapHide.addresses = hide;
+  try { localStorage.setItem(BASEMAP_KEY, JSON.stringify(basemapHide)); } catch (err) { }
+  applyBasemap();
+}
+function syncBasemapBoxes() {
+  for (const el of document.querySelectorAll('[data-lg-bm], [data-bmhide]')) {
+    const k = el.dataset.lgBm || el.dataset.bmhide;
+    el.checked = k === 'shields' ? basemapHide.shields === false : !basemapHide[k];
+  }
+}
 function applyBasemap() {
+  syncBasemapBoxes();
   if (!mapReady && !(map && map.getStyle())) return;
   const quiet = Areas.densityShown() && areaMode.quietBase === 'on';
   for (const l of map.getStyle().layers) {
@@ -8051,7 +8071,7 @@ const Drops = (() => {
     files.splice(i, 1);
     FeatCards.dropFile(f.id);
     try { NearbyView.dropFile(f.id); } catch (e) { }
-    if (extentFor && !files.some(x => x.on)) showExtent(null);
+    if (extentFor && !files.some(x => x.on) && !NearbyView.inUse()) showExtent(null);
     if (ready) { for (const l of ids(f)) if (map.getLayer(l)) map.removeLayer(l); for (const x of ['drop-' + f.id, 'drop-' + f.id + '-lab', 'drop-' + f.id + '-dot']) if (map.getSource(x)) map.removeSource(x); }
     renderMenu(); changed();
   }
@@ -8193,23 +8213,72 @@ const Drops = (() => {
   }
   // what "nearby" covers around a card, drawn on the map: the blocks counted, the area, or the radius
   let extentFor = null;
-  function extentOf(s) {
-    if (nearMode.by === 'blocks') return blocksOut(s, nearMode.steps).map(({ b }) => ({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: b.coords } }));
-    if (nearMode.by === 'ablk') return (ablkOf(s) || []).map(n => Areas.geom('ablk', n)).filter(Boolean).map(g => ({ type: 'Feature', properties: {}, geometry: g }));
-    if (nearMode.by === 'area') {
-      const k = areaKey(); if (!Areas.loaded(k)) return [];
-      return withAdj(k, (Areas.of(k, s) || []).map(a => a.name)).map(n => Areas.geom(k, n)).filter(Boolean).map(g => ({ type: 'Feature', properties: {}, geometry: g }));
-    }
-    // a band of the radius around the block (or a circle around the corner): the hull of circles at its vertices
-    const R = nearMode.radius, pts = [];
-    for (const [x, y] of (isInt(s) ? [[s.x, s.y]] : s.coords).map(toM)) for (let a = 0; a < 32; a++) pts.push([x + R * Math.cos(a * Math.PI / 16), y + R * Math.sin(a * Math.PI / 16)]);
+  // v126: ONE rule for every Nearby: cards, the ◎ Nearby panel and its table, and the boundary on the map. `it` is a
+  // street or corner, or a stand-in for a place ({ cnn: 'nb:…', coords | kind 'int' + x, y | ll }); rule() gives the
+  // boundary (extent), a lon/lat box to look in, and test(c) for a candidate c = { sh: shape(), segs?, nodes? }
+  const feat_ = g => ({ type: 'Feature', properties: {}, geometry: g });
+  const ringsOf = g => g.type === 'Polygon' ? [g.coordinates[0]] : g.type === 'MultiPolygon' ? g.coordinates.map(p => p[0]) : [];
+  const boxLL = (ms, pad) => { const b = bbOf(ms); return [(b[0] - pad) / KX, (b[1] - pad) / KY, (b[2] + pad) / KX, (b[3] + pad) / KY]; };
+  const baseOf = it => isInt(it) ? [toM([it.x, it.y])] : it.coords && it.coords.length ? it.coords.map(toM) : [toM(it.ll)];
+  const standIn = it => typeof it.cnn === 'string' && it.cnn.startsWith('nb:');
+  function areasOfIt(k, it) {
+    if (!standIn(it)) return (Areas.of(k, it) || []).map(a => a.name);
+    return [...new Set(baseOf(it).flatMap(([x, y]) => Areas.areasAt(k, x / KX, y / KY)))];
+  }
+  function hull(base, R) {
+    const pts = [];
+    for (const [x, y] of base) for (let a = 0; a < 32; a++) pts.push([x + R * Math.cos(a * Math.PI / 16), y + R * Math.sin(a * Math.PI / 16)]);
     pts.sort((p, q) => p[0] - q[0] || p[1] - q[1]);
     const cross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]), lo = [], hi = [];
     for (const p of pts) { while (lo.length >= 2 && cross(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); }
     for (const p of [...pts].reverse()) { while (hi.length >= 2 && cross(hi[hi.length - 2], hi[hi.length - 1], p) <= 0) hi.pop(); hi.push(p); }
     const ring = [...lo.slice(0, -1), ...hi.slice(0, -1)].map(([x, y]) => [x / KX, y / KY]); ring.push(ring[0]);
-    return [{ type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [ring] } }];
+    return { type: 'Polygon', coordinates: [ring] };
   }
+  function rule(it, how = nearMode, k = areaKey()) {
+    if (!it) return { ready: false };
+    if (how.by === 'blocks') {
+      const blocks = blocksOut(it, how.steps).map(({ b, k }) => { const m = b.coords.map(toM); return { b, k, m, bb: bbOf(m) }; });
+      return { ready: true, box: boxLL(blocks.flatMap(x => x.m), DROP_ON_M), extent: blocks.map(({ b }) => feat_({ type: 'LineString', coordinates: b.coords })),
+        test(c) {
+          let best = null;
+          for (const { b, k, m, bb } of blocks) {
+            if (best && best.k <= k) continue;
+            // by CNN: the block itself, or an intersection at either end of it; else within DROP_ON_M of it
+            const on = c.segs || c.nodes ? !!((c.segs && c.segs.has(b.cnn)) || (c.nodes && (c.nodes.has(b.fn) || c.nodes.has(b.tn))))
+              : bbNear(c.sh.bb, bb, DROP_ON_M) && dist(m, c.sh) <= DROP_ON_M;
+            if (on) best = { k, b };
+          }
+          if (!best) return null;
+          const node = c.nodes && !(c.segs && c.segs.has(best.b.cnn)) ? [...c.nodes].find(n => n === it.cnn || n === best.b.fn || n === best.b.tn) : null;
+          const where = node != null && node === it.cnn ? t('dropAtCorner')
+            : node != null ? t(best.k ? 'dropAtIntAway' : 'dropAtInt', { name: intName(Logic.item(node)), n: best.k })
+            : best.b.cnn === it.cnn ? t('dropOn')
+            : best.k === 0 ? t('dropOnStreet', { street: P(best.b.street) }) : t(best.k === 1 ? 'dropAround' : 'dropAway', { street: P(best.b.street), n: best.k });
+          return { d: best.k, where };
+        } };
+    }
+    if (how.by === 'ablk') {
+      const mine = ablkOf(standIn(it) ? { ll: baseOf(it).map(([x, y]) => [x / KX, y / KY])[0] } : it, how.ring); if (!mine) return { ready: false };
+      const set = new Set(mine), gs = mine.map(n => Areas.geom('ablk', n)).filter(Boolean);
+      return { ready: true, box: boxLL(gs.flatMap(ringsOf).flat().map(toM), 12), extent: gs.map(feat_),
+        test: c => { const n = inAblk(c.sh.ll, set); return n ? { d: 0, where: t('dropAblk', { b: n }) } : null; } };
+    }
+    if (how.by === 'area') {
+      if (!Areas.loaded(k)) return { ready: false };
+      const names = withAdj(k, areasOfIt(k, it)), gs = names.map(n => Areas.geom(k, n)).filter(Boolean);
+      return { ready: true, box: gs.length ? boxLL(gs.flatMap(ringsOf).flat().map(toM), 0) : boxLL(baseOf(it), 0), extent: gs.map(feat_),
+        test: c => { const got = new Set(c.sh.ll.flatMap(([lo, la]) => Areas.areasAt(k, lo, la))); const n = names.find(a => got.has(a)); return n ? { d: 0, where: n } : null; } };
+    }
+    const R = how.radius, base = baseOf(it), bb = bbOf(base), line = base.length > 1 ? base : [base[0], base[0]];
+    return { ready: true, box: boxLL(base, R), extent: [feat_(hull(base, R))],
+      test(c) {
+        if (!bbNear(c.sh.bb, bb, R)) return null;
+        const d = (c.segs && c.segs.has(it.cnn)) || (c.nodes && c.nodes.has(it.cnn)) ? 0 : dist(line, c.sh);
+        return d <= R ? { d, where: d < 1 ? t('dropOn') : t('dropM', { m: Math.round(d) }) } : null;
+      } };
+  }
+  function extentOf(s) { const r = rule(s); return r.ready ? r.extent : []; }
   let extentForce = false;   // Nearby shows its area even with no files on
   // a card's How near outline goes when the card does
   function syncExtent() { if (extentFor && !extentForce && !state.results.some(r => r.cnn === extentFor.cnn && state.checked.has(r.cnn))) showExtent(null); }
@@ -8223,7 +8292,8 @@ const Drops = (() => {
       map.addLayer({ id: 'bp-near-line', type: 'line', source: 'near-extent', paint: { 'line-color': '#1C7ED6', 'line-width': ['case', ['==', ['geometry-type'], 'LineString'], 9, 2], 'line-opacity': ['case', ['==', ['geometry-type'], 'LineString'], 0.4, 0.8], 'line-dasharray': [2, 1.5] } });
       arrangeLayers();
     }
-    extentFor = s && (extentForce || files.some(f => f.on)) ? s : null;
+    // v126: one boundary at a time, for what's in focus, whenever Nearby is in use (a file on, or the ◎ panel open)
+    extentFor = s && (extentForce || files.some(f => f.on) || NearbyView.inUse()) ? s : null;
     map.getSource('near-extent').setData({ type: 'FeatureCollection', features: extentFor ? extentOf(extentFor) : [] });
   }
   function setNear(k, v) {
@@ -8324,48 +8394,12 @@ const Drops = (() => {
     }
     return [...out.values()];
   }
+  // a file's rows near a card, by the one rule
+  const candOf = x => ({ sh: x._sh, segs: x._cnns ? x._segs : null, nodes: x._cnns ? x._nodes : null });
   function hitsFor(f, s) {
+    const r = rule(s); if (!r.ready) return null;
     const hits = [];
-    if (nearMode.by === 'blocks') {
-      // on one of the blocks: its CNN, or (no CNN column) within DROP_ON_M of its centerline or a polygon over it
-      const blocks = blocksOut(s, nearMode.steps).map(({ b, k }) => { const m = b.coords.map(toM); return { b, k, m, bb: bbOf(m) }; });
-      for (const x of f.feats) {
-        let best = null;
-        for (const { b, k, m, bb } of blocks) {
-          if (best && best.k <= k) continue;
-          // by CNN: the block itself, or an intersection at either end of it
-          const on = x._cnns ? x._segs.has(b.cnn) || x._nodes.has(b.fn) || x._nodes.has(b.tn) : bbNear(x._sh.bb, bb, DROP_ON_M) && dist(m, x._sh) <= DROP_ON_M;
-          if (on) best = { k, b };
-        }
-        if (!best) continue;
-        const node = x._cnns && !x._segs.has(best.b.cnn) ? [...x._nodes].find(n => n === s.cnn || n === best.b.fn || n === best.b.tn) : null;
-        const where = node === s.cnn ? t('dropAtCorner')
-          : node != null ? t(best.k ? 'dropAtIntAway' : 'dropAtInt', { name: intName(Logic.item(node)), n: best.k })
-          : best.b.cnn === s.cnn ? t('dropOn')
-          : best.k === 0 ? t('dropOnStreet', { street: P(best.b.street) }) : t(best.k === 1 ? 'dropAround' : 'dropAway', { street: P(best.b.street), n: best.k });
-        hits.push({ d: best.k, p: x.properties, where });
-      }
-    } else if (nearMode.by === 'ablk') {
-      const mine = ablkOf(s); if (!mine) return null;
-      const set = new Set(mine);
-      for (const x of f.feats) { const n = inAblk(x._sh.ll, set); if (n) hits.push({ d: 0, p: x.properties, where: t('dropAblk', { b: n }) }); }
-    } else if (nearMode.by === 'area') {
-      const k = areaKey(), mine = Areas.loaded(k) ? withAdj(k, (Areas.of(k, s) || []).map(a => a.name)) : null;
-      if (!mine) return null;
-      for (const x of f.feats) {
-        const names = new Set(x._sh.ll.flatMap(([lo, la]) => Areas.areasAt(k, lo, la)));
-        const n = mine.find(a => names.has(a));
-        if (n) hits.push({ d: 0, p: x.properties, where: n });
-      }
-    } else {
-      const R = nearMode.radius, blk = isInt(s) ? [toM([s.x, s.y])] : s.coords.map(toM), bb = bbOf(blk);
-      const line = blk.length > 1 ? blk : [blk[0], blk[0]];
-      for (const x of f.feats) {
-        if (!bbNear(x._sh.bb, bb, R)) continue;
-        const d = x._cnns && (x._segs.has(s.cnn) || x._nodes.has(s.cnn)) ? 0 : dist(line, x._sh);
-        if (d <= R) hits.push({ d, p: x.properties, where: d < 1 ? t('dropOn') : t('dropM', { m: Math.round(d) }) });
-      }
-    }
+    for (const x of f.feats) { const h = r.test(candOf(x)); if (h) hits.push({ ...h, p: x.properties }); }
     return hits.sort((a, b) => a.d - b.d);
   }
   function near(s) {
@@ -8592,7 +8626,7 @@ const Drops = (() => {
       paint: { 'icon-color': '#FFD43B', 'icon-halo-color': '#1E2340', 'icon-halo-width': 1.5 } });
     wire(popup); for (const f of files) if (!map.getSource('drop-' + f.id)) addLayers(f); }
   return { add, addURL, addRows: (name, rows, url, src, extra) => { const f = addText('', name, url, rows, src || 'search'); if (f && extra) { Object.assign(f, extra); renderMenu(); } return !!f; },
-    removeNow: id => remove(id), relocate, syncExtent: () => syncExtent(), combineWKT, urls, listRows, nearPicker, setNearFrom, showExtent, withAdj: (k, n) => withAdj(k, n), parseCSV, focus, focusedId: () => focusId, items, blocksOut: (s, k) => blocksOut(s, k), ablkOf: (it, r) => ablkOf(it, r), inAblk: (l, set) => inAblk(l, set), areaKey: () => areaKey(), get nearMode() { return nearMode; }, nearOptions, fileColor: fid => (files.find(x => x.id === fid) || {}).color, fileName: fid => { const f = files.find(x => x.id === fid); return f ? shown(f) : ''; }, setupUI, show, cards: FeatCards, picked: s => FeatCards.facts(s), reset: () => { nearMode = { ...NEAR_DEFAULT }; try { localStorage.removeItem(NEAR_KEY); } catch (e) { } renderMenu(); }, facts, text, areaNames, pointIds, onMap: mapReady_, files: () => files };
+    removeNow: id => remove(id), relocate, syncExtent: () => syncExtent(), rule: (it, how, k) => rule(it, how, k), combineWKT, urls, listRows, nearPicker, setNearFrom, showExtent, withAdj: (k, n) => withAdj(k, n), parseCSV, focus, focusedId: () => focusId, items, blocksOut: (s, k) => blocksOut(s, k), ablkOf: (it, r) => ablkOf(it, r), inAblk: (l, set) => inAblk(l, set), areaKey: () => areaKey(), get nearMode() { return nearMode; }, nearOptions, fileColor: fid => (files.find(x => x.id === fid) || {}).color, fileName: fid => { const f = files.find(x => x.id === fid); return f ? shown(f) : ''; }, setupUI, show, cards: FeatCards, picked: s => FeatCards.facts(s), reset: () => { nearMode = { ...NEAR_DEFAULT }; try { localStorage.removeItem(NEAR_KEY); } catch (e) { } renderMenu(); }, facts, text, areaNames, pointIds, onMap: mapReady_, files: () => files };
 })();
 /* ---------- the map key's checkboxes and category highlights ----------
    A checkbox on every row that can be turned off: layers (back to their last setting), area sets, your
@@ -8980,6 +9014,16 @@ const NearbyView = (() => {
   }
   const bboxM = (ms, pad) => { const b = [Infinity, Infinity, -Infinity, -Infinity]; for (const [x, y] of ms) { b[0] = Math.min(b[0], x); b[1] = Math.min(b[1], y); b[2] = Math.max(b[2], x); b[3] = Math.max(b[3], y); }
     return [(b[0] - pad) / KX, (b[1] - pad) / KY, (b[2] + pad) / KX, (b[3] + pad) / KY]; };
+  // a place as the shared rule reads it: points, a line, or polygons, in meters, plus up to ~60 lon/lat samples
+  function candOf(c) {
+    if (c._c) return c._c;
+    const polys = c.polys || [], m = c.m || (c.ll ? [toM(c.ll)] : []);
+    const all = polys.length ? polys.flatMap(p => p.flat()) : m;
+    const bb = all.reduce((b, [x, y]) => [Math.min(b[0], x), Math.min(b[1], y), Math.max(b[2], x), Math.max(b[3], y)], [Infinity, Infinity, -Infinity, -Infinity]);
+    const ll = all.filter((_, i) => i % Math.max(1, Math.ceil(all.length / 60)) === 0).map(([x, y]) => [x / KX, y / KY]);
+    const sh = { pts: !polys.length && m.length === 1 ? m : [], lines: !polys.length && m.length > 1 ? [m] : [], polys, bb, ll };
+    return (c._c = { sh, segs: c.segs && c.segs.size ? c.segs : null, nodes: c.nodes && c.nodes.size ? c.nodes : null });
+  }
   const contactOf = props => Object.entries(props || {}).filter(([k, v]) => CONTACT.test(k) && v != null && v !== '' && typeof v !== 'object').map(([, v]) => String(v)).join(' · ');
 
   // ---- the lists
@@ -9044,7 +9088,6 @@ const NearbyView = (() => {
     }
     return bs;
   }
-  const HOW_WORDS = k => t(k === 0 ? 'dropOn' : k === 1 ? 'nbAround' : 'nbBlocksAway', { n: k });
   // public contacts for districts (sf-blocks reference/cultural-districts/contacts.csv), by name
   let districtContacts = null;
   async function contactsFor() {
@@ -9075,42 +9118,15 @@ const NearbyView = (() => {
         d: null, where: (r.hoods || []).join(' / '), contact: g.people.map(p => [p.name, p.email].filter(Boolean).join(' ')).join(' · ') });
       return out;
     }
-    // the places to test: everything near enough to bother with
-    let region, words;
-    if (how.by === 'blocks') {
-      const tg = targetOf(pl); if (!tg) return out;
-      const segs = Drops.blocksOut(tg, how.steps).map(({ b, k }) => ({ b, k, m: b.coords.map(toM) }));
-      region = bboxM(segs.flatMap(s => s.m), ON_M);
-      words = cand => {
-        let best = null;
-        for (const s of segs) {
-          const on = cand.segs || cand.nodes ? (cand.segs && cand.segs.has(s.b.cnn)) || (cand.nodes && (cand.nodes.has(s.b.fn) || cand.nodes.has(s.b.tn)))
-            : cand.m.some(v => ptLine(v, s.m) <= ON_M) || (cand.polys || []).some(p => p[0] && s.m.some(v => inRing(v, p[0])));
-          if (on && (!best || s.k < best)) best = s.k + 0.0001;
-        }
-        return best == null ? null : HOW_WORDS(Math.floor(best));
-      };
-    } else if (how.by === 'ablk') {
-      const it = onNet(pl) ? targetOf(pl) : { ll: pl.ll };
-      const mine = it && Drops.ablkOf(it, how.ring); if (!mine || !mine.length) return out;
-      const set = new Set(mine), gs = mine.map(n => Areas.geom('ablk', n)).filter(Boolean);
-      region = bboxM(gs.flatMap(g => g.coordinates.flatMap(p => p[0])).map(toM), 12);
-      words = cand => { const n = Drops.inAblk(cand.m.map(([x, y]) => [x / KX, y / KY]), set); return n ? t('dropAblk', { b: n }) : null; };
-    } else if (how.by === 'area') {
-      const mine = new Set(Drops.withAdj(area, Areas.areasAt(area, pl.ll[0], pl.ll[1]))); if (!mine.size) return out;
-      const gs = [...mine].map(n => Areas.geom(area, n)).filter(Boolean);
-      region = bboxM(gs.flatMap(g => g.coordinates.flatMap(p => p[0])).map(toM), 0);
-      words = cand => { const n = cand.ll && Areas.areasAt(area, cand.ll[0], cand.ll[1]).find(a => mine.has(a)); return n || null; };
-    } else {
-      region = bboxM(pl.m, how.radius);
-      words = cand => dist(pl, cand) <= how.radius ? t('nbWithin', { m: how.radius }) : null;
-    }
+    // v126: the same rule as the cards (Drops.rule), for this place as Nearby sees it on the map (asItem)
+    const r = Drops.rule(asItem(pl), how, area); if (!r.ready) return out;
+    const region = r.box;
     const cands = key === 'businesses' || key === 'trees' ? await tilePlaces(key, region)
       : (await placesOf(key)).filter(c => c.ll && c.m.some(([x, y]) => x / KX >= region[0] && x / KX <= region[2] && y / KY >= region[1] && y / KY <= region[3]));
     for (const c of cands) {
       if (c.id === pl.id) continue;
-      const w = words(c); if (!w) continue;
-      out.push({ pl: c, d: Math.round(dist(pl, c)), where: w, contact: c.contact || contactOf(c.props) });
+      const h = r.test(candOf(c)); if (!h) continue;
+      out.push({ pl: c, d: Math.round(dist(pl, c)), where: h.where, contact: c.contact || contactOf(c.props) });
     }
     return out.sort((a, b) => a.d - b.d);
   }
@@ -9408,7 +9424,7 @@ const NearbyView = (() => {
     if (me && mapReady) { drawMe(); map.easeTo({ center: me, zoom: Math.max(map.getZoom(), 16.5), duration: reducedMotion() ? 0 : 700 }); }
     return !!me;
   }
-  return { setup, open, close, run, clear, uses, dropFile, tableRows, headHTML, hover, pick, locateMe, subRowsHTML, focusRow, toggleGroup, showAreaOf, has: () => !!res, label: () => res ? t('nbTableSrc', { name: res.startLabel, n: res.rows.length }) : '', exportAs };
+  return { setup, open, close, run, clear, uses, inUse: () => !!res || !($('nb-panel') || { hidden: true }).hidden, dropFile, tableRows, headHTML, hover, pick, locateMe, subRowsHTML, focusRow, toggleGroup, showAreaOf, has: () => !!res, label: () => res ? t('nbTableSrc', { name: res.startLabel, n: res.rows.length }) : '', exportAs };
 })();
 
 /* ---------- Address / Places: one box for addresses, lots, businesses (by name or NAICS), landmarks,
@@ -11245,6 +11261,7 @@ function overlayInfo(e, s) {
   if (sl) out.push(sl);
   return out;
 }
+let chartCurbs = null;   // v126: curbs' mode before a chart turned them off
 function setOverlay(k, v, write = true) {
   if (v !== 'off' && layerHidden(k)) return;   // v124
   if (k === 'slr') {   // the sea level rise pill: one at a time
@@ -11257,6 +11274,11 @@ function setOverlay(k, v, write = true) {
   if (write && wasOff && v !== 'off' && (k === 'shoreline' || k === 'water1850')) {
     const quiet = HIST_QUIET.filter(m => OVERLAYS[m] && overlayMode[m] !== 'off');
     if (quiet.length) { quiet.forEach(m => LgKey.turnOff(m)); toast(t('histQuiet')); }
+  }
+  // v126: curbs draw road edges that weren't there in the 1850s, so they step aside under a Coast Survey chart
+  if (k === 'chart') {
+    if (wasOff && v !== 'off' && OVERLAYS.curbs && overlayMode.curbs && overlayMode.curbs !== 'off') { chartCurbs = overlayMode.curbs; LgKey.turnOff('curbs'); }
+    else if (v === 'off' && chartCurbs) { const m = chartCurbs; chartCurbs = null; if (overlayMode.curbs === 'off') { LgKey.overlaysOff.delete('curbs'); setOverlay('curbs', m, false); } }
   }
   if (!(k in OVERLAY_DEFAULT)) return;
   const ok = k === 'contours' || k === 'hillshade' ? ['off', 'on'] : OVERLAYS[k] && OVERLAYS[k].modes ? OVERLAYS[k].modes.map(m => m[0]) : ['off', 'close', 'always'];
@@ -11353,15 +11375,7 @@ function setupMapMenus() {
     if (e.target.dataset.genus) { treeGenera = new Set([...rowsEl.querySelectorAll('[data-genus]:checked')].map(i => i.dataset.genus)); Tiles.filter(); }
     if (e.target.dataset.bizcat) { bizCats = new Set([...rowsEl.querySelectorAll('[data-bizcat]:checked')].map(i => i.dataset.bizcat)); Tiles.filter(); }
     if (e.target.matches('[data-biz-all]')) setBizAll(e.target.checked);
-    if (e.target.dataset.bmhide) {
-      basemapHide[e.target.dataset.bmhide] = !e.target.checked;
-      if (e.target.dataset.bmhide === 'buildings') {
-        basemapHide.addresses = !e.target.checked;
-        const a = rowsEl.querySelector('[data-bmhide="addresses"]'); if (a) a.checked = e.target.checked;
-      }
-      try { localStorage.setItem(BASEMAP_KEY, JSON.stringify(basemapHide)); } catch (err) { }
-      applyBasemap();
-    }
+    if (e.target.dataset.bmhide) setBasemapHide(e.target.dataset.bmhide, !e.target.checked);
   });
   rowsEl.addEventListener('click', e => {
     const vb = e.target.closest('button[data-flavor]');
@@ -11541,9 +11555,9 @@ function toggleFromMap(s) {
     state.checked.add(s.cnn);
     CardView.setOpen(s.cnn, false);
     toast(t('added', { name: `${itemName(s)} (CNN ${s.cnn})` }));
-  } else if (state.checked.has(s.cnn)) {
-    state.checked.delete(s.cnn);
+  } else if (state.checked.has(s.cnn)) {   // v126: a second click takes the card away, not just its check
     toast(t('removed', { name: `${itemName(s)} (CNN ${s.cnn})` }));
+    removeCard(s.cnn); return;
   } else {
     state.checked.add(s.cnn);
     toast(t('added', { name: `${itemName(s)} (CNN ${s.cnn})` }));
