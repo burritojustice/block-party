@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build: v124 -->
+<!-- build: v125 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -1426,7 +1426,7 @@ window.GoogleDrive = (() => {
 
 </script>
 <script>
-const _BUILD_VERSION = 'v124';
+const _BUILD_VERSION = 'v125';
 // airmapper-lib (burritojustice/airmapper-lib), shared with Airmapper: how a row picks its shape, CNNs or
 // lat / lon (geometryOf), and the switch from dots to shapes by zoom (autoZoom). Pinned to a commit, with
 // the same commit in vendor/airmapper-lib.js for when jsDelivr can't be reached.
@@ -7206,14 +7206,19 @@ const BPAirtable = (() => {
   // one table or view → { name, rows, skipped, include }. Linked records come in as "Link: Field", and
   // their own links as "Link: Field" names (two levels: a project's organizations and advocates); contact
   // fields at either level only when added back. WKT in linked records fills the row's geometry.
+  // Fields a row needs to go on the map, read even when a view hides them
+  const PLACE_NAME = n => GEOM_NAME.test(n) || CNN_NAME.test(n) || /^(lat|latitude|lon|lng|longitude)$/i.test(n);
   async function load(link, tok, include = []) {
-    const { tables } = await call(`/meta/bases/${link.base}/tables`, tok);
+    // visibleFieldIds: with a view, read only the fields it shows (plus what places the rows), like its CSV download
+    const { tables } = await call(`/meta/bases/${link.base}/tables?include[]=visibleFieldIds`, tok);
     const table = link.table ? tables.find(x => x.id === link.table) : tables[0];
     if (!table) throw new Error(t('atNoTable'));
     const view = link.view ? (table.views || []).find(v => v.id === link.view) : null;
     if (link.view && !view) throw new Error(t('atNoView'));
     const label = table.name.trim() + (view ? ' · ' + view.name : '');
-    const { fetch: fields, skipped } = planFields(table, true, include);
+    const shown = view && Array.isArray(view.visibleFieldIds) ? new Set(view.visibleFieldIds) : null;
+    const inView = shown ? { ...table, fields: table.fields.filter(f => shown.has(f.id) || f.id === table.primaryFieldId || PLACE_NAME(f.name) || include.includes(f.name)) } : table;
+    const { fetch: fields, skipped } = planFields(inView, true, include);
     const recs = await pages(`/${link.base}/${table.id}/listRecords`, tok, { fields: fields.map(f => f.name), ...(view ? { view: view.id } : {}) },
       (n, more) => toast(t('atReading', { name: label, n: n.toLocaleString() }) + (more ? '…' : '')));
     const rows = recs.map(r => { const o = {}; for (const f of fields) if (f.name in r.fields) o[f.name] = f.type === 'multipleRecordLinks' ? r.fields[f.name] : cellValue(f, r.fields[f.name]); return o; });
@@ -7225,7 +7230,10 @@ const BPAirtable = (() => {
       const lt = tableOf(lf);
       const ids = new Set(rows.flatMap(r => Array.isArray(r[lf.name]) ? r[lf.name] : []));
       if (!lt || !ids.size) { rows.forEach(r => { if (Array.isArray(r[lf.name])) r[lf.name] = ''; }); continue; }
-      const plan = planFields(lt, true, under(include, lf.name)), prim = primOf(lt);
+      const inc = under(include, lf.name);
+      // a view's link brings the linked records' names and shapes, as its CSV would bring the names
+      const ltIn = shown ? { ...lt, fields: lt.fields.filter(f => f.id === lt.primaryFieldId || PLACE_NAME(f.name) || inc.includes(f.name)) } : lt;
+      const plan = planFields(ltIn, !shown, inc), prim = primOf(lt);
       skipped.push(...plan.skipped.map(n => `${lf.name}: ${n}`));
       const byId = await fetchAll(lt, plan.fetch.map(f => f.name));
       // their links: the linked table's names (and any of its contact fields added back)

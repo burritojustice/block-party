@@ -2,6 +2,10 @@
 
 All changes are in `index.html` unless noted. `data/streets.json` and `scripts/build_data.py` are unchanged since v1.
 
+## v125
+
+- Airtable: a link to a view reads only the fields that view shows, the same as the view's Download CSV, so a "minimal" view comes in minimal. Fields that put rows on the map (wkt / geometry, cnn, latitude / longitude) are read even if the view hides them. Linked records come in as their names (and shapes), not all their fields. A link to a table with no view reads everything, as before.
+
 ## v124
 
 - The street search is a fold, "Pick a street, intersection or place", like Copy / Save and Import. It starts open and remembers if you close it.
