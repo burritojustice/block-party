@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build: v122 -->
+<!-- build: v123 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -874,6 +874,11 @@ li.seg[tabindex]:focus-visible { outline: 3px solid #1C7ED6; outline-offset: 2px
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+/* v123: 1853 | 1857 switch on the chart's key row */
+#legend .lg-pick { display: inline-flex; margin-left: 6px; border: 1px solid #222; border-radius: 4px; overflow: hidden; vertical-align: middle; flex: none; }
+#legend .lg-pick button { font: inherit; font-size: 11px; line-height: 1; padding: 2px 5px; border: 0; background: #fff; color: #222; cursor: pointer; }
+#legend .lg-pick button + button { border-left: 1px solid #222; }
+#legend .lg-pick button[aria-pressed="true"] { background: #222; color: #fff; }
 </style>
 </head>
 <body>
@@ -1071,7 +1076,7 @@ li.seg[tabindex]:focus-visible { outline: 3px solid #1C7ED6; outline-offset: 2px
         <li class="lg-shore lg-has-box" data-shore="1853" hidden><input type="checkbox" class="lg-onoff" data-lg-shore="1853" checked><span class="sw"><svg viewBox="0 0 24 12"><line x1="1" y1="6" x2="23" y2="6" stroke="#E8590C" stroke-width="2.2"/></svg><svg viewBox="0 0 16 16" class="dot"></svg></span><span></span></li>
         <li class="lg-shore lg-has-box" data-shore="1857" hidden><input type="checkbox" class="lg-onoff" data-lg-shore="1857" checked><span class="sw"><svg viewBox="0 0 24 12"><line x1="1" y1="6" x2="23" y2="6" stroke="#A61E4D" stroke-width="2.2"/></svg><svg viewBox="0 0 16 16" class="dot"></svg></span><span></span></li>
         <li id="lg-lyr-water1850" hidden><span class="sw"><svg viewBox="0 0 24 12"><rect width="24" height="12" rx="2" fill="#A6C8E0" class="lg-water1850"/></svg><svg viewBox="0 0 16 16" class="dot"></svg></span><span data-i18n="lgWater1850">Water in 1850–52</span></li>
-        <li id="lg-lyr-chart" hidden><span class="sw"><svg viewBox="0 0 24 12"><rect width="24" height="12" rx="2" fill="#E9DFC6"/><path d="M1 8 C6 5 10 10 15 6 S21 7 23 5" fill="none" stroke="#8C7A55" stroke-width="1.2"/></svg><svg viewBox="0 0 16 16" class="dot"></svg></span><span id="lg-chart-text"></span></li>
+        <li id="lg-lyr-chart" hidden><span class="sw"><svg viewBox="0 0 24 12"><rect width="24" height="12" rx="2" fill="#E9DFC6"/><path d="M1 8 C6 5 10 10 15 6 S21 7 23 5" fill="none" stroke="#8C7A55" stroke-width="1.2"/></svg><svg viewBox="0 0 16 16" class="dot"></svg></span><span id="lg-chart-text"></span><span class="lg-pick" role="group" data-lg-chart></span></li>
         <li id="lg-marsh" hidden><span class="sw"><svg viewBox="0 0 24 12"><rect width="24" height="12" rx="2" fill="#D9DCB4"/><path d="M3 3.5h7M14 3.5h7M8 8.5h7M19 8.5h3" stroke="#6B6B2E" stroke-width="1.2" stroke-linecap="round"/></svg><svg viewBox="0 0 16 16" class="dot"></svg></span><span data-i18n="lgMarsh">Marsh</span></li>
         <li id="lg-marsh-edge" hidden><span class="sw"><svg viewBox="0 0 24 12"><line x1="1" y1="6" x2="23" y2="6" stroke="#4C8C2B" stroke-width="2.2"/></svg><svg viewBox="0 0 16 16" class="dot"></svg></span><span data-i18n="lgMarshEdge">Marsh edge (earlier survey)</span></li>
         <li id="lg-bay-edge" hidden><span class="sw"><svg viewBox="0 0 24 12"><line x1="1" y1="6" x2="23" y2="6" stroke="#1971C2" stroke-width="2.2"/></svg><svg viewBox="0 0 16 16" class="dot"></svg></span><span data-i18n="lgBayEdge">Water's edge (later survey)</span></li>
@@ -1417,7 +1422,7 @@ window.GoogleDrive = (() => {
 
 </script>
 <script>
-const _BUILD_VERSION = 'v122';
+const _BUILD_VERSION = 'v123';
 // airmapper-lib (burritojustice/airmapper-lib), shared with Airmapper: how a row picks its shape, CNNs or
 // lat / lon (geometryOf), and the switch from dots to shapes by zoom (autoZoom). Pinned to a commit, with
 // the same commit in vendor/airmapper-lib.js for when jsDelivr can't be reached.
@@ -1649,7 +1654,7 @@ const I18N = {
     shoreY1850: '1850–52', shoreY1853: '1853', shoreY1857: '1857', shoreAll: 'All', lgShoreY: 'Shoreline {y}',
     lyr_slr: 'Sea level rise', lyr_slrHint: '24″ and 66″ with a 100-year storm; SFPUC’s 108″ zone', slrBtn24: '24″', slrBtn66: '66″', slrBtn108: '108″',
     histQuiet: 'Turned off Muni, OSM paths and bike lanes so the shoreline shows. Turn them back on in the map key.',
-    lyr_chart: 'Coast Survey chart', lyr_chartHint: 'The engraved map, from David Rumsey', chartY1853: '1853', chartY1857: '1857', chartOpacity: 'Opacity', lgChartY: 'Coast Survey chart, {y}',
+    lyr_chart: 'Coast Survey chart', lyr_chartHint: 'The engraved map, from David Rumsey', chartY1853: '1853', chartY1857: '1857', chartOpacity: 'Opacity', lgChartY: 'Coast Survey chart, {y}', lgChart: 'Coast Survey chart',
     lyr_water1850: 'Water in the 1850s', lyr_water1850Hint: 'Land made since then shows as water', lgWater1850: 'Water in 1850–52', lgWaterY: 'Water in {y}', lgMarsh: 'Marsh', lgMarshEdge: 'Marsh edge (earlier survey)', lgBayEdge: "Water's edge (later survey)",
     lyr_slr24: 'Sea level rise 24″', lyr_slr24Hint: 'With a 100-year storm (66″ of water)', lgSlr24: 'Sea level rise 24″ + 100-year storm',
     lyr_slr66: 'Sea level rise 66″', lyr_slr66Hint: 'With a 100-year storm (108″ of water)', lgSlr66: 'Sea level rise 66″ + 100-year storm',
@@ -5523,6 +5528,11 @@ const CHARTS = {
 const chartTiles = k => `https://allmaps.xyz/{z}/{x}/{y}.png?url=${encodeURIComponent(CHARTS[k].annotation)}`;
 const CHART_OP_KEY = 'bp-chart-opacity';
 let chartOpacity = (() => { try { const v = +localStorage.getItem(CHART_OP_KEY); return v >= 0.2 && v <= 1 ? v : 0.85; } catch (e) { return 0.85; } })();
+document.addEventListener('click', e => {   // v123: the key's chart switch
+  const b = e.target.closest('[data-lg-chart] button'); if (!b) return;
+  e.preventDefault(); e.stopPropagation();
+  if (b.dataset.v !== overlayMode.chart) setOverlay('chart', b.dataset.v);
+}, true);
 const OVERLAYS = {
   // routes from a zoom before Close up; route numbers from Close up, with the checkbox in the map key
   muni:     { url: 'muni.geojson',     layers: ['bp-lyr-muni', 'bp-lyr-muni-label'], shift: { min: -1 } },
@@ -6075,7 +6085,9 @@ function applyOverlay(k) {
     // one raster source; its tiles follow the chart picked (v120)
     const c = CHARTS[overlayMode.chart];
     if (c) { const tiles = chartTiles(overlayMode.chart), src = map.getSource('chart'); if (src.tiles?.[0] !== tiles) src.setTiles([tiles]); }
-    const lab = $('lg-chart-text'); if (lab) lab.textContent = c ? t('lgChartY', { y: c.y }) : '';
+    const lab = $('lg-chart-text'); if (lab) lab.textContent = c ? t('lgChart') : '';
+    const pk = document.querySelector('[data-lg-chart]');   // v123: flip between the charts from the key
+    if (pk) pk.innerHTML = Object.entries(CHARTS).map(([ck, cc]) => `<button type="button" data-v="${ck}" aria-pressed="${ck === overlayMode.chart}" title="${esc(t('lgChartY', { y: cc.y }))}">${cc.y}</button>`).join('');
     map.setPaintProperty('bp-chart', 'raster-opacity', chartOpacity);
   }
   if (k === 'landuse' && map.getLayer('bp-lyr-landuse-fill')) {
