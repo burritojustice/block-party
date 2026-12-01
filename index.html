@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build: v128 -->
+<!-- build: v129 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -618,6 +618,7 @@ summary::marker { font-size: 1.15em; }
 .tbl tr.nb-sub td.nb-match { padding-left: 34px; }
 .tbl tr.nb-tools td { background: #F7F8FD; }
 .tbl-nb { display: inline-flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.tbl-nb-how { font-weight: 600; }   /* v129 */
 .tbl-nb select { font: inherit; font-weight: 600; padding: 3px 8px; border: 2px solid var(--ink); border-radius: 999px; background: #fff; max-width: 220px; }
 /* a file's row in Layers: the Focus and × buttons on the same line */
 .lyr-row[data-drop] { grid-template-columns: 26px minmax(0, 1fr) auto auto auto; }
@@ -1047,7 +1048,7 @@ li.seg[tabindex]:focus-visible { outline: 3px solid #1C7ED6; outline-offset: 2px
         <span class="tbl-count" id="tbl-count"></span>
         <input autocomplete="off" type="search" id="tbl-search" data-i18n-placeholder="tableSearch" placeholder="Search rows" spellcheck="false">
         <label class="tbl-all"><input autocomplete="off" type="checkbox" id="tbl-allcols"> <span data-i18n="tableAllCols">All columns</span></label>
-        <span class="tbl-nb" id="tbl-nb" hidden><select id="tbl-nb-how" aria-label="How near"></select>
+        <span class="tbl-nb" id="tbl-nb" hidden><span class="tbl-nb-how" id="tbl-nb-how"></span><button type="button" class="btn small" data-nb-change data-i18n="nbChange">Change</button>
           <button type="button" class="btn small" data-nb-x="copy" data-i18n="nbCopy">Copy</button><button type="button" class="btn small" data-nb-x="csv">CSV</button>
           <button type="button" class="btn small" data-nb-x="json">JSON</button><button type="button" class="btn small" data-nb-x="geojson" data-i18n="nbGeojson">GeoJSON view</button><button type="button" class="btn small nb-clear" data-nb-clear data-i18n="nbClear">Clear</button></span>
         <button type="button" class="tbl-x" id="tbl-close" data-i18n-title="tableClose" title="Close the table" aria-label="Close the table">✕</button>
@@ -1431,7 +1432,7 @@ window.GoogleDrive = (() => {
 
 </script>
 <script>
-const _BUILD_VERSION = 'v128';
+const _BUILD_VERSION = 'v129';
 // airmapper-lib (burritojustice/airmapper-lib), shared with Airmapper: how a row picks its shape, CNNs or
 // lat / lon (geometryOf), and the switch from dots to shapes by zoom (autoZoom). Pinned to a commit, with
 // the same commit in vendor/airmapper-lib.js for when jsDelivr can't be reached.
@@ -1689,7 +1690,7 @@ const I18N = {
     nearbyBtn: '◎ Nearby', nbStart: 'Start from', nbLookFor: 'Look for', nbHow: 'How near', nbFind: 'Find nearby', nbLayers: "Block Party's layers",
     nbNearMe: 'Near me (your location)', nbStreetsN: 'Your selected streets ({n})', nbNoFiles: 'Add a file (Layers ▾) to look for your own lists.', nbByHood: 'by neighborhood',
     nbStorefronts: 'storefronts', nbAllRegs: 'all registrations', nbYou: 'You', nbYourStreets: 'Your streets', nbWorking: 'Matching {n} of {total}…',
-    nbSum: '{n} places · {m} matches · {how}', nbInTable: 'Open a row in the table to see its matches; the map rings them.', nbNearYou: 'Near you · {how}', nbNearOne: 'Near {name} · {how}',
+    nbSum: '{n} places · {m} matches · {how}', nbInTable: 'The table lists them, with Copy and downloads. Open a row to see its matches; the map rings them.', nbChange: 'Change', nbNearYou: 'Near you · {how}', nbNearOne: 'Near {name} · {how}',
     nbNone: 'Nothing found', nbNoneFound: '(nothing found)', nbMore: '…and {n} more (all in the CSV)', nbM: '{m} m', nbWithin: 'within {m} m', nbAround: 'on a street at the end', nbBlocksAway: '{n} streets away',
     nearAdjHood: 'Same or touching neighborhood', nbInside: 'inside', nbThisOne: 'Just this one:', bizMoreN: '…and {n} more',
     focusToast: 'Focus: clicks and hover now go only to {name}. Press Esc or ✕ to go back.', focusToastInts: 'Focus: clicks and hover now go only to intersections (zoom in to see the corners). Press Esc or ✕ to go back.',
@@ -8917,7 +8918,7 @@ const Table = (() => {
     fillSources();
     const { cols, rows } = rowsOf(), ql = q.trim().toLowerCase();
     const nbTools = $('tbl-nb'); nbTools.hidden = src !== 'nearby'; $('tbl-allcols').closest('label').hidden = src === 'nearby';
-    if (src === 'nearby') { const { cur, opts } = Drops.nearOptions(); $('tbl-nb-how').innerHTML = opts.map(([v, l]) => `<option value="${v}" ${v === cur ? 'selected' : ''}>${esc(l)}</option>`).join(''); }
+    if (src === 'nearby') { const { cur, opts } = Drops.nearOptions(); $('tbl-nb-how').textContent = (opts.find(([v]) => v === cur) || [, ''])[1]; }   // v129: set in the Nearby panel
     let list = ql ? rows.filter(r => cols.some(c => String(r.cells[c] ?? '').toLowerCase().includes(ql))) : rows;
     if (sort && cols.includes(sort)) {
       const allNum = list.every(r => r.cells[sort] === '' || r.cells[sort] == null || num(r.cells[sort]));
@@ -8968,8 +8969,7 @@ const Table = (() => {
     // Nearby: hovering a place or a match rings it on the map
     $('tbl').addEventListener('mouseover', e => { if (src !== 'nearby') return; const r = e.target.closest('[data-nb-ll]'); NearbyView.hover(r ? r.dataset.nbLl.split(',').map(Number) : null); });
     $('tbl').addEventListener('mouseleave', () => NearbyView.hover(null));
-    $('tbl-nb-how').addEventListener('change', e => { Drops.setNearFrom(e.target.value); if ($('nb-how')) $('nb-how').value = e.target.value; NearbyView.run(); });
-    $('tbl-nb').addEventListener('click', e => { if (e.target.closest('[data-nb-clear]')) { NearbyView.clear(); return; } const b = e.target.closest('[data-nb-x]'); if (b) NearbyView.exportAs(b.dataset.nbX); });
+    $('tbl-nb').addEventListener('click', e => { if (e.target.closest('[data-nb-change]')) { NearbyView.open(); const h = $('nb-how'); if (h) h.focus(); return; } if (e.target.closest('[data-nb-clear]')) { NearbyView.clear(); return; } const b = e.target.closest('[data-nb-x]'); if (b) NearbyView.exportAs(b.dataset.nbX); });
     const tb = $('tbl');
     tb.addEventListener('click', e => {
       const th = e.target.closest('th[data-sort]');
@@ -9282,8 +9282,10 @@ const NearbyView = (() => {
   function showOut() {
     const out = $('nb-out'); if (!out || !res) return;
     const total = res.rows.reduce((a, r) => a + res.lists.reduce((b, l) => b + r.m[l.key].length, 0), 0);
-    const btns = `<div class="nb-exp"><button type="button" class="btn small" data-nb-x="copy">${esc(t('nbCopy'))}</button><button type="button" class="btn small" data-nb-x="csv">CSV</button>
-      <button type="button" class="btn small" data-nb-x="json">JSON</button><button type="button" class="btn small" data-nb-x="geojson">${esc(t('nbGeojson'))}</button>
+    // v129: exports live in the table when the results are there; the panel keeps them only for "near you"
+    const inTable = res.start !== 'me' || res.rows.length > 1;
+    const btns = `<div class="nb-exp">${inTable ? '' : `<button type="button" class="btn small" data-nb-x="copy">${esc(t('nbCopy'))}</button><button type="button" class="btn small" data-nb-x="csv">CSV</button>
+      <button type="button" class="btn small" data-nb-x="json">JSON</button><button type="button" class="btn small" data-nb-x="geojson">${esc(t('nbGeojson'))}</button>`}
       <button type="button" class="btn small nb-clear" data-nb-clear>${esc(t('nbClear'))}</button></div>`;
     // one starting place (where you are, or a single row): its matches right here, nearest first
     if (res.rows.length === 1) {
