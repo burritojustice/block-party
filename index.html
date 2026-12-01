@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build: v129 -->
+<!-- build: v130 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -680,6 +680,7 @@ summary::marker { font-size: 1.15em; }
 }
 .near-head { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; justify-content: space-between;
   margin: 12px 0 2px; padding-top: 10px; border-top: 2px solid var(--line); font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-soft); }
+.near-how { font-size: 12.5px; font-weight: 600; letter-spacing: 0; text-transform: none; margin-right: auto; }   /* v130 */
 .near-pick { display: inline-flex; gap: 6px; align-items: center; font-size: 12.5px; font-weight: 600; letter-spacing: 0; text-transform: none; }
 .near-pick select { font: inherit; font-weight: 600; padding: 2px 6px; border: 1.5px solid var(--ink); border-radius: 999px; background: #fff; max-width: 190px; }
 .save-panel .dl-what { flex: 1 1 0; min-width: 0; }
@@ -1432,7 +1433,7 @@ window.GoogleDrive = (() => {
 
 </script>
 <script>
-const _BUILD_VERSION = 'v129';
+const _BUILD_VERSION = 'v130';
 // airmapper-lib (burritojustice/airmapper-lib), shared with Airmapper: how a row picks its shape, CNNs or
 // lat / lon (geometryOf), and the switch from dots to shapes by zoom (autoZoom). Pinned to a commit, with
 // the same commit in vendor/airmapper-lib.js for when jsDelivr can't be reached.
@@ -1690,7 +1691,7 @@ const I18N = {
     nearbyBtn: '◎ Nearby', nbStart: 'Start from', nbLookFor: 'Look for', nbHow: 'How near', nbFind: 'Find nearby', nbLayers: "Block Party's layers",
     nbNearMe: 'Near me (your location)', nbStreetsN: 'Your selected streets ({n})', nbNoFiles: 'Add a file (Layers ▾) to look for your own lists.', nbByHood: 'by neighborhood',
     nbStorefronts: 'storefronts', nbAllRegs: 'all registrations', nbYou: 'You', nbYourStreets: 'Your streets', nbWorking: 'Matching {n} of {total}…',
-    nbSum: '{n} places · {m} matches · {how}', nbInTable: 'The table lists them, with Copy and downloads. Open a row to see its matches; the map rings them.', nbChange: 'Change', nbNearYou: 'Near you · {how}', nbNearOne: 'Near {name} · {how}',
+    nbSum: '{n} places · {m} matches · {how}', nbInTable: 'The table lists them, with Copy and downloads. Open a row to see its matches; the map rings them.', nbChange: 'Change', nbOpenHere: 'Open in Nearby', nbNearYou: 'Near you · {how}', nbNearOne: 'Near {name} · {how}',
     nbNone: 'Nothing found', nbNoneFound: '(nothing found)', nbMore: '…and {n} more (all in the CSV)', nbM: '{m} m', nbWithin: 'within {m} m', nbAround: 'on a street at the end', nbBlocksAway: '{n} streets away',
     nearAdjHood: 'Same or touching neighborhood', nbInside: 'inside', nbThisOne: 'Just this one:', bizMoreN: '…and {n} more',
     focusToast: 'Focus: clicks and hover now go only to {name}. Press Esc or ✕ to go back.', focusToastInts: 'Focus: clicks and hover now go only to intersections (zoom in to see the corners). Press Esc or ✕ to go back.',
@@ -4518,6 +4519,8 @@ function setupResultsEvents() {
     if (blk) { SelAreas.cardClick(e, blk); return; }
     const chip = e.target.closest('[data-copy]');
     if (chip) { copyText(chip.dataset.copy, t('copiedCnn', { cnn: chip.dataset.copy })); return; }
+    const nbf = e.target.closest('[data-nb-from]');   // v130: Open in Nearby from this card
+    if (nbf) { NearbyView.open('s:' + nbf.dataset.nbFrom); NearbyView.run(); return; }
     const rm = e.target.closest('[data-remove]');
     if (rm) { removeCard(+rm.dataset.remove); return; }
     const cc = e.target.closest('[data-copy-card]');
@@ -7057,10 +7060,16 @@ function monthYear(d) {
 const asOfRow = k => { const d = Tiles.asOf(k); return d ? `<tr><td></td><td colspan="2"><small>${esc(t('lgAsOf', { d: monthYear(d) }))}</small></td></tr>` : ''; };
 const bizShown = list => list.map(a => ({ ...a, shown: a.items.filter(i => bizAll || !i.kind) }));
 // the bottom of a card: what's nearby (businesses, your files, neighborhood groups), with what "nearby" means
+// v130: the block's own businesses (by address) and its neighborhood groups (by Planning neighborhood) are facts
+// about the block; the Nearby part lists what's ticked in the ◎ Nearby panel (your files, schools, clinics, fire and
+// police, city land), by the same How near, with a link to open Nearby from this street
 function nearbyHTML(s) {
-  const body = tileFacts(s, 'biz') + Drops.facts(s) + groupsFacts(s);
-  if (!body.trim()) return '';
-  return `<div class="near-head"><span>${esc(t('nearbyHead'))}</span>${Drops.nearPicker()}</div>${body}`;
+  const own = tileFacts(s, 'biz') + groupsFacts(s);
+  const near = Drops.facts(s, k => NearbyView.wants(k)) + NearbyView.cardFacts(s);
+  if (!near.trim()) return own;
+  const { cur, opts } = Drops.nearOptions(), how = (opts.find(([v]) => v === cur) || [, ''])[1];
+  return own + `<div class="near-head"><span>${esc(t('nearbyHead'))}</span><span class="near-how">${esc(how)}</span>
+    <button type="button" class="btn small" data-nb-from="${esc(String(s.cnn))}">${esc(t('nbOpenHere'))}</button></div>${near}`;
 }
 function tileFacts(s, only) {
   if (!Tiles.has('trees') && !Tiles.has('businesses')) return '';
@@ -8441,11 +8450,11 @@ const Drops = (() => {
   }
   const summary = (n, s) => nearMode.by === 'blocks' ? t(isInt(s) ? (nearMode.steps ? 'dropNearIntN' : 'dropNearInt') : nearMode.steps ? 'dropNearBlocks' : 'dropNearBlock', { n, k: nearMode.steps })
     : nearMode.by === 'area' ? t('dropNearArea', { n, area: (Areas.of(areaKey(), s) || []).map(a => a.short || a.name).join(' / ') }) : t('dropNear', { n, m: nearMode.radius });
-  function facts(s) {
-    if (!files.some(f => f.on)) return '';
+  function facts(s, want = () => true) {
+    if (!files.some(f => f.on && want('f' + f.id))) return '';
     if (nearMode.by === 'area' && !Areas.loaded(areaKey())) Areas.need(areaKey()).then(() => render());
     if (nearMode.by === 'ablk' && !Areas.loaded('ablk')) Areas.need('ablk').then(() => render());
-    return near(s).map(({ f, hits }) => {
+    return near(s).filter(({ f }) => want('f' + f.id)).map(({ f, hits }) => {
       const label = p => nameOf(f, p) || t('dropUnnamed');
       if (!hits) return `<dt>${esc(shown(f))}</dt><dd><span class="wait-inline">${esc(t('checking'))}</span></dd>`;
       const body = hits.length ? `<ul class="ng-list">${hits.slice(0, 50).map(h => `<li>${esc(label(h.p))} <span class="muted">· ${esc(h.where)}</span></li>`).join('')}${hits.length > 50 ? '<li>…</li>' : ''}</ul>
@@ -8655,7 +8664,7 @@ const Drops = (() => {
       paint: { 'icon-color': '#FFD43B', 'icon-halo-color': '#1E2340', 'icon-halo-width': 1.5 } });
     wire(popup); for (const f of files) if (!map.getSource('drop-' + f.id)) addLayers(f); }
   return { add, addURL, addRows: (name, rows, url, src, extra) => { const f = addText('', name, url, rows, src || 'search'); if (f && extra) { Object.assign(f, extra); renderMenu(); } return !!f; },
-    removeNow: id => remove(id), relocate, syncExtent: () => syncExtent(), rule: (it, how, k) => rule(it, how, k), combineWKT, urls, listRows, nearPicker, setNearFrom, showExtent, withAdj: (k, n) => withAdj(k, n), parseCSV, focus, focusedId: () => focusId, items, blocksOut: (s, k) => blocksOut(s, k), ablkOf: (it, r) => ablkOf(it, r), inAblk: (l, set) => inAblk(l, set), areaKey: () => areaKey(), get nearMode() { return nearMode; }, nearOptions, fileColor: fid => (files.find(x => x.id === fid) || {}).color, fileName: fid => { const f = files.find(x => x.id === fid); return f ? shown(f) : ''; }, setupUI, show, cards: FeatCards, picked: s => FeatCards.facts(s), reset: () => { nearMode = { ...NEAR_DEFAULT }; try { localStorage.removeItem(NEAR_KEY); } catch (e) { } renderMenu(); }, facts, text, areaNames, pointIds, onMap: mapReady_, files: () => files };
+    removeNow: id => remove(id), relocate, nearSummary: (n, s) => summary(n, s), syncExtent: () => syncExtent(), rule: (it, how, k) => rule(it, how, k), combineWKT, urls, listRows, nearPicker, setNearFrom, showExtent, withAdj: (k, n) => withAdj(k, n), parseCSV, focus, focusedId: () => focusId, items, blocksOut: (s, k) => blocksOut(s, k), ablkOf: (it, r) => ablkOf(it, r), inAblk: (l, set) => inAblk(l, set), areaKey: () => areaKey(), get nearMode() { return nearMode; }, nearOptions, fileColor: fid => (files.find(x => x.id === fid) || {}).color, fileName: fid => { const f = files.find(x => x.id === fid); return f ? shown(f) : ''; }, setupUI, show, cards: FeatCards, picked: s => FeatCards.facts(s), reset: () => { nearMode = { ...NEAR_DEFAULT }; try { localStorage.removeItem(NEAR_KEY); } catch (e) { } renderMenu(); }, facts, text, areaNames, pointIds, onMap: mapReady_, files: () => files };
 })();
 /* ---------- the map key's checkboxes and category highlights ----------
    A checkbox on every row that can be turned off: layers (back to their last setting), area sets, your
@@ -9064,11 +9073,15 @@ const NearbyView = (() => {
   const listOf = key => { const { files, layers } = listsAvail(); return [...files, ...layers].find(l => l.key === key) || null; };
   // a list's places (the in-memory ones: files, geojson layers, your streets)
   const geoCache = new Map();
+  // one street or corner as a starting place (cards' "Open in Nearby", and 'streets')
+  const placeOfSeg = s => isInt(s)
+    ? { id: String(s.cnn), name: intName(s), ll: [s.x, s.y], m: [toM([s.x, s.y])], node: s.cnn, props: record(s) }
+    : { id: String(s.cnn), name: `${P(s.street)}, ${P(s.f)} – ${P(s.t)}`, ll: s.coords[Math.floor(s.coords.length / 2)], m: s.coords.map(toM), cnn: s.cnn, props: record(s) };
+  const segOfKey = key => { const c = key.slice(2); return state.results.find(r => String(r.cnn) === c) || Logic.item(+c) || null; };
   async function placesOf(key) {
+    if (key.startsWith('s:')) { const s = segOfKey(key); return s ? [placeOfSeg(s)] : []; }
     if (key === 'me') return me ? [{ id: 'me', name: t('nbYou'), ll: me, m: [toM(me)], props: {} }] : [];
-    if (key === 'streets') return checkedSegs().filter(o => !isPiece(o)).map(s => isInt(s)
-      ? { id: String(s.cnn), name: intName(s), ll: [s.x, s.y], m: [toM([s.x, s.y])], node: s.cnn, props: record(s) }
-      : { id: String(s.cnn), name: `${P(s.street)}, ${P(s.f)} – ${P(s.t)}`, ll: s.coords[Math.floor(s.coords.length / 2)], m: s.coords.map(toM), cnn: s.cnn, props: record(s) });
+    if (key === 'streets') return checkedSegs().filter(o => !isPiece(o)).map(placeOfSeg);
     if (key[0] === 'f') return Drops.items(+key.slice(1)).map(it => ({ ...it, id: key + ':' + it.i }));
     if (OVERLAYS[key] && !OVERLAYS[key].pmtiles) {
       if (!geoCache.has(key)) {
@@ -9127,6 +9140,27 @@ const NearbyView = (() => {
       for (const r of rows) { const o = Object.fromEntries(head.map((h, i) => [h, r[i] || ''])); if (o.district_name) districtContacts.set(o.district_name, o); }
     } catch (e) { console.warn('[block-party] district contacts', e); }
     return districtContacts;
+  }
+  // v130: what cards list under Nearby: what's ticked in this panel. A file counts until it's unticked here (files are
+  // ticked when they first show up); of the layers, the ones a card doesn't already show
+  const CARD_LAYERS = ['schools', 'health', 'stations', 'lands'];
+  const wants = key => chosen.has(key) || (key[0] === 'f' && !seenFiles.has(key));
+  const cardCache = new Map(); let cardRender = null;
+  function cardFacts(s) {
+    if (isPiece(s)) return '';
+    const how = { ...Drops.nearMode }, area = Drops.areaKey(), mode = JSON.stringify(how) + area;
+    return CARD_LAYERS.filter(k => wants(k) && listOf(k)).map(k => {
+      const l = listOf(k), ck = `${s.cnn}|${k}|${mode}`;
+      if (!cardCache.has(ck)) {
+        cardCache.set(ck, null);
+        matchOne(placeOfSeg(s), k, how, area).then(m => { cardCache.set(ck, m); clearTimeout(cardRender); cardRender = setTimeout(render, 60); })
+          .catch(e => { console.warn('[block-party] card nearby', e); cardCache.set(ck, []); });
+      }
+      const m = cardCache.get(ck);
+      if (!m) return `<dt>${esc(l.label)}</dt><dd><span class="wait-inline">${esc(t('checking'))}</span></dd>`;
+      const body = m.length ? `<ul class="ng-list">${m.slice(0, 50).map(x => `<li>${esc(x.pl.name)} <span class="muted">· ${esc(x.where)}</span></li>`).join('')}${m.length > 50 ? '<li>…</li>' : ''}</ul>` : '';
+      return `<dt>${esc(l.label)}</dt><dd>${m.length ? foldDD(esc(Drops.nearSummary(m.length, s)), body, 'nbc-' + k) : esc(t('dropNoneNear'))}</dd>`;
+    }).join('');
   }
   // ---- matching one starting place against one list
   async function matchOne(pl, key, how, area) {
@@ -9264,7 +9298,8 @@ const NearbyView = (() => {
   // ---- the panel
   function panelHTML() {
     const { files, layers } = listsAvail();
-    const startOpts = [['me', t('nbNearMe')], ...(checkedSegs().filter(o => !isPiece(o)).length ? [['streets', t('nbStreetsN', { n: checkedSegs().filter(o => !isPiece(o)).length })]] : []),
+    const one = start && start.startsWith('s:') && segOfKey(start);
+    const startOpts = [['me', t('nbNearMe')], ...(one ? [[start, placeOfSeg(one).name]] : []), ...(checkedSegs().filter(o => !isPiece(o)).length ? [['streets', t('nbStreetsN', { n: checkedSegs().filter(o => !isPiece(o)).length })]] : []),
       ...files.map(l => [l.key, `${l.label} (${l.n.toLocaleString()})`]), ...['schools', 'health', 'stations', 'lands'].filter(k => OVERLAYS[k]).map(k => [k, t('lyr_' + k)])];
     if (!start || !startOpts.some(([v]) => v === start)) start = files.length ? files[0].key : 'me';
     for (const l of files) if (!seenFiles.has(l.key)) { seenFiles.add(l.key); chosen.add(l.key); }
@@ -9370,7 +9405,7 @@ const NearbyView = (() => {
       if (e.target.id === 'nb-start') { start = e.target.value; p.innerHTML = panelHTML(); if (start === 'me' && !me) locate(); }
       else if (e.target.id === 'nb-how') { Drops.setNearFrom(e.target.value); if (res && res.rows.length === 1) run(); }
       else if (e.target.matches('[data-nb-bizcat]')) { const k = e.target.dataset.nbBizcat; e.target.checked ? nbBizCats.add(k) : nbBizCats.delete(k); if (res) run(); }
-      else if (e.target.matches('.nb-chk input')) { e.target.checked ? chosen.add(e.target.value) : chosen.delete(e.target.value); if (e.target.value === 'businesses') p.innerHTML = panelHTML(), res && showOut(); }
+      else if (e.target.matches('.nb-chk input')) { e.target.checked ? chosen.add(e.target.value) : chosen.delete(e.target.value); render(); if (e.target.value === 'businesses') p.innerHTML = panelHTML(), res && showOut(); }
     });
   }
   // for the table: one row per starting place
@@ -9454,7 +9489,7 @@ const NearbyView = (() => {
     if (me && mapReady) { drawMe(); map.easeTo({ center: me, zoom: Math.max(map.getZoom(), 16.5), duration: reducedMotion() ? 0 : 700 }); }
     return !!me;
   }
-  return { setup, open, close, run, clear, uses, inUse: () => !!res || !($('nb-panel') || { hidden: true }).hidden, dropFile, tableRows, headHTML, hover, pick, locateMe, subRowsHTML, focusRow, toggleGroup, showAreaOf, has: () => !!res, label: () => res ? t('nbTableSrc', { name: res.startLabel, n: res.rows.length }) : '', exportAs };
+  return { setup, open, close, run, clear, uses, wants, cardFacts, inUse: () => !!res || !($('nb-panel') || { hidden: true }).hidden, dropFile, tableRows, headHTML, hover, pick, locateMe, subRowsHTML, focusRow, toggleGroup, showAreaOf, has: () => !!res, label: () => res ? t('nbTableSrc', { name: res.startLabel, n: res.rows.length }) : '', exportAs };
 })();
 
 /* ---------- Address / Places: one box for addresses, lots, businesses (by name or NAICS), landmarks,

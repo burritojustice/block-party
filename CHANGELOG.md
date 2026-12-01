@@ -2,6 +2,12 @@
 
 All changes are in `index.html` unless noted. `data/streets.json` and `scripts/build_data.py` are unchanged since v1.
 
+## v130
+
+- **A card's Nearby lists what's ticked in the Nearby panel** (step 3 of #117): your files, plus any of schools, health centers, fire and police, and city land, by the same How near. A file counts until you untick it there.
+- The card shows the current How near and an **Open in Nearby** button, which opens the panel from that street and runs it.
+- **The block's own businesses** (by street address) and **its neighborhood groups** (by Planning neighborhood) are facts about the block, so they stay on the card above Nearby and don't change with How near.
+
 ## v129
 
 - **Nearby, less doubled up** (step 2 of #117): How near is set in one place, the Nearby panel. The table shows the current choice with a Change button that opens the panel.
