@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build: v130 -->
+<!-- build: v131 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -648,6 +648,9 @@ summary::marker { font-size: 1.15em; }
 .nb-panel { position: absolute; top: 108px; left: 12px; z-index: 9; width: min(360px, calc(100% - 24px)); max-height: calc(100% - 130px); overflow: auto; overscroll-behavior: contain;
   background: var(--card); border: 2px solid var(--ink); border-radius: var(--radius-md); padding: 10px 14px 14px; box-shadow: 0 8px 24px rgba(30,35,64,.18); font-size: 14px; }
 .map-wrap.tbl-open .nb-panel { max-height: calc(100% - var(--tbl-h) - 130px); }
+/* v131: Nearby lives in the sidebar, above the cards; it floats over the map only while the map is full screen */
+.nb-panel.nb-docked { position: static; width: auto; max-height: none; overflow: visible; border: 0; border-radius: 0; box-shadow: none; padding: 0; background: none; z-index: auto; }
+.nb-panel.nb-docked .nb-head { display: none; }
 .nb-head { display: flex; justify-content: space-between; align-items: center; font-family: 'Bricolage Grotesque', sans-serif; font-size: 19px; }
 .nb-x { border: 0; background: none; font-size: 16px; cursor: pointer; }
 .nb-step { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 8px; margin: 10px 0; }
@@ -1039,7 +1042,6 @@ li.seg[tabindex]:focus-visible { outline: 3px solid #1C7ED6; outline-offset: 2px
           <button type="button" class="btn small" id="quiet-clear" data-i18n="quietClear">Clear</button></div>
       </div>
     </div>
-    <section class="nb-panel" id="nb-panel" hidden aria-label="Nearby"></section>
     <div class="next-toast" id="next-toast" hidden role="status"></div>
     <button type="button" class="ride-lost" id="ride-lost" hidden data-i18n="rideLost">◎ Not following you · tap to follow</button>
     <section class="tbl-drawer" id="tbl-drawer" hidden aria-label="Table">
@@ -1136,6 +1138,10 @@ li.seg[tabindex]:focus-visible { outline: 3px solid #1C7ED6; outline-offset: 2px
       <details class="sel-panel import-panel" id="import-panel">
         <summary><span data-i18n="importTitle">Import</span> <span class="badge" id="import-n" hidden></span> <small class="muted" data-i18n="importHint">A file, a link, Google Drive</small></summary>
         <div id="import-side"></div>
+      </details>
+      <details class="sel-panel nb-side" id="nb-side">
+        <summary><span data-i18n="nearbyBtn">◎ Nearby</span> <small class="muted" data-i18n="nbSideHint">What's near your streets or your files</small></summary>
+        <div id="nb-home"><section class="nb-panel nb-docked" id="nb-panel" hidden aria-label="Nearby"></section></div>
       </details>
       <details class="sel-panel" id="sel-panel">
         <summary><span data-i18n="selTitle">Select blocks</span><span class="nosel-note" data-i18n="noSelNoteBlocks">pick streets or click blocks</span></summary>
@@ -1433,7 +1439,7 @@ window.GoogleDrive = (() => {
 
 </script>
 <script>
-const _BUILD_VERSION = 'v130';
+const _BUILD_VERSION = 'v131';
 // airmapper-lib (burritojustice/airmapper-lib), shared with Airmapper: how a row picks its shape, CNNs or
 // lat / lon (geometryOf), and the switch from dots to shapes by zoom (autoZoom). Pinned to a commit, with
 // the same commit in vendor/airmapper-lib.js for when jsDelivr can't be reached.
@@ -1691,8 +1697,8 @@ const I18N = {
     nearbyBtn: '◎ Nearby', nbStart: 'Start from', nbLookFor: 'Look for', nbHow: 'How near', nbFind: 'Find nearby', nbLayers: "Block Party's layers",
     nbNearMe: 'Near me (your location)', nbStreetsN: 'Your selected streets ({n})', nbNoFiles: 'Add a file (Layers ▾) to look for your own lists.', nbByHood: 'by neighborhood',
     nbStorefronts: 'storefronts', nbAllRegs: 'all registrations', nbYou: 'You', nbYourStreets: 'Your streets', nbWorking: 'Matching {n} of {total}…',
-    nbSum: '{n} places · {m} matches · {how}', nbInTable: 'The table lists them, with Copy and downloads. Open a row to see its matches; the map rings them.', nbChange: 'Change', nbOpenHere: 'Open in Nearby', nbNearYou: 'Near you · {how}', nbNearOne: 'Near {name} · {how}',
-    nbNone: 'Nothing found', nbNoneFound: '(nothing found)', nbMore: '…and {n} more (all in the CSV)', nbM: '{m} m', nbWithin: 'within {m} m', nbAround: 'on a street at the end', nbBlocksAway: '{n} streets away',
+    nbSum: '{n} places · {m} matches · {how}', nbInTable: 'The table lists them, with Copy and downloads. Open a row to see its matches; the map rings them.', nbChange: 'Change', nbSideHint: 'What\'s near your streets or your files', nbOpenHere: 'Open in Nearby', nbNearYou: 'Near you · {how}', nbNearOne: 'Near {name} · {how}',
+    nbNone: 'Nothing found', nbNoneFound: '(nothing found)', nbMore: '…and {n} more (all in the CSV)', nbM: '{m} m', nbWithin: 'within {d}', nbAround: 'on a street at the end', nbBlocksAway: '{n} streets away',
     nearAdjHood: 'Same or touching neighborhood', nbInside: 'inside', nbThisOne: 'Just this one:', bizMoreN: '…and {n} more',
     focusToast: 'Focus: clicks and hover now go only to {name}. Press Esc or ✕ to go back.', focusToastInts: 'Focus: clicks and hover now go only to intersections (zoom in to see the corners). Press Esc or ✕ to go back.',
     focusBtnTitle: 'Choose what clicks on the map go to', focusOffTitle: 'Stop focusing (Esc)', focusPopTitle: 'Clicks go to', focusFiles: 'Your files',
@@ -1700,9 +1706,9 @@ const I18N = {
     nbCopy: 'Copy', nbGeojson: 'GeoJSON view', nbCopied: 'Copied {n} rows', nbTableSrc: 'Nearby: {name} ({n})', nbLocating: 'Finding where you are…', nbNoGeo: "Couldn't get your location",
     focusBtn: 'Focus', focusOn: 'Focused', focusTitle: 'Make only this file clickable', focusThis: 'Focus on this file', focusOff: 'Back to streets', focusBar1: 'Clicks go to', focusBar2: '· streets are paused',
     nextTitle: '{name}: {n} places on the map', nextText: 'Click one to see what’s around it, or use Nearby to match it against your other lists.', dismiss: 'Dismiss',
-    nearbyHead: 'Nearby', nearYourFiles: 'Your files:', nearSame: 'Same {area}', nearWithin: 'Within {m} m', bizMoreHere: '…and {n} more at {a}',
+    nearbyHead: 'Nearby', nearYourFiles: 'Your files:', nearSame: 'Same {area}', nearWithin: 'Within {d}', bizMoreHere: '…and {n} more at {a}',
     dropCopyList: 'Copy list', dropCopied: 'Copied {n} rows from {name}',
-    dropNear: '{n} within {m} m', dropNoneNear: 'None', dropOn: 'on this street', dropM: '{m} m', dropOnStreet: 'on {street}',
+    dropNear: '{n} within {d}', dropNoneNear: 'None', dropOn: 'on this street', dropM: '{m} m', dropOnStreet: 'on {street}',
     dropAround: '{street}, at the end of this street', dropAway: '{street}, {n} streets out', dropAblk: 'assessor block {b}',
     dropNearBlock: '{n} on this block', dropNearBlocks: '{n} within {k} block(s)', dropNearInt: '{n} on these streets', dropNearIntN: '{n} within {k} block(s)', dropNearArea: '{n} in {area}',
     nearTitle: 'Nearby on cards', nearHint: 'How cards list your files’ rows', nearBlocks: 'Streets', nearArea: 'Area', nearRadius: 'Radius',
@@ -3572,7 +3578,7 @@ function render() {
   $('foot-note').textContent = d ? t('dataNote', { date: d.slice(0, 10) }) : '';
   drawResults();
   Table.refresh();
-  try { Drops.syncExtent(); } catch (e) { }
+  try { Drops.syncExtent(); NearbyView.sync(); } catch (e) { }   // v131: Nearby's start menu follows your streets
   document.dispatchEvent(new Event('bp-rendered'));
 }
 // checked streets in words: "Valencia St, 24th St to 14th St · Market St, Guerrero St to Dolores St"
@@ -7194,6 +7200,10 @@ const NEAR_KEY = 'bp-near';
 const NEAR_DEFAULT = { by: 'blocks', steps: 0, area: 'hood', radius: 50, ring: 1 };
 const ABLK_ACROSS_M = 35;    // assessor blocks across a street from each other (curb to curb plus sidewalks)
 let nearMode = (() => { try { return { ...NEAR_DEFAULT, ...JSON.parse(localStorage.getItem(NEAR_KEY) || '{}') }; } catch (e) { return { ...NEAR_DEFAULT }; } })();
+// v131: radii 50 m, 100 m, 250 m (was 200), ¼ mile and ½ mile
+const RADII = [50, 100, 250, 402, 805];
+const radText = m => m === 402 ? '¼ mile' : m === 805 ? '½ mile' : m + ' m';
+if (nearMode.radius === 200) nearMode.radius = 250;
 /* ---------- Airtable: a table or view as one of your files ----------
    A personal access token alone (pick from the bases and tables it can read), or with a link or
    path (app…/tbl…/viw…). The token stays in this tab (sessionStorage) and goes only to api.airtable.com,
@@ -8209,7 +8219,7 @@ const Drops = (() => {
       <div class="lyr-row lyr-sub" data-near-opt="ablk" ${nearMode.by === 'ablk' ? '' : 'hidden'}><span></span><b></b>${seg('ring', [[1, t('nearAblk1')], [2, t('nearAblk2')]])}</div>
       <div class="lyr-row lyr-sub" data-near-opt="area" ${nearMode.by === 'area' ? '' : 'hidden'}><span></span><b></b><select class="hood-sel" data-near-area>${AREA_PICKS().map(([v, l]) =>
         `<option value="${v}" ${nearMode.area === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></div>
-      <div class="lyr-row lyr-sub" data-near-opt="radius" ${nearMode.by === 'radius' ? '' : 'hidden'}><span></span><b></b>${seg('radius', [[50, '50 m'], [100, '100 m'], [200, '200 m']])}</div>`;
+      <div class="lyr-row lyr-sub" data-near-opt="radius" ${nearMode.by === 'radius' ? '' : 'hidden'}><span></span><b></b>${seg('radius', RADII.map(m => [m, radText(m)]))}</div>`;
   }
   // on a card's Nearby line: one menu for what "nearby" means (for your files)
   // the "how near" choices: blocks, areas (and the neighborhoods touching yours), radius, then the special districts
@@ -8219,7 +8229,7 @@ const Drops = (() => {
     return { cur, opts: [['blocks:0', t('nearStep0')], ['blocks:1', t('nearStep1')], ['blocks:2', t('nearStep2')],
       ...(Areas.has('ablk') ? [['ablk:1', t('nearAblk1')], ['ablk:2', t('nearAblk2')]] : []),
       ...picks.filter(([v]) => !SPECIAL.includes(v)).flatMap(([v, l]) => [['area:' + v, t('nearSame', { area: l })], ...(v === 'hood' ? [['adj:hood', t('nearAdjHood')]] : [])]),
-      ...[50, 100, 200].map(m => ['radius:' + m, t('nearWithin', { m })]),
+      ...RADII.map(m => ['radius:' + m, t('nearWithin', { d: radText(m) })]),
       ...picks.filter(([v]) => SPECIAL.includes(v)).map(([v, l]) => ['area:' + v, t('nearSame', { area: l })])] };
   }
   function nearPicker() {
@@ -8449,7 +8459,7 @@ const Drops = (() => {
     });
   }
   const summary = (n, s) => nearMode.by === 'blocks' ? t(isInt(s) ? (nearMode.steps ? 'dropNearIntN' : 'dropNearInt') : nearMode.steps ? 'dropNearBlocks' : 'dropNearBlock', { n, k: nearMode.steps })
-    : nearMode.by === 'area' ? t('dropNearArea', { n, area: (Areas.of(areaKey(), s) || []).map(a => a.short || a.name).join(' / ') }) : t('dropNear', { n, m: nearMode.radius });
+    : nearMode.by === 'area' ? t('dropNearArea', { n, area: (Areas.of(areaKey(), s) || []).map(a => a.short || a.name).join(' / ') }) : t('dropNear', { n, d: radText(nearMode.radius) });
   function facts(s, want = () => true) {
     if (!files.some(f => f.on && want('f' + f.id))) return '';
     if (nearMode.by === 'area' && !Areas.loaded(areaKey())) Areas.need(areaKey()).then(() => render());
@@ -9301,7 +9311,7 @@ const NearbyView = (() => {
     const one = start && start.startsWith('s:') && segOfKey(start);
     const startOpts = [['me', t('nbNearMe')], ...(one ? [[start, placeOfSeg(one).name]] : []), ...(checkedSegs().filter(o => !isPiece(o)).length ? [['streets', t('nbStreetsN', { n: checkedSegs().filter(o => !isPiece(o)).length })]] : []),
       ...files.map(l => [l.key, `${l.label} (${l.n.toLocaleString()})`]), ...['schools', 'health', 'stations', 'lands'].filter(k => OVERLAYS[k]).map(k => [k, t('lyr_' + k)])];
-    if (!start || !startOpts.some(([v]) => v === start)) start = files.length ? files[0].key : 'me';
+    if (!start || !startOpts.some(([v]) => v === start)) start = files.length ? files[0].key : startOpts.some(([v]) => v === 'streets') ? 'streets' : 'me';   // v131: your streets before your location
     for (const l of files) if (!seenFiles.has(l.key)) { seenFiles.add(l.key); chosen.add(l.key); }
     const box = l => `<label class="nb-chk"><input type="checkbox" value="${l.key}" ${chosen.has(l.key) ? 'checked' : ''} ${l.key === start ? 'disabled' : ''}><i class="nb-sw" style="background:${l.color}"></i>${esc(l.label)}${l.n ? ` <span class="muted">· ${l.n.toLocaleString()}</span>` : ''}${l.key === 'groups' ? ` <span class="muted">· ${esc(t('nbByHood'))}</span>` : l.key === 'businesses' ? ` <span class="muted">· ${esc(t(bizAll ? 'nbAllRegs' : 'nbStorefronts'))}</span>` : ''}</label>${l.key === 'businesses' && chosen.has('businesses') ? `<div class="land-chips nb-bizcats">${BIZ_CATS.map(([k, lab]) => `<label class="land-chip"><input type="checkbox" data-nb-bizcat="${k}" ${nbBizCats.has(k) ? 'checked' : ''}><i class="nb-sw" style="background:${BIZ_COLOR[k]}"></i>${esc(t(lab))}</label>`).join('')}<small class="lg-note">${esc(t('bizCatNote'))}</small></div>` : ''}`;
     const { cur, opts } = Drops.nearOptions();
@@ -9345,16 +9355,37 @@ const NearbyView = (() => {
       quieted = null; writeHash();
     }
   }
+  // v131: the panel sits in the sidebar's Nearby fold, and moves onto the map while the map is full screen
+  const floating = () => document.body.classList.contains('bp-full');
+  function dock() {
+    const p = $('nb-panel'), wrap = document.querySelector('.map-wrap'), home = $('nb-home');
+    const host = floating() ? wrap : home;
+    if (p.parentElement !== host) host.appendChild(p);
+    p.classList.toggle('nb-docked', !floating());
+    wrap.classList.toggle('nb-open', floating() && !p.hidden);
+    requestAnimationFrame(() => map && map.resize());
+  }
+  let lastN = -1;
   function open(startKey) {
     const p = $('nb-panel'); if (startKey) start = startKey;
     quiet(true);
     const nt = $('next-toast'); if (nt) nt.hidden = true;
+    lastN = checkedSegs().filter(o => !isPiece(o)).length;
     p.innerHTML = panelHTML(); p.hidden = false; $('nearby-btn').setAttribute('aria-pressed', 'true');
-    p.closest('.map-wrap').classList.add('nb-open'); requestAnimationFrame(() => map && map.resize());
+    const side = $('nb-side'); if (side && !side.open) { side.dataset.byCode = '1'; side.open = true; }
+    dock();
+    if (!floating() && side) side.scrollIntoView({ block: 'nearest', behavior: reducedMotion() ? 'auto' : 'smooth' });
     if (res) showOut();
   }
   function close() { $('nb-panel').hidden = true; $('nearby-btn').setAttribute('aria-pressed', 'false'); showArea(null); quiet(false);
-    $('nb-panel').closest('.map-wrap').classList.remove('nb-open'); requestAnimationFrame(() => map && map.resize()); }
+    const side = $('nb-side'); if (side && side.open) { side.dataset.byCode = '1'; side.open = false; }
+    dock(); }
+  // the start menu counts your streets: keep it current as streets come and go (v131)
+  function sync() {
+    const p = $('nb-panel'); if (!p || p.hidden) return;
+    const n = checkedSegs().filter(o => !isPiece(o)).length; if (n === lastN) return;
+    lastN = n; p.innerHTML = panelHTML(); if (res) showOut();
+  }
   // ---- exports
   const flat = props => Object.fromEntries(Object.entries(props || {}).filter(([k, v]) => !k.startsWith('_') && (v == null || typeof v !== 'object')));
   function csvRows(only) {
@@ -9391,6 +9422,8 @@ const NearbyView = (() => {
   }
   function setup() {
     $('nearby-btn').addEventListener('click', () => $('nb-panel').hidden ? open() : close());
+    // the sidebar fold opens and closes Nearby too (not when open() / close() just set it)
+    $('nb-side').addEventListener('toggle', e => { const d = e.target; if (d.dataset.byCode) { delete d.dataset.byCode; return; } d.open ? open() : close(); });
     const p = $('nb-panel');
     p.addEventListener('mouseover', e => { const r = e.target.closest('[data-nb-ll]'); hover(r ? r.dataset.nbLl.split(',').map(Number) : null); });
     p.addEventListener('click', e => { const r = e.target.closest('.nb-item[data-nb-ll]'); if (r && !e.target.closest('button, a')) pick(r.dataset.nbLl.split(',').map(Number), true); });
@@ -9489,7 +9522,7 @@ const NearbyView = (() => {
     if (me && mapReady) { drawMe(); map.easeTo({ center: me, zoom: Math.max(map.getZoom(), 16.5), duration: reducedMotion() ? 0 : 700 }); }
     return !!me;
   }
-  return { setup, open, close, run, clear, uses, wants, cardFacts, inUse: () => !!res || !($('nb-panel') || { hidden: true }).hidden, dropFile, tableRows, headHTML, hover, pick, locateMe, subRowsHTML, focusRow, toggleGroup, showAreaOf, has: () => !!res, label: () => res ? t('nbTableSrc', { name: res.startLabel, n: res.rows.length }) : '', exportAs };
+  return { setup, open, close, run, clear, uses, wants, cardFacts, dock, sync, inUse: () => !!res || !($('nb-panel') || { hidden: true }).hidden, dropFile, tableRows, headHTML, hover, pick, locateMe, subRowsHTML, focusRow, toggleGroup, showAreaOf, has: () => !!res, label: () => res ? t('nbTableSrc', { name: res.startLabel, n: res.rows.length }) : '', exportAs };
 })();
 
 /* ---------- Address / Places: one box for addresses, lots, businesses (by name or NAICS), landmarks,
@@ -11497,6 +11530,7 @@ function setupMapMenus() {
   const ICO_SHRINK = '<svg viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
   const full = on => {
     document.body.classList.toggle('bp-full', on);
+    try { NearbyView.dock(); } catch (e) { }   // v131: Nearby floats on the map while it's full screen
     $('full-btn').setAttribute('aria-pressed', on); $('full-btn').innerHTML = on ? ICO_SHRINK : ICO_FULL;
     { const fb = $('full-btn'), tt = t(on ? 'fullOff' : 'fullTitle'); fb.title = tt; fb.setAttribute('aria-label', tt); }
     requestAnimationFrame(() => map && map.resize());

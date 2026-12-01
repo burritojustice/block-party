@@ -2,6 +2,14 @@
 
 All changes are in `index.html` unless noted. `data/streets.json` and `scripts/build_data.py` are unchanged since v1.
 
+## v131
+
+- **Nearby moved into the sidebar,** as a fold above the cards next to Copy / Save and Import. The ◎ Nearby button on the map opens it there. While the map is full screen and the cards are hidden, Nearby floats on the map as before.
+- **Fixed: Nearby's "Your selected streets (n)" kept its old count** when you picked another street. It now updates as streets come and go.
+- With no files loaded, Nearby starts from your selected streets when you have some, instead of your location.
+- **How near radii:** 50 m, 100 m, 250 m (was 200 m), ¼ mile and ½ mile. A saved 200 m choice becomes 250 m.
+- **Pathfinder's Block Parties 2026 file is the new export** (113 rows, with names, organizations, event dates and matched blocks).
+
 ## v130
 
 - **A card's Nearby lists what's ticked in the Nearby panel** (step 3 of #117): your files, plus any of schools, health centers, fire and police, and city land, by the same How near. A file counts until you untick it there.
