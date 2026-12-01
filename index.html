@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build: v133 -->
+<!-- build: v134 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -584,6 +584,7 @@ span.dl-what label { display: inline-flex; gap: 4px; align-items: center; white-
 .sel-check { display: flex; gap: 6px; align-items: center; margin: 8px 0 0 62px; font-size: 13px; cursor: pointer; }
 #pick-mode button { padding: 3px 8px; }
 .save-panel { margin-top: 10px; }
+.pick-sum { display: block; font-weight: 600; font-size: 13px; color: #4A5072; margin: 2px 0 0 16px; } .pick-panel[open] .pick-sum, .pick-sum:empty { display: none; }   /* v134 */
 .pick-panel { margin-top: 0; padding-bottom: 8px; } .pick-panel > summary { margin-bottom: 4px; } .pick-panel[open] > summary { margin-bottom: 10px; }   /* v124 */
 .tbl.tbl-nbmode th { white-space: normal; max-width: 110px; vertical-align: bottom; font-size: 12px; line-height: 1.2; }
 .tbl.tbl-nbmode th:nth-child(2) { max-width: 240px; }
@@ -915,7 +916,7 @@ li.seg[tabindex]:focus-visible { outline: 3px solid #1C7ED6; outline-offset: 2px
 
   <section class="lookup" aria-label="Find a block">
     <details class="sel-panel pick-panel" id="pick-panel" open>
-    <summary data-i18n="pickTitle">Pick a street, intersection or place</summary>
+    <summary><span data-i18n="pickTitle">Pick a street, intersection or place</span><span class="pick-sum" id="pick-sum"></span></summary>
     <div class="step" id="step-street">
       <label class="step-label" for="street-input"><span class="num n1">1</span><span data-i18n="streetLabel">Your street</span></label>
       <div class="combo" id="street-combo">
@@ -1452,7 +1453,7 @@ window.GoogleDrive = (() => {
 
 </script>
 <script>
-const _BUILD_VERSION = 'v133';
+const _BUILD_VERSION = 'v134';
 // airmapper-lib (burritojustice/airmapper-lib), shared with Airmapper: how a row picks its shape, CNNs or
 // lat / lon (geometryOf), and the switch from dots to shapes by zoom (autoZoom). Pinned to a commit, with
 // the same commit in vendor/airmapper-lib.js for when jsDelivr can't be reached.
@@ -1548,9 +1549,9 @@ const SITES = {
       intro: 'Learn more about your street, your block, your neighborhood and city. Find San Francisco businesses, trees, bike lanes, street slope, land use, parcels and more!',
     },
     files: [
-      { url: 'sites/pathfinder/block-party-2026.csv', name: 'Block Parties 2026', button: 'Show Block Parties', title: 'Location',
+      { url: 'sites/pathfinder/block-party-2026.csv', name: 'Block Parties 2026', button: 'Show Block Parties', title: 'Location', color: '#0B7285',
         aliases: { Project: 'Confirmed Location', Name: 'Name', Organization: 'Are you applying on behalf of an organization, business, or other entity?', Location: 'Block Party 2026 geo' } },
-      { url: 'sites/pathfinder/green-infrastructure.csv', name: 'Green Infrastructure', button: 'Show Green Infrastructure', title: 'Project',
+      { url: 'sites/pathfinder/green-infrastructure.csv', name: 'Green Infrastructure', button: 'Show Green Infrastructure', title: 'Project', color: '#2B8A3E',
         aliases: { Project: 'Project', Name: 'Name', Organization: 'Organizations (from Project)', Location: ['streets', 'neighborhood (matched)'] } },
     ],
   },
@@ -1717,7 +1718,7 @@ const I18N = {
     nearAdjHood: 'Same or touching neighborhood', nbInside: 'inside', nbThisOne: 'Just this one:', bizMoreN: '…and {n} more',
     focusToast: 'Focus: clicks and hover now go only to {name}. Press Esc or ✕ to go back.', focusToastInts: 'Focus: clicks and hover now go only to intersections (zoom in to see the corners). Press Esc or ✕ to go back.',
     focusBtnTitle: 'Choose what clicks on the map go to', focusOffTitle: 'Stop focusing (Esc)', focusPopTitle: 'Clicks go to', focusFiles: 'Your files',
-    focus_all: 'Everything', focus_route: 'Route / ride', focus_streets: 'Streets', focus_ints: 'Intersections', focus_biz: 'Businesses', focus_trees: 'Street trees', focus_places: 'Schools, clinics, stations', focus_lots: 'Lots (parcels)', flavorTitle: 'Basemap',
+    focus_files: 'All your files', focus_all: 'Everything', focus_route: 'Route / ride', focus_streets: 'Streets', focus_ints: 'Intersections', focus_biz: 'Businesses', focus_trees: 'Street trees', focus_places: 'Schools, clinics, stations', focus_lots: 'Lots (parcels)', flavorTitle: 'Basemap',
     nbCopy: 'Copy', nbGeojson: 'GeoJSON view', nbCopied: 'Copied {n} rows', nbTableSrc: 'Nearby: {name} ({n})', nbLocating: 'Finding where you are…', nbNoGeo: "Couldn't get your location",
     focusBtn: 'Focus', focusOn: 'Focused', focusTitle: 'Make only this file clickable', focusThis: 'Focus on this file', focusOff: 'Back to streets', focusBar1: 'Clicks go to', focusBar2: '· streets are paused',
     nextTitle: '{name}: {n} places on the map', nextText: 'Click one to see what’s around it, or use Nearby to match it against your other lists.', dismiss: 'Dismiss',
@@ -1829,7 +1830,7 @@ const I18N = {
     tablePicks: 'Picked {set} ({n})',
     fmtShape: 'Shape', shapeCircle: 'Circle', shapeStar: 'Star', shapeSquare: 'Square', shapeTriangle: 'Triangle', shapeDiamond: 'Diamond', pickHint: 'Click inside blocks on the map to add them; click one again to drop it', pickNone: 'No streets around those areas',
     pickAdded: 'Added {n} streets around {a} areas',
-    selTitle: 'Select blocks', selGrow: 'Extend street selections', saveTitle: 'Copy / Save', pickTitle: 'Pick a street, intersection or place', nbQuiet: 'Muni, bike lanes and other street layers are hidden while Nearby is open', copyStep: 'Copy', dlStep: 'Save', dlPicked: 'Blocks', selSave: 'Save', selEdit: 'Edit',
+    selTitle: 'Select blocks', selGrow: 'Extend street selections', saveTitle: 'Copy / Save', pickTitle: 'Pick a street, intersection or place', pickSumN: '{n} picked', nbQuiet: 'Muni, bike lanes and other street layers are hidden while Nearby is open', copyStep: 'Copy', dlStep: 'Save', dlPicked: 'Blocks', selSave: 'Save', selEdit: 'Edit',
     selTrim: 'Trim: click a street on the map to take it out (or uncheck its card).',
     aroundBtn: '＋ Around the blocks', aroundWorking: 'Finding the streets around these blocks…', aroundNone: 'No more streets around these blocks',
     aroundAdded: 'Added {n} streets around {b} assessor blocks',
@@ -3539,6 +3540,7 @@ function render() {
   box.hidden = !segs.length && !state.title && !$('feat-list').children.length && !picking;
   // nothing selected: Copy / Save and Select blocks show greyed (Import / show layers is always there)
   $('tools').classList.toggle('no-sel', !state.checked.size && !picking);
+  { const ps = $('pick-sum'); if (ps) ps.textContent = state.results.length ? (state.title || '') + (state.checked.size ? ' · ' + t('pickSumN', { n: state.checked.size }) : '') : ''; }   // v134: what's picked, while the fold is closed
   Drops.cards.prune(new Set(state.results.map(r => r.cnn)));
   $('results-title').textContent = state.title;
   const n = state.checked.size;
@@ -5768,15 +5770,17 @@ const Focus = (() => {
   const interactive = id => /^bp-drop-\d+-/.test(id) || /^bp-feat-hl/.test(id) || ['bp-lyr-osm-hit', 'bp-lyr-bike', 'bp-lyr-bike-dash'].includes(id) || KINDS.some(k => hitOf(k).includes(id));
   function allows(id) {
     if (!kind || !interactive(id)) return true;
+    if (kind === 'files') return /^bp-drop-\d+-/.test(id) || /^bp-feat-hl/.test(id);   // v134: every file at once
     if (kind[0] === 'f') return id.startsWith('bp-drop-' + kind.slice(1) + '-') || /^bp-feat-hl/.test(id);
     return hitOf(kind).includes(id);
   }
-  const label = k => !k ? '' : k[0] === 'f' ? Drops.fileName(+k.slice(1)) : t('focus_' + k);
+  const label = k => !k ? '' : k === 'files' ? t('focus_files') : k[0] === 'f' ? Drops.fileName(+k.slice(1)) : t('focus_' + k);
   function set(k) {
     if (k === kind) k = null;
     const was = kind; kind = k;
     if (was && was[0] === 'f' && (!k || k !== was)) Drops.focus(null);
-    if (k && k[0] === 'f') Drops.focus(+k.slice(1));
+    if (k === 'files') Drops.focus('all');
+    else if (k && k[0] === 'f') Drops.focus(+k.slice(1));
     else if (mapReady) for (const id of ['bp-all-hit', 'bp-corners-hit']) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', allows(id) ? 'visible' : 'none');
     // lots: the Parcels layer has to be on to have lots to click
     if (k === 'lots' && overlayMode.landuse === 'off') { autoLots = true; setOverlay('landuse', ((OVERLAYS.landuse.modes || []).find(([m]) => m !== 'off') || ['landuse'])[0]); }
@@ -5795,7 +5799,7 @@ const Focus = (() => {
     const files = Drops.files().filter(f => f.on);
     const b = (k, l) => `<button type="button" data-focus="${k}" aria-pressed="${kind === k}">${esc(l)}</button>`;
     m.innerHTML = `<p>${esc(t('focusPopTitle'))}</p>${b('', t('focus_all'))}${KINDS.filter(k => k !== 'route' || state.route || Ride.on).filter(k => k !== 'places' || POI_LAYERS.some(id => map.getLayer(id) && map.getLayoutProperty(id, 'visibility') !== 'none')).map(k => b(k, t('focus_' + k))).join('')}`
-      + (files.length ? `<p>${esc(t('focusFiles'))}</p>` + files.map(f => b('f' + f.id, Drops.fileName(f.id))).join('') : '');
+      + (files.length ? `<p>${esc(t('focusFiles'))}</p>` + (files.length > 1 ? b('files', t('focus_files')) : '') + files.map(f => b('f' + f.id, Drops.fileName(f.id))).join('') : '');
   }
   function setup() {
     $('focus-btn').addEventListener('click', () => {
@@ -7318,10 +7322,11 @@ function setBizAll(on) {
    ===================================================================== */
 // the swatches, in rainbow order (ROYGBIV, then aqua and magenta for contrast, then near-black and white)
 const DROP_SWATCHES = [['#E03131', 'Red'], ['#F76707', 'Orange'], ['#F2B705', 'Yellow'], ['#2B9348', 'Green'], ['#1C7ED6', 'Blue'],
-  ['#3F37C9', 'Indigo'], ['#8E44AD', 'Violet'], ['#00B4C5', 'Aqua'], ['#D91BB5', 'Magenta'], ['#1E2340', 'Black'], ['#FFFFFF', 'White']];
+  ['#3F37C9', 'Indigo'], ['#8E44AD', 'Violet'], ['#00B4C5', 'Aqua'], ['#0B7285', 'Teal'], ['#8C5A2B', 'Brown'], ['#D91BB5', 'Magenta'], ['#1E2340', 'Black'], ['#FFFFFF', 'White']];
 // new files take them in this order, so two files side by side contrast. v124: the colors close to a picked street
 // (pink line, amber edge: red, orange, magenta, yellow) and to bike lanes (green) come last
-const DROP_COLORS = ['#1C7ED6', '#8E44AD', '#00B4C5', '#1E2340', '#3F37C9', '#2B9348', '#E03131', '#F76707', '#D91BB5', '#F2B705'];
+// v134: blue, violet and aqua moved back too: a typed street's preview is violet-blue with aqua cross streets
+const DROP_COLORS = ['#0B7285', '#1E2340', '#8C5A2B', '#2B9348', '#1C7ED6', '#8E44AD', '#00B4C5', '#3F37C9', '#E03131', '#F76707', '#D91BB5', '#F2B705'];
 // Format (borrowed from Joiner's "Format features"): color by a column (most common values, or five
 // quantile classes for numbers), size, size by a number, style, and label lines from columns
 const DROP_CATS = ['#2a78d6', '#eb6834', '#1baf7a', '#eda100', '#e87ba4', '#008300', '#6250d6'], DROP_OTHER = '#9AA0A6';
@@ -7840,13 +7845,13 @@ const Drops = (() => {
   const ids = f => [`bp-drop-${f.id}-fill`, `bp-drop-${f.id}-line`, `bp-drop-${f.id}-pt`, `bp-drop-${f.id}-sym`, `bp-drop-${f.id}-dot`, `bp-drop-${f.id}-label`];
   // Focus: one file's points are the only thing clicks and hovers go to; streets and corners fade and pause
   let focusId = null;
-  const live_ = f => f.on && (focusId == null ? !Focus.kind : f.id === focusId);
+  const live_ = f => f.on && (focusId == null ? !Focus.kind : focusId === 'all' || f.id === focusId);   // v134: 'all' = every file
   const pointIds = () => files.filter(live_).flatMap(f => [`bp-drop-${f.id}-line`, `bp-drop-${f.id}-pt`, `bp-drop-${f.id}-sym`, `bp-drop-${f.id}-dot`]);
   const fillIds = () => files.filter(live_).map(f => `bp-drop-${f.id}-fill`);
   const FADE = ['bp-sel', 'bp-sel-casing', 'bp-context', 'bp-corners', 'bp-ints', 'bp-ends', 'bp-street'], faded = new Map();
   function focus(fid) {
-    const f = fid == null ? null : files.find(x => x.id === fid);
-    focusId = f ? f.id : null;
+    const f = fid == null || fid === 'all' ? null : files.find(x => x.id === fid);
+    focusId = fid === 'all' && files.some(x => x.on) ? 'all' : f ? f.id : null;
     if (f && !f.on) show(f.id, true);
     if (mapReady) {
       for (const id of ['bp-all-hit', 'bp-corners-hit']) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', focusId == null ? 'visible' : 'none');
@@ -8135,7 +8140,7 @@ const Drops = (() => {
       for (const x of r.feats) { const p = x.properties, q = {}; for (const [k, c] of A) q[k] = val(p, c); x.properties = { ...q, ...p }; }
       r.fields = [...A.map(([k]) => k), ...r.fields.filter(k => !sf.aliases[k])];
     }
-    const f = { id: ++seq, name, url: url || null, look: { ...DROP_LOOK, shape: SHAPE_ORDER[(seq - 1) % SHAPE_ORDER.length] }, color: DROP_COLORS[(seq - 1) % DROP_COLORS.length], on: true, feats: r.feats, fields: r.fields, skipped: r.skipped, how: r.how, src: src || (url ? 'url' : 'file'), loc: r.loc || null, locs: r.locs || [],
+    const f = { id: ++seq, name, url: url || null, look: { ...DROP_LOOK, shape: SHAPE_ORDER[(seq - 1) % SHAPE_ORDER.length] }, color: (sf && sf.color) || DROP_COLORS[(seq - 1) % DROP_COLORS.length], on: true, feats: r.feats, fields: r.fields, skipped: r.skipped, how: r.how, src: src || (url ? 'url' : 'file'), loc: r.loc || null, locs: r.locs || [],
       _raw: !o ? { text } : Array.isArray(o) ? { list: o } : null,
       nameField: r.fields.find(k => NAME.test(k)) || r.fields.find(k => k === 'matched_text') || r.fields.find(k => r.feats.some(x => typeof x.properties[k] === 'string' && x.properties[k] && isNaN(+x.properties[k]))) || null };
     if (sf && sf.title && f.fields.includes(sf.title)) f.nameField = sf.title;
