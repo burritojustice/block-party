@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build: v123 -->
+<!-- build: v124 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -581,6 +581,7 @@ span.dl-what label { display: inline-flex; gap: 4px; align-items: center; white-
 .sel-check { display: flex; gap: 6px; align-items: center; margin: 8px 0 0 62px; font-size: 13px; cursor: pointer; }
 #pick-mode button { padding: 3px 8px; }
 .save-panel { margin-top: 10px; }
+.pick-panel { margin-top: 0; padding-bottom: 8px; } .pick-panel > summary { margin-bottom: 4px; } .pick-panel[open] > summary { margin-bottom: 10px; }   /* v124 */
 .tbl.tbl-nbmode th { white-space: normal; max-width: 110px; vertical-align: bottom; font-size: 12px; line-height: 1.2; }
 .tbl.tbl-nbmode th:nth-child(2) { max-width: 240px; }
 .tbl.tbl-nbmode td.tbl-num { text-align: right; max-width: 110px; }
@@ -893,6 +894,8 @@ li.seg[tabindex]:focus-visible { outline: 3px solid #1C7ED6; outline-offset: 2px
   </header>
 
   <section class="lookup" aria-label="Find a block">
+    <details class="sel-panel pick-panel" id="pick-panel" open>
+    <summary data-i18n="pickTitle">Pick a street, intersection or place</summary>
     <div class="step" id="step-street">
       <label class="step-label" for="street-input"><span class="num n1">1</span><span data-i18n="streetLabel">Your street</span></label>
       <div class="combo" id="street-combo">
@@ -947,6 +950,7 @@ li.seg[tabindex]:focus-visible { outline: 3px solid #1C7ED6; outline-offset: 2px
         </div>
       </div>
     </div>
+    </details>
 
     <div class="lookup-foot">
       <div class="foot-row">
@@ -1422,7 +1426,7 @@ window.GoogleDrive = (() => {
 
 </script>
 <script>
-const _BUILD_VERSION = 'v123';
+const _BUILD_VERSION = 'v124';
 // airmapper-lib (burritojustice/airmapper-lib), shared with Airmapper: how a row picks its shape, CNNs or
 // lat / lon (geometryOf), and the switch from dots to shapes by zoom (autoZoom). Pinned to a commit, with
 // the same commit in vendor/airmapper-lib.js for when jsDelivr can't be reached.
@@ -1503,6 +1507,7 @@ const CONFIG = {
 // features that can be turned off for a copy; each one's entry points check feat('<key>')
 const FEATURES = {
   ride: 'Ride: GPS rides that add the streets you ride along (🚲 Ride button, ride links, replaying GPX files)',
+  history: 'Historic maps: 1850s shorelines, water and marsh, and the Coast Survey charts (Layers rows, key rows, links)',
 };
 const SITES = {
   'block-party': { hosts: ['burritojustice.github.io'] },
@@ -1511,7 +1516,8 @@ const SITES = {
     name: 'Pathfinder',
     pageTitle: 'Pathfinder: find your block',
     logo: 'sites/pathfinder/civic-joy.png',
-    features: { ride: false },
+    features: { ride: false, history: false },
+    strings: { grpWater: 'Sea level rise' },
     files: [
       { url: 'sites/pathfinder/block-party-2026.csv', name: 'Block Parties 2026' },
       { url: 'sites/pathfinder/green-infrastructure.csv', name: 'Green Infrastructure' },
@@ -1785,7 +1791,7 @@ const I18N = {
     tablePicks: 'Picked {set} ({n})',
     fmtShape: 'Shape', shapeCircle: 'Circle', shapeStar: 'Star', shapeSquare: 'Square', shapeTriangle: 'Triangle', shapeDiamond: 'Diamond', pickHint: 'Click inside blocks on the map to add them; click one again to drop it', pickNone: 'No streets around those areas',
     pickAdded: 'Added {n} streets around {a} areas',
-    selTitle: 'Select blocks', selGrow: 'Extend street selections', saveTitle: 'Copy / Save', copyStep: 'Copy', dlStep: 'Save', dlPicked: 'Blocks', selSave: 'Save', selEdit: 'Edit',
+    selTitle: 'Select blocks', selGrow: 'Extend street selections', saveTitle: 'Copy / Save', pickTitle: 'Pick a street, intersection or place', nbQuiet: 'Muni, bike lanes and other street layers are hidden while Nearby is open', copyStep: 'Copy', dlStep: 'Save', dlPicked: 'Blocks', selSave: 'Save', selEdit: 'Edit',
     selTrim: 'Trim: click a street on the map to take it out (or uncheck its card).',
     aroundBtn: '＋ Around the blocks', aroundWorking: 'Finding the streets around these blocks…', aroundNone: 'No more streets around these blocks',
     aroundAdded: 'Added {n} streets around {b} assessor blocks',
@@ -4001,6 +4007,7 @@ const Ride = (() => {
     rb.title = on ? (paused ? t('ridePaused') : t('rideLiveTitle')) : t('rideTitle'); rb.setAttribute('aria-label', rb.title);
     const meB = $('ctl-me'); if (meB) meB.classList.toggle('is-following', on && follow);
     el.hidden = !(on || done) || el.dataset.closed === '1';
+    rideOsm(on || !el.hidden);   // v124: OSM paths show only while riding (or reviewing a ride that just ended)
     $('ride-lost').hidden = !(on && !follow);
     if (el.hidden) return;
     if (done) {
@@ -5562,7 +5569,7 @@ const OVERLAYS = {
   stations: { url: 'stations.geojson', layers: ['bp-lyr-stations'] },
   health:   { url: 'health.geojson',   layers: ['bp-lyr-health'] },
 };
-const OVERLAY_DEFAULT = { muni: 'close', bike: 'close', slow: 'close', osm: 'paths', landuse: 'off', lands: 'close', schools: 'close', stations: 'close', health: 'close', shoreline: 'off', water1850: 'off', chart: 'off', contours: 'off', hillshade: 'on' };
+const OVERLAY_DEFAULT = { muni: 'close', bike: 'close', slow: 'close', osm: 'off', landuse: 'off', lands: 'close', schools: 'close', stations: 'close', health: 'close', shoreline: 'off', water1850: 'off', chart: 'off', contours: 'off', hillshade: 'on' };
 const overlayMode = { ...OVERLAY_DEFAULT };
 const overlayLoaded = new Set();
 const POI_LAYERS = ['bp-lyr-schools', 'bp-lyr-stations', 'bp-lyr-health'];
@@ -5769,6 +5776,20 @@ function syncSlrPill() {
 }
 // the historic layers turn off Muni, OSM paths and bike lanes, the way their map-key boxes do, so they stay listed
 const HIST_QUIET = ['muni', 'osm', 'bike'];
+// v124: Block Party shows OSM paths only in Ride mode: turned on when a ride starts (paths), off when its bar closes.
+// Copies without Ride (Pathfinder) keep the Layers row, off to start
+let rideOsmOn = false, osmByRide = false;
+const osmAllowed = () => !feat('ride') || rideOsmOn;
+function rideOsm(m) {
+  if (m === rideOsmOn) return;
+  rideOsmOn = m;
+  if (m && overlayMode.osm === 'off') { osmByRide = true; setOverlay('osm', 'paths'); }
+  else if (!m && overlayMode.osm !== 'off') { osmByRide = false; setOverlay('osm', 'off'); }
+  if (typeof setupMapMenusRows === 'function') setupMapMenusRows();
+}
+// v124: historic maps (1850s shorelines, water and marsh, Coast Survey charts) can be left out of a copy
+const HISTORY_KEYS = ['shoreline', 'water1850', 'chart'];
+const layerHidden = k => (HISTORY_KEYS.includes(k) && !feat('history')) || (k === 'osm' && !osmAllowed());
 // over satellite the 1850s water and the marsh are a little see-through (v119)
 const HIST_SAT_OPACITY = 0.75;
 function histOpacity() {
@@ -7059,8 +7080,9 @@ function setBizAll(on) {
 // the swatches, in rainbow order (ROYGBIV, then aqua and magenta for contrast, then near-black and white)
 const DROP_SWATCHES = [['#E03131', 'Red'], ['#F76707', 'Orange'], ['#F2B705', 'Yellow'], ['#2B9348', 'Green'], ['#1C7ED6', 'Blue'],
   ['#3F37C9', 'Indigo'], ['#8E44AD', 'Violet'], ['#00B4C5', 'Aqua'], ['#D91BB5', 'Magenta'], ['#1E2340', 'Black'], ['#FFFFFF', 'White']];
-// new files take them in this order, so two files side by side contrast
-const DROP_COLORS = ['#F76707', '#1C7ED6', '#D91BB5', '#2B9348', '#00B4C5', '#E03131', '#8E44AD', '#F2B705', '#3F37C9'];
+// new files take them in this order, so two files side by side contrast. v124: the colors close to a picked street
+// (pink line, amber edge: red, orange, magenta, yellow) and to bike lanes (green) come last
+const DROP_COLORS = ['#1C7ED6', '#8E44AD', '#00B4C5', '#1E2340', '#3F37C9', '#2B9348', '#E03131', '#F76707', '#D91BB5', '#F2B705'];
 // Format (borrowed from Joiner's "Format features"): color by a column (most common values, or five
 // quantile classes for numbers), size, size by a number, style, and label lines from columns
 const DROP_CATS = ['#2a78d6', '#eb6834', '#1baf7a', '#eda100', '#e87ba4', '#008300', '#6250d6'], DROP_OTHER = '#9AA0A6';
@@ -9221,14 +9243,28 @@ const NearbyView = (() => {
     }
     out.innerHTML = `<p class="nb-sum">${esc(t('nbSum', { n: res.rows.length.toLocaleString(), m: total.toLocaleString(), how: res.howLabel }))}</p><p class="muted">${esc(t('nbInTable'))}</p>${btns}`;
   }
+  // v124: while Nearby is open, the busy street layers step aside (back as they were when it closes)
+  const NB_QUIET = ['muni', 'bike', 'slow', 'osm', 'landuse'];
+  let quieted = null;
+  function quiet(onOff) {
+    if (onOff && !quieted) {
+      quieted = NB_QUIET.filter(k => OVERLAYS[k] && overlayMode[k] && overlayMode[k] !== 'off').map(k => [k, overlayMode[k]]);
+      quieted.forEach(([k]) => LgKey.turnOff(k));
+      if (quieted.length) toast(t('nbQuiet'));
+    } else if (!onOff && quieted) {
+      quieted.forEach(([k, v]) => { if (overlayMode[k] === 'off') { LgKey.overlaysOff.delete(k); setOverlay(k, v, false); } });
+      quieted = null; writeHash();
+    }
+  }
   function open(startKey) {
     const p = $('nb-panel'); if (startKey) start = startKey;
+    quiet(true);
     const nt = $('next-toast'); if (nt) nt.hidden = true;
     p.innerHTML = panelHTML(); p.hidden = false; $('nearby-btn').setAttribute('aria-pressed', 'true');
     p.closest('.map-wrap').classList.add('nb-open'); requestAnimationFrame(() => map && map.resize());
     if (res) showOut();
   }
-  function close() { $('nb-panel').hidden = true; $('nearby-btn').setAttribute('aria-pressed', 'false'); showArea(null);
+  function close() { $('nb-panel').hidden = true; $('nearby-btn').setAttribute('aria-pressed', 'false'); showArea(null); quiet(false);
     $('nb-panel').closest('.map-wrap').classList.remove('nb-open'); requestAnimationFrame(() => map && map.resize()); }
   // ---- exports
   const flat = props => Object.fromEntries(Object.entries(props || {}).filter(([k, v]) => !k.startsWith('_') && (v == null || typeof v !== 'object')));
@@ -11202,6 +11238,7 @@ function overlayInfo(e, s) {
   return out;
 }
 function setOverlay(k, v, write = true) {
+  if (v !== 'off' && layerHidden(k)) return;   // v124
   if (k === 'slr') {   // the sea level rise pill: one at a time
     for (const s of SEA_KEYS) if (OVERLAYS[s]) setOverlay(s, s === v ? 'close' : 'off', false);
     syncSlrPill(); if (write) writeHash(); return;
@@ -11292,9 +11329,9 @@ function setupMapMenus() {
     : row(k, three) + (k === 'lands' ? chipsFold(k, landChips) : k === 'trees' ? chipsFold(k, treeChips()) : k === 'businesses' ? chipsFold(k, bizChips()) : '');
   // in sections; a layer sf-blocks adds later that isn't in one goes at the end
   const listed = new Set([...LAYER_SECTIONS.flatMap(([, ks]) => ks), ...SEA_KEYS]);
-  const sections = [...LAYER_SECTIONS.map(([cap, ks]) => [cap, ks.filter(k => k === 'contours' || k === 'hillshade' || k === 'basemap' || OVERLAYS[k] || (k === 'slr' && SEA_KEYS.some(s => OVERLAYS[s])))]),
+  const sections = [...LAYER_SECTIONS.map(([cap, ks]) => [cap, ks.filter(k => (k === 'contours' || k === 'hillshade' || k === 'basemap' || OVERLAYS[k] || (k === 'slr' && SEA_KEYS.some(s => OVERLAYS[s]))))]),
     ['grpMore', Object.keys(OVERLAYS).filter(k => !listed.has(k))]].filter(([, ks]) => ks.length);
-  setupMapMenusRows = () => { rowsEl.innerHTML = sections.map(([cap, ks]) => `<p class="areas-cap">${esc(t(cap))}</p>` + ks.map(rowFor).join('')).join(''); syncChipCounts(); syncSlrPill(); };
+  setupMapMenusRows = () => { rowsEl.innerHTML = sections.map(([cap, ks]) => [cap, ks.filter(k => !layerHidden(k))]).filter(([, ks]) => ks.length).map(([cap, ks]) => `<p class="areas-cap">${esc(t(cap))}</p>` + ks.map(rowFor).join('')).join(''); syncChipCounts(); syncSlrPill(); };
   setupMapMenusRows();
   rowsEl.addEventListener('input', e => {
     if (!('chartOp' in e.target.dataset)) return;
@@ -11685,6 +11722,11 @@ function drawBunting() {
   applyI18n();
   drawBunting();
   if (window.innerWidth <= 860) $('legend').open = false;
+  {   // v124: the street search folds like Copy / Save; remember it
+    const pp = $('pick-panel');
+    try { if (localStorage.getItem('bp-pick-open') === '0') pp.open = false; } catch (e) { }
+    pp.addEventListener('toggle', () => { try { localStorage.setItem('bp-pick-open', pp.open ? '1' : '0'); } catch (e) { } });
+  }
   const appName = SITE.name || 'Block Party';
   if (SITE.pageTitle) document.title = SITE.pageTitle;
   if (SITE.logo) document.querySelector('.brand .logo').src = SITE.logo;

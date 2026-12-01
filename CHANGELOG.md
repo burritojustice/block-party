@@ -2,6 +2,14 @@
 
 All changes are in `index.html` unless noted. `data/streets.json` and `scripts/build_data.py` are unchanged since v1.
 
+## v124
+
+- The street search is a fold, "Pick a street, intersection or place", like Copy / Save and Import. It starts open and remembers if you close it.
+- Files you import take blue, violet, aqua and near-black first. Orange, red, magenta and yellow, which look like a picked street, and green, which looks like a bike lane, come last.
+- OSM paths are off to start. In Block Party they show only in Ride mode: on when a ride starts, off when its bar closes. Pathfinder keeps the Layers row, off.
+- While Nearby is open, Muni, bike lanes, Slow Streets, OSM paths and land use are hidden, and they come back when it closes.
+- Pathfinder leaves out the historic maps: the 1850s shorelines, water and marsh, and the Coast Survey charts (feature `history`). Sea level rise stays.
+
 ## v123
 
 - The Coast Survey chart's row in the map key has a 1853 | 1857 switch, so you can flip between the two charts without opening Layers. Only one shows at a time, as before.
