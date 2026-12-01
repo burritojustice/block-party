@@ -2,6 +2,10 @@
 
 All changes are in `index.html` unless noted. `data/streets.json` and `scripts/build_data.py` are unchanged since v1.
 
+## v123
+
+- The Coast Survey chart's row in the map key has a 1853 | 1857 switch, so you can flip between the two charts without opening Layers. Only one shows at a time, as before.
+
 ## v122
 
 - Shoreline colors: 1850–52 is now violet and 1857 dark red (1853 stays orange), so they can't be confused with a marsh's edges, which are always green (marsh edge) and blue (water's edge).
