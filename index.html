@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build: v126 -->
+<!-- build: v127 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -1431,7 +1431,7 @@ window.GoogleDrive = (() => {
 
 </script>
 <script>
-const _BUILD_VERSION = 'v126';
+const _BUILD_VERSION = 'v127';
 // airmapper-lib (burritojustice/airmapper-lib), shared with Airmapper: how a row picks its shape, CNNs or
 // lat / lon (geometryOf), and the switch from dots to shapes by zoom (autoZoom). Pinned to a commit, with
 // the same commit in vendor/airmapper-lib.js for when jsDelivr can't be reached.
@@ -1578,8 +1578,8 @@ const I18N = {
     gaps1: '1 gap ({list}), shown dashed red', gapsN: '{n} gaps ({list}), shown dashed red',
     loadFailed: 'Street data couldn’t load from sf-blocks or the copy here. Reload to try again.',
     bmMap: 'Map', bmSat: 'Sat',
-    lgCrossTitle: 'Show cross streets after you choose a block',
-    legend: 'Map key', lgChecked: 'Your streets / intersections', lgCross: 'Cross streets', lgUnchecked: 'Matches',
+    lgCrossTitle: 'Cross streets show for streets you type and the one you point at or last clicked. Tick to show them for every street',
+    legend: 'Map key', lgChecked: 'Your streets / intersections', lgCross: 'Cross streets for all', lgUnchecked: 'Matches',
     lgPreview: 'Preview', lgStreet: 'Your whole street', lgEnds: 'Corners', lgOther: 'Other streets',
     lgHint: 'Tap any street or corner to add it.',
     modeInt: 'Intersection', intLabel: 'Cross street', meetsN: 'meets {n} times', and: 'and',
@@ -2761,12 +2761,11 @@ function setupForm() {
     try { localStorage.setItem(ONEWAY_KEY, showOneway ? '1' : '0'); } catch (err) { }
     updateOneway();
   });
-  $('lg-cross').checked = showCross;
+  $('lg-cross').checked = crossAll;
   $('lg-cross').addEventListener('change', e => {
-    showCross = e.target.checked;
-    crossForced = showCross && state.checked.size > CROSS_MAX;   // turned on by hand with a long list: keep them on
-    try { localStorage.setItem(CROSS_KEY, showCross ? '1' : '0'); } catch (err) { }
-    updateCross();
+    crossAll = e.target.checked;
+    try { localStorage.setItem(CROSS_ALL_KEY, crossAll ? '1' : '0'); } catch (err) { }
+    drawContext();
   });
   $('apply').addEventListener('click', () => {
     const segs = checkedSegs();
@@ -2847,7 +2846,7 @@ function startOver({ keepView = false } = {}) {
 }
 // what both buttons clear besides the list: file rows picked onto cards, Nearby results, the How near area
 function clearPicked() {
-  try { Drops.cards.clear(); NearbyView.clear(true); Drops.showExtent(null); lastCardCnn = null; Places.clear(); clearHover(); } catch (e) { }   // not there yet while the page starts
+  try { Drops.cards.clear(); NearbyView.clear(true); Drops.showExtent(null); lastCardCnn = null; viaMap.clear(); crossHover = null; Places.clear(); clearHover(); } catch (e) { }   // not there yet while the page starts
 }
 // Empties the block list (and the cross street / number fields) but keeps the street and the map view
 function clearSelections() {
@@ -2936,6 +2935,7 @@ function rerunLookup() {
 }
 // checkedCnns: undefined = check all
 function setResults(segs, title, kind, checkedCnns) {
+  viaMap.clear();
   state.results = segs;
   state.title = title; state.kind = kind;
   state.checked = new Set(checkedCnns ?? segs.map(s => s.cnn));
@@ -3345,9 +3345,14 @@ const Pieces = (() => {
 // 3D label mode switches these layers' visibility.
 const CROSS_KEY = 'bp-cross', MUNI_NUMS_KEY = 'bp-muni-nums';
 let showMuniNums = (() => { try { return localStorage.getItem(MUNI_NUMS_KEY) !== '0'; } catch (e) { return true; } })();
-let showCross = (() => { try { return localStorage.getItem(CROSS_KEY) !== '0'; } catch (e) { return true; } })();
-const CROSS_MAX = 3;      // more streets than this picked: cross streets stay off unless turned on (crossForced)
-let crossForced = false;
+// v127: cross streets show where they help pick a block: the ends of streets found by typing (up to CROSS_MAX of
+// them), plus the one street in focus (the card or block hovered, else the last one clicked). Streets clicked on the
+// map get them only in focus. The map key's box (crossAll, localStorage bp-cross-all) shows them for every street
+const CROSS_ALL_KEY = 'bp-cross-all';
+let crossAll = (() => { try { return localStorage.getItem(CROSS_ALL_KEY) === '1'; } catch (e) { return false; } })();
+const CROSS_MAX = 3;      // more typed streets than this: only the one in focus gets its cross streets
+const viaMap = new Set();  // streets added by clicking the map
+let crossHover = null;
 // one-way arrows (v119): a box in the map key, saved; off by themselves while the historic shoreline or water is
 // on (freeways under the 1850s bay are thick with arrows), unless the box is ticked again then (onewayForced)
 const ONEWAY_KEY = 'bp-oneway';
@@ -3364,12 +3369,31 @@ function updateOneway() {
   map.setPaintProperty('bp-oneway', 'icon-opacity', on ? 0.8 : 0);
 }
 function updateCross() {
+  const box = $('lg-cross'); if (box && box.checked !== crossAll) box.checked = crossAll;
   if (typeof map === 'undefined' || !map || !map.getLayer('bp-context')) return;
-  const many = state.checked.size > CROSS_MAX && !crossForced;
-  const on = !state.checked.size || (showCross && !many);
-  const box = $('lg-cross'); if (box && box.checked !== (showCross && !many)) box.checked = showCross && !many;
-  map.setPaintProperty('bp-context', 'line-opacity', on ? 1 : 0);
-  for (const id of ['bp-context-label', 'bp-context-label-3d']) if (map.getLayer(id)) map.setPaintProperty(id, 'text-opacity', on ? 1 : 0);
+  map.setPaintProperty('bp-context', 'line-opacity', 1);
+  for (const id of ['bp-context-label', 'bp-context-label-3d']) if (map.getLayer(id)) map.setPaintProperty(id, 'text-opacity', 1);
+}
+// v127: which streets get their cross streets drawn (see crossAll)
+function contextBase() {
+  const segs = state.results.filter(isStreet), ints = state.results.filter(isInt);
+  const shown = segs.filter(s => state.checked.has(s.cnn));
+  // nothing checked yet: the matches of a typed street, so you can tell them apart; around a corner, none
+  if (!shown.length) return ints.length ? [] : segs;
+  if (crossAll) return shown;
+  const typed = shown.filter(s => !viaMap.has(s.cnn)), base = typed.length <= CROSS_MAX ? [...typed] : [];
+  const f = [crossHover, typeof lastCardCnn !== 'undefined' ? lastCardCnn : null].map(c => c != null && shown.find(s => s.cnn === c)).find(Boolean);
+  if (f && !base.includes(f)) base.push(f);
+  return base;
+}
+function drawContext() {
+  if (!mapReady || !map.getSource('context')) return;
+  const ctx = Logic.contextSegs(contextBase());
+  map.getSource('context').setData(fc(ctx.map(s => segFeature(s))));
+  // one 3D label per cross street (the segment nearest the selection)
+  const byName = new Map();
+  for (const s of ctx) if (!byName.has(s.street) || s.len < byName.get(s.street).len) byName.set(s.street, s);
+  map.getSource('context-mid').setData(fc([...byName.values()].map(s => midFeature(s))));
 }
 // "Still reading…": a pill over the map while cards fetch their details (lots, businesses and trees, census)
 const Busy = (() => {
@@ -4481,7 +4505,7 @@ function setupResultsEvents() {
   $('seg-list').addEventListener('change', e => {
     if (!e.target.matches('[data-near-card]')) return;
     const li = e.target.closest('[data-cnn]'), s = li && state.results.find(r => r.cnn === +li.dataset.cnn);
-    if (s) lastCardCnn = s.cnn;
+    if (s) { lastCardCnn = s.cnn; drawContext(); }
     Drops.setNearFrom(e.target.value);
     if (s) Drops.showExtent(s);
   });
@@ -4537,6 +4561,7 @@ function setupResultsEvents() {
   });
 }
 function removeCard(cnn) {
+  viaMap.delete(cnn);
   state.results = state.results.filter(s => s.cnn !== cnn);
   state.checked.delete(cnn);
   if (!state.results.length) state.title = '';
@@ -11552,7 +11577,7 @@ function toggleFromMap(s) {
   if (!state.results.some(r => r.cnn === s.cnn)) {
     state.results = [...state.results, s];
     if (!state.title) state.title = t('linkedBlocks');
-    state.checked.add(s.cnn);
+    state.checked.add(s.cnn); viaMap.add(s.cnn); lastCardCnn = s.cnn;
     CardView.setOpen(s.cnn, false);
     toast(t('added', { name: `${itemName(s)} (CNN ${s.cnn})` }));
   } else if (state.checked.has(s.cnn)) {   // v126: a second click takes the card away, not just its check
@@ -11571,6 +11596,7 @@ let mapHoverCnn = null, mapHoverTimer;
 function hoverCardFromMap(cnn) {
   if (cnn === mapHoverCnn) return;
   mapHoverCnn = cnn;
+  { const c = cnn != null && state.checked.has(cnn) ? cnn : null; if (crossHover !== c) { crossHover = c; drawContext(); } }   // v127
   document.querySelectorAll('.seg.is-hover').forEach(el => el.classList.remove('is-hover'));
   clearTimeout(mapHoverTimer);
   if (cnn == null) return;
@@ -11588,6 +11614,7 @@ let cardHoverCnn = null;
 function hoverSegFromCard(cnn) {
   if (cnn === cardHoverCnn || !mapReady) return;
   cardHoverCnn = cnn;
+  if (crossHover !== cnn) { crossHover = cnn; drawContext(); }   // v127: cross streets follow the card hovered
   const s = cnn != null && (state.results.find(r => r.cnn === cnn) || Logic.item(cnn));
   map.getSource('hover').setData(s && !isInt(s) ? fc([isPiece(s) ? { type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: s.coords } } : segFeature(s)]) : EMPTY);
   map.getSource('preview-int').setData(s && isInt(s) ? fc([pointFeature(s)]) : EMPTY);
@@ -11608,7 +11635,7 @@ function clearHover(cnn) {
 // a click on a card: go to it on the map
 function goToCard(s) {
   if (!s) return;
-  lastCardCnn = s.cnn;
+  lastCardCnn = s.cnn; drawContext();
   fitSegs([s]);
   Drops.showExtent(s);
 }
@@ -11659,13 +11686,8 @@ function drawResults() {
   map.getSource('results-mid').setData(fc(segs.map(s => midFeature(s, props(s)))));
   const shown = segs.filter(s => state.checked.has(s.cnn));
   // around an intersection the blocks leading in are already drawn, so cross streets only follow checked blocks
-  const ctxBase = shown.length ? shown : ints.length ? [] : segs;
-  const ctx = Logic.contextSegs(ctxBase);
-  map.getSource('context').setData(fc(ctx.map(s => segFeature(s))));
-  // one 3D label per cross street (the segment nearest the selection)
-  const byName = new Map();
-  for (const s of ctx) if (!byName.has(s.street) || s.len < byName.get(s.street).len) byName.set(s.street, s);
-  map.getSource('context-mid').setData(fc([...byName.values()].map(s => midFeature(s))));
+  const ctxBase = shown.length ? shown : ints.length ? [] : segs;   // corners at the ends of every picked street
+  drawContext();
   const ends = new Map();
   for (const s of ctxBase) { ends.set(s.fn, s.coords[0]); ends.set(s.tn, s.coords[s.coords.length - 1]); }
   if (state.focusNode) ends.set(state.focusNode.cnn, [state.focusNode.x, state.focusNode.y]);

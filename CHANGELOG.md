@@ -2,6 +2,11 @@
 
 All changes are in `index.html` unless noted. `data/streets.json` and `scripts/build_data.py` are unchanged since v1.
 
+## v127
+
+- **Cross streets show where they help you pick:** at the ends of streets you found by typing (up to three), and for the one street in focus, the card or block you're pointing at or last clicked. Streets you click on the map no longer all draw their cross streets, which got busy fast.
+- The map key's box is now **Cross streets for all**: tick it to show them for every picked street, as before.
+
 ## v126
 
 - **Nearby gives the same answer everywhere.** A block's card, the ◎ Nearby panel and its table now use one rule for "how near" and the same boundary on the map. Before, the panel tested areas at a single point and used a slightly wider "on this block" distance than the cards.
