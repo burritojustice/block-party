@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build: v132 -->
+<!-- build: v133 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -690,6 +690,10 @@ summary::marker { font-size: 1.15em; }
 .sw-now { background: #FFE3E3; color: #9B1C1C; } .sw-soon { background: #FFF0C2; color: #6B4500; } .sw-later { background: #EEF0F6; color: #4A5072; }
 .sw-street { margin-bottom: 6px; } .sw-st { margin: 0 0 2px; font-weight: 700; } .sw-foot { display: block; font-size: 12px; }
 .seg-sum .sw-next { align-self: center; }
+/* v133: How near and Find on one line; Look for folds */
+.nb-howrow { display: flex; gap: 8px; align-items: center; } .nb-howrow select { flex: 1; min-width: 0; } .nb-howrow .btn { flex: none; }
+.nb-look > summary { cursor: pointer; list-style: revert; } .nb-look .nb-picked { font-size: 12.5px; color: #4A5072; font-weight: 400; }
+.site-btns { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; } .site-btn[aria-pressed="true"] { background: #1E2340; color: #fff; border-color: #1E2340; }   /* v133 */
 .near-how { font-size: 12.5px; font-weight: 600; letter-spacing: 0; text-transform: none; margin-right: auto; }   /* v130 */
 .near-pick { display: inline-flex; gap: 6px; align-items: center; font-size: 12.5px; font-weight: 600; letter-spacing: 0; text-transform: none; }
 .near-pick select { font: inherit; font-weight: 600; padding: 2px 6px; border: 1.5px solid var(--ink); border-radius: 999px; background: #fff; max-width: 190px; }
@@ -798,7 +802,7 @@ li.seg[tabindex]:focus-visible { outline: 3px solid #1C7ED6; outline-offset: 2px
 .ride-lost[hidden] { display: none; }
 .seg.piece .piece-tag { border-style: dashed; }
 .seg.piece { border-left: 4px dashed #FF3D7F; }
-.src-wrap { display: flex; flex-direction: column; gap: 4px; margin: 4px 0 8px; } .src-wrap[hidden] { display: none; }
+.src-wrap { margin: 4px 0 8px; } .src-wrap[hidden] { display: none; } .src-wrap[open] > :not(summary) { margin-top: 4px; } .src-wrap > summary { cursor: pointer; }
 .src-lab { font-weight: 700; font-size: 13px; }
 .src-seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; width: 100%; } .src-seg button { white-space: normal; line-height: 1.15; padding: 6px 4px; font-size: 12.5px; }
 .lg-src-li:has(> ul[hidden]) { display: none; } .lg-src { list-style: none; margin: 2px 0 4px; padding: 0 0 0 4px; border-left: 2px solid var(--line); }
@@ -1038,6 +1042,7 @@ li.seg[tabindex]:focus-visible { outline: 3px solid #1C7ED6; outline-offset: 2px
         <label class="qchip"><input type="checkbox" autocomplete="off" data-quiet="ped"><b data-i18n="quiet_ped">Pedestrian streets</b><span class="n" data-quiet-n="ped"></span></label>
         <label class="qchip"><input type="checkbox" autocomplete="off" data-quiet="unmaint"><b data-i18n="quiet_unmaint">Not maintained by the city</b><span class="n" data-quiet-n="unmaint"></span></label>
         <label class="qchip"><input type="checkbox" autocomplete="off" data-quiet="alley"><span><b data-i18n="quiet_alley">Alleys</b><small data-i18n="quiet_alleyHint">Named as an alley (Clarion Alley, Balmy Alley…)</small></span><span class="n" data-quiet-n="alley"></span></label>
+        <label class="qchip" id="qchip-sweep"><input type="checkbox" autocomplete="off" id="sweep24"><span><b data-i18n="quiet_sweep">Street sweeping in the next 24 hours</b><small data-i18n="quiet_sweepHint">Either side of the street · zoom in to see them</small></span></label>
         <p class="quiet-group" data-i18n="quietCorners">Intersections</p>
         <label class="qchip"><input type="checkbox" autocomplete="off" data-quiet="tee"><span><b data-i18n="quiet_tee">T intersections</b><small data-i18n="quiet_teeHint">Only three streets meet, like an alley off a street</small></span><span class="n" data-quiet-n="tee"></span></label>
         <label class="qchip"><input type="checkbox" autocomplete="off" data-quiet="skew"><span><b data-i18n="quiet_skew">Streets meeting at an angle</b><small id="skew-text"></small></span><span class="n" data-quiet-n="skew"></span></label>
@@ -1142,6 +1147,7 @@ li.seg[tabindex]:focus-visible { outline: 3px solid #1C7ED6; outline-offset: 2px
           <button type="button" class="btn small" id="save-airtable" data-i18n="saveAirtable" hidden>Airtable</button></div>
         <p class="sel-hint" id="save-status" hidden></p>
       </details>
+      <div class="site-btns-slot" id="site-btns" hidden></div>
       <details class="sel-panel import-panel" id="import-panel">
         <summary><span data-i18n="importTitle">Import</span> <span class="badge" id="import-n" hidden></span> <small class="muted" data-i18n="importHint">A file, a link, Google Drive</small></summary>
         <div id="import-side"></div>
@@ -1203,9 +1209,9 @@ li.seg[tabindex]:focus-visible { outline: 3px solid #1C7ED6; outline-offset: 2px
     </div>
     <p class="results-sub" id="results-sub"></p>
     <label class="route-wrap" id="route-wrap" hidden data-i18n-title="routeTitle" title=""><input autocomplete="off" type="checkbox" id="route-on"> <span data-i18n="routeOn">This is a route</span><small data-i18n="routeHint">shows its length and any gaps under 150 m</small></label>
-    <div class="src-wrap" id="src-wrap" hidden><span class="src-lab" data-i18n="srcShow">Show source</span>
+    <details class="src-wrap" id="src-wrap" hidden><summary class="src-lab" data-i18n="srcShow">Show source</summary>
       <div class="lseg src-seg" id="src-mode" role="group" data-i18n-aria-label="srcShow" aria-label="Show source"><button type="button" data-v="none" data-i18n="srcNone">None</button><button type="button" data-v="color" data-i18n="srcColor">By color</button><button type="button" data-v="pattern" data-i18n="srcPattern">By pattern</button><button type="button" data-v="both" data-i18n="srcBoth">Color &amp; pattern</button></div>
-      <ul class="lg-src src-key" id="src-key" hidden></ul></div>
+      <ul class="lg-src src-key" id="src-key" hidden></ul></details>
     <div class="gap-bar" id="gap-bar" hidden><button type="button" class="btn small" id="gap-connect-all">Connect the gap</button><small data-i18n="connectHint">Connectors are straight lines between the loose ends, saved with the route. Remove one like any card.</small></div>
     <ul class="seg-list feat-list" id="feat-list"></ul>
     <ul class="seg-list" id="seg-list"></ul>
@@ -1446,7 +1452,7 @@ window.GoogleDrive = (() => {
 
 </script>
 <script>
-const _BUILD_VERSION = 'v132';
+const _BUILD_VERSION = 'v133';
 // airmapper-lib (burritojustice/airmapper-lib), shared with Airmapper: how a row picks its shape, CNNs or
 // lat / lon (geometryOf), and the switch from dots to shapes by zoom (autoZoom). Pinned to a commit, with
 // the same commit in vendor/airmapper-lib.js for when jsDelivr can't be reached.
@@ -1542,8 +1548,10 @@ const SITES = {
       intro: 'Learn more about your street, your block, your neighborhood and city. Find San Francisco businesses, trees, bike lanes, street slope, land use, parcels and more!',
     },
     files: [
-      { url: 'sites/pathfinder/block-party-2026.csv', name: 'Block Parties 2026' },
-      { url: 'sites/pathfinder/green-infrastructure.csv', name: 'Green Infrastructure' },
+      { url: 'sites/pathfinder/block-party-2026.csv', name: 'Block Parties 2026', button: 'Show Block Parties', title: 'Location',
+        aliases: { Project: 'Confirmed Location', Name: 'Name', Organization: 'Are you applying on behalf of an organization, business, or other entity?', Location: 'Block Party 2026 geo' } },
+      { url: 'sites/pathfinder/green-infrastructure.csv', name: 'Green Infrastructure', button: 'Show Green Infrastructure', title: 'Project',
+        aliases: { Project: 'Project', Name: 'Name', Organization: 'Organizations (from Project)', Location: ['streets', 'neighborhood (matched)'] } },
     ],
   },
 };
@@ -1596,7 +1604,7 @@ const I18N = {
     gaps1: '1 gap ({list}), shown dashed red', gapsN: '{n} gaps ({list}), shown dashed red',
     loadFailed: 'Street data couldn’t load from sf-blocks or the copy here. Reload to try again.',
     bmMap: 'Map', bmSat: 'Sat',
-    lgCrossTitle: 'Cross streets show for streets you type and the one you point at or last clicked. Tick to show them for every street',
+    lgCrossTitle: 'Cross streets show for streets you type (up to three). Tick to show them for every street, clicked ones too',
     legend: 'Map key', lgChecked: 'Your streets / intersections', lgCross: 'Cross streets for all', lgUnchecked: 'Matches',
     lgPreview: 'Preview', lgStreet: 'Your whole street', lgEnds: 'Corners', lgOther: 'Other streets',
     lgHint: 'Tap any street or corner to add it.',
@@ -1637,7 +1645,7 @@ const I18N = {
     class1: 'Freeway', class2: 'Major street', class3: 'Arterial', class4: 'Collector', class5: 'Residential', class6: 'Freeway ramp',
     copyCard: 'Copy this card’s details', copiedCard: 'Copied block details',
     quietBtn: 'Filter', quietTitle: 'Quiet streets for a party', quietShow: 'Show any of these',
-    quietNarrow: 'Narrow them down', quiet_dead: 'Dead ends', quiet_ped: 'Pedestrian streets', quiet_alley: 'Alleys', quiet_alleyHint: 'Named as an alley (Clarion Alley, Balmy Alley…)',
+    quietNarrow: 'Narrow them down', quiet_dead: 'Dead ends', quiet_sweep: 'Street sweeping in the next 24 hours', quiet_sweepHint: 'Either side of the street · zoom in to see them', sweepZoom: 'Zoom in to see the streets swept in the next 24 hours', quiet_ped: 'Pedestrian streets', quiet_alley: 'Alleys', quiet_alleyHint: 'Named as an alley (Clarion Alley, Balmy Alley…)',
     quiet_unmaint: 'Not maintained by the city', quiet_res: 'Residential streets only',
     quiet_resHint: 'Leaves out collectors, arterials, and bigger', quiet_flat: 'Flat to moderate (under 10%)',
     quietCount: '{n} streets match', quietIntCount: '{n} intersections', quietCorners: 'Intersections',
@@ -1704,7 +1712,7 @@ const I18N = {
     nearbyBtn: '◎ Nearby', nbStart: 'Start from', nbLookFor: 'Look for', nbHow: 'How near', nbFind: 'Find nearby', nbLayers: "Block Party's layers",
     nbNearMe: 'Near me (your location)', nbStreetsN: 'Your selected streets ({n})', nbNoFiles: 'Add a file (Layers ▾) to look for your own lists.', nbByHood: 'by neighborhood',
     nbStorefronts: 'storefronts', nbAllRegs: 'all registrations', nbYou: 'You', nbYourStreets: 'Your streets', nbWorking: 'Matching {n} of {total}…',
-    nbSum: '{n} places · {m} matches · {how}', nbInTable: 'The table lists them, with Copy and downloads. Open a row to see its matches; the map rings them.', nbChange: 'Change', nbSideHint: 'What\'s near your streets or your files', nbOpenHere: 'Open in Nearby', nbNearYou: 'Near you · {how}', nbNearOne: 'Near {name} · {how}',
+    nbSum: '{n} places · {m} matches · {how}', nbInTable: 'The table lists them, with Copy and downloads. Open a row to see its matches; the map rings them.', nbChange: 'Change', nbPickedNone: 'nothing ticked', nbPickedN: '{first} and {n} more', nbSideHint: 'What\'s near your streets or your files', nbOpenHere: 'Open in Nearby', nbNearYou: 'Near you · {how}', nbNearOne: 'Near {name} · {how}',
     nbNone: 'Nothing found', nbNoneFound: '(nothing found)', nbMore: '…and {n} more (all in the CSV)', nbM: '{m} m', nbWithin: 'within {d}', nbAround: 'on a street at the end', nbBlocksAway: '{n} streets away',
     nearAdjHood: 'Same or touching neighborhood', nbInside: 'inside', nbThisOne: 'Just this one:', bizMoreN: '…and {n} more',
     focusToast: 'Focus: clicks and hover now go only to {name}. Press Esc or ✕ to go back.', focusToastInts: 'Focus: clicks and hover now go only to intersections (zoom in to see the corners). Press Esc or ✕ to go back.',
@@ -3406,10 +3414,9 @@ function contextBase() {
   // nothing checked yet: the matches of a typed street, so you can tell them apart; around a corner, none
   if (!shown.length) return ints.length ? [] : segs;
   if (crossAll) return shown;
-  const typed = shown.filter(s => !viaMap.has(s.cnn)), base = typed.length <= CROSS_MAX ? [...typed] : [];
-  const f = [crossHover, typeof lastCardCnn !== 'undefined' ? lastCardCnn : null].map(c => c != null && shown.find(s => s.cnn === c)).find(Boolean);
-  if (f && !base.includes(f)) base.push(f);
-  return base;
+  // v133: streets picked by clicking never draw cross streets (unless the key's box asks for all)
+  const typed = shown.filter(s => !viaMap.has(s.cnn));
+  return typed.length <= CROSS_MAX ? typed : [];
 }
 function drawContext() {
   if (!mapReady || !map.getSource('context')) return;
@@ -3547,7 +3554,7 @@ function render() {
   const routeKm = (routeSegs.reduce((a, o) => a + (o.len || 0), 0) + gaps.reduce((a, g) => a + g.m, 0)) / 1000;
   $('route-on').checked = !!state.route;
   $('route-wrap').hidden = !segs.some(o => !isInt(o));
-  $('src-wrap').hidden = $('route-wrap').hidden;
+  $('src-wrap').hidden = $('route-wrap').hidden || !feat('ride');   // v133: folded; left out where there's no Ride (Pathfinder)
   $('results-sub').textContent = (state.kind === 'pick' ? t('subPick', { what }) : t('subAll', { what }))
     + (state.route && routeSegs.length ? ' · ' + t('routeKm', { km: routeKm.toFixed(routeKm < 10 ? 2 : 1) }) : '')
     + (gaps.length ? ' · ' + t(gaps.length === 1 ? 'gaps1' : 'gapsN', { n: gaps.length, list: gaps.map(g => `${g.m} m`).join(', ') }) : '');
@@ -5417,7 +5424,7 @@ const LAYER_ORDER = [
   ['shading', id => id === 'bp-place-lot-fill' || id === 'bp-pick-fill' || id === 'bp-near-fill' || id === 'bp-pick-hover-fill' || /^bp-drop-\d+-fill$/.test(id) || /^bp-area-.*-fill$/.test(id) || /^bp-water-over-/.test(id) || /^bp-lyr-slr\d+-fill$/.test(id) || ['bp-chart', 'bp-lyr-water1850', ...MARSH_LAYERS, 'bp-lyr-landuse-fill', 'bp-lyr-lands-fill', 'bp-lyr-buildings-fill'].includes(id)],
   ['edges', id => id === CONTOUR_LINE || /^bp-lyr-slr\d+-line$/.test(id) || ['bp-lyr-shoreline', 'bp-lyr-curbs', 'bp-lyr-landuse-line', 'bp-adj-lots-casing', 'bp-adj-lots', 'bp-lyr-lands-line', 'bp-lyr-lands-park', 'bp-lyr-buildings-line'].includes(id)
     || /^bp-area-.*-(case|line)$/.test(id)],
-  ['streets', id => ['bp-lyr-muni', 'bp-all', 'bp-lyr-osm', 'bp-lyr-osm-steps', 'bp-lyr-osm-hit', 'bp-lyr-bike', 'bp-lyr-bike-dash', 'bp-lyr-slow', 'bp-quiet', 'bp-oneway', 'bp-all-hit'].includes(id)],
+  ['streets', id => ['bp-lyr-muni', 'bp-all', 'bp-sweep-soon', 'bp-lyr-osm', 'bp-lyr-osm-steps', 'bp-lyr-osm-hit', 'bp-lyr-bike', 'bp-lyr-bike-dash', 'bp-lyr-slow', 'bp-quiet', 'bp-oneway', 'bp-all-hit'].includes(id)],
   ['points', id => ['bp-lyr-trees', 'bp-lyr-businesses', 'bp-quiet-int', 'bp-quiet-angle-fill', 'bp-quiet-angle', 'bp-quiet-angle-90', ...POI_LAYERS].includes(id)],
   ['selection', id => ['bp-ride-cur', 'bp-ride-track', 'bp-ride-mark', 'bp-ride-note', 'bp-ride-me', 'bp-gaps', 'bp-piece-hit', 'bp-piece-gps', 'bp-piece-hand', 'bp-piece-trail', 'bp-piece-id', 'bp-piece-solid', 'bp-piece', 'bp-piece-white', 'bp-piece-case', 'bp-piece-label', 'bp-ride-covered', 'bp-place-lot', 'bp-place-pin', 'bp-place-pin-dot', 'bp-near-line', 'bp-nb-hover', 'bp-nb-pin', 'bp-nb-match', 'bp-nb-start', 'bp-nb-me', 'bp-pick-line', 'bp-card-hl-dot', 'bp-card-hl', 'bp-street', 'bp-preview-cross', 'bp-preview-casing', 'bp-preview', 'bp-context', 'bp-cand', 'bp-sel-casing', 'bp-sel', 'bp-hover', 'bp-corners', 'bp-corners-hit', 'bp-ends', 'bp-pick-outline', 'bp-pick-hover'].includes(id)],
   // your files: above the selection and corners, so they stay clickable close in
@@ -6769,6 +6776,40 @@ function bizExprs() {
 const BIZ_ALL_KEY = 'bp-biz-all';
 let bizAll = (() => { try { return localStorage.getItem(BIZ_ALL_KEY) === '1'; } catch (e) { return false; } })();
 let treeGenera = null, bizCats = new Set(['food', 'retail', 'services', 'other']);
+// v133: Filter → "Street sweeping in the next 24 hours": the street_sweeping tiles drawn in the Filter's magenta, filtered
+// to the rows whose next sweeping starts within a day (today's still to come or under way; tomorrow's before this hour).
+// Refreshed every 5 minutes. A click adds that street, like other Filter matches
+const SweepFilter = (() => {
+  const W = ['Sun', 'Mon', 'Tues', 'Wed', 'Thu', 'Fri', 'Sat'];
+  let on = false, timer = null;
+  function expr(now = new Date()) {
+    const h = now.getHours() + now.getMinutes() / 60, tm = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+    const day = (d, test) => ['all', ['==', ['get', 'weekday'], W[d.getDay()]], ['==', ['to-number', ['get', 'week' + Math.ceil(d.getDate() / 7)]], 1], test];
+    return ['any', day(now, ['>', ['to-number', ['get', 'tohour']], h]), day(tm, ['<', ['to-number', ['get', 'fromhour']], h])];
+  }
+  function ensure() {
+    if (!mapReady || map.getLayer('bp-sweep-soon')) return !!(mapReady && map.getLayer('bp-sweep-soon'));
+    const url = Tiles.dataUrl('sweeping'), m = Tiles.dataMeta('sweeping'); if (!url) return false;
+    map.addSource('tl-sweeping', { type: 'vector', url: 'pmtiles://' + url, attribution: 'Street sweeping: <a href="https://data.sf.gov/d/yhqp-riqs">DataSF</a>' });
+    map.addLayer({ id: 'bp-sweep-soon', type: 'line', source: 'tl-sweeping', 'source-layer': m.layer, layout: { 'line-cap': 'round', visibility: 'none' },
+      paint: { 'line-color': '#B5179E', 'line-opacity': 0.85, 'line-width': ['interpolate', ['linear'], ['zoom'], 13, 3, 16, 6, 18, 9] } });
+    map.on('click', 'bp-sweep-soon', e => { const c = +((e.features[0] || {}).properties || {}).cnn, s = c && Logic.db.byCnn.get(c); if (s && !map.queryRenderedFeatures(e.point, { layers: ['bp-corners-hit'] }).length) toggleFromMap(s); });
+    map.on('mouseenter', 'bp-sweep-soon', () => map.getCanvas().style.cursor = 'pointer');
+    map.on('mouseleave', 'bp-sweep-soon', () => map.getCanvas().style.cursor = '');
+    arrangeLayers(); return true;
+  }
+  function paint() { if (!ensure()) return; map.setFilter('bp-sweep-soon', expr()); map.setLayoutProperty('bp-sweep-soon', 'visibility', on ? 'visible' : 'none'); }
+  function set(v) {
+    on = !!v; const box = $('sweep24'); if (box) box.checked = on;
+    clearInterval(timer); if (on) { timer = setInterval(paint, 300000); if (map.getZoom() < 13) toast(t('sweepZoom')); }
+    paint();
+  }
+  function setup() {
+    const box = $('sweep24'); if (!box) return;
+    box.addEventListener('change', () => set(box.checked));
+  }
+  return { set, setup, isOn: () => on, expr };
+})();
 // v132: tile sets read only for cards (no map layer): street sweeping
 const DATA_SETS = { sweeping: 'street_sweeping' };
 const Tiles = (() => {
@@ -6850,7 +6891,7 @@ const Tiles = (() => {
   }
   return {
     has: k => meta.has(k),
-    hasData: k => dataMeta.has(k), rows: (k, s, padM) => near(k, s, padM), dataMeta: k => dataMeta.get(k),
+    hasData: k => dataMeta.has(k), dataUrl: k => dataMeta.has(k) ? SFBlocks.url(dir + dataMeta.get(k).file) : null, rows: (k, s, padM) => near(k, s, padM), dataMeta: k => dataMeta.get(k),
     meta: k => meta.get(k),
     stats: k => stats.get(k),
     asOf: k => { const m = meta.get(k); return m && (m.year && m.year !== 'current' ? m.year : m.retrieved); },
@@ -8086,9 +8127,18 @@ const Drops = (() => {
       r = !o ? fromCSV(text) : Array.isArray(o) ? fromObjects(o) : fromGeoJSON(o);
     } catch (e) { toast(t('dropBad', { name: fileName })); return; }
     if (!r.feats.length) { toast(t('dropNone', { name: fileName })); return false; }
+    // v133: a site's own file can name its main columns: Project, Name, Organization, Location first (a column, or
+    // several joined by " · "), and which of them titles a row
+    const sf = SITE.files.find(x => x.name === name);
+    if (sf && sf.aliases) {
+      const A = Object.entries(sf.aliases), val = (p, c) => [].concat(c || []).map(k => p[k]).filter(v => v != null && String(v).trim() !== '').join(' · ');
+      for (const x of r.feats) { const p = x.properties, q = {}; for (const [k, c] of A) q[k] = val(p, c); x.properties = { ...q, ...p }; }
+      r.fields = [...A.map(([k]) => k), ...r.fields.filter(k => !sf.aliases[k])];
+    }
     const f = { id: ++seq, name, url: url || null, look: { ...DROP_LOOK, shape: SHAPE_ORDER[(seq - 1) % SHAPE_ORDER.length] }, color: DROP_COLORS[(seq - 1) % DROP_COLORS.length], on: true, feats: r.feats, fields: r.fields, skipped: r.skipped, how: r.how, src: src || (url ? 'url' : 'file'), loc: r.loc || null, locs: r.locs || [],
       _raw: !o ? { text } : Array.isArray(o) ? { list: o } : null,
       nameField: r.fields.find(k => NAME.test(k)) || r.fields.find(k => k === 'matched_text') || r.fields.find(k => r.feats.some(x => typeof x.properties[k] === 'string' && x.properties[k] && isNaN(+x.properties[k]))) || null };
+    if (sf && sf.title && f.fields.includes(sf.title)) f.nameField = sf.title;
     prep(f);
     files.push(f);
     addLayers(f); fit(f);
@@ -8267,6 +8317,7 @@ const Drops = (() => {
   const swatch = f => `<svg viewBox="0 0 26 16"><line x1="2" y1="12" x2="14" y2="4" stroke="${f.color}" stroke-width="3" stroke-linecap="round"/><circle cx="19" cy="9" r="4.5" fill="${f.color}" stroke="#fff"/></svg>`;
   // Layers menu ("Your files") and the map key
   function renderMenu() {
+    { const sb = $('site-btns'); if (sb) { sb.innerHTML = siteButtons(); sb.hidden = !sb.innerHTML; } }   // v133: always in view, above Import
     try { Table.refresh(); } catch (e) { }   // the table's file list (Table may not exist yet while the page starts)
     const el = $('drop-rows');
     if (el) el.innerHTML = `<p class="areas-cap">${esc(t('grpFiles'))}</p>` + files.map(f => `<div class="lyr-row" data-drop="${f.id}">${swatch(f)}<b>${esc(shown(f))}<small>${esc(t('dropCount', { n: f.feats.length.toLocaleString() }))}${f.skipped ? ' · ' + esc(t('dropSkipped', { n: f.skipped.toLocaleString() })) : ''}</small><small class="drop-src">${esc(t('src_' + (f.src || 'file')))}</small></b>
@@ -8286,6 +8337,11 @@ const Drops = (() => {
     }
     legend();
   }
+  // v133: a site's fixed buttons for its own files ("Show Block Parties"), pressed while the file is shown
+  function siteButtons() {
+    const bs = SITE.files.filter(x => x.button);
+    return bs.length ? `<div class="site-btns">${bs.map(x => { const f = files.find(y => y.name === x.name); return `<button type="button" class="btn small site-btn" data-site-file="${esc(x.name)}" aria-pressed="${!!(f && f.on)}">${esc(x.button)}</button>`; }).join('')}</div>` : '';
+  }
   function importControls() {
     return `<div class="drop-box"><div class="drop-btns"><label class="btn small"><input type="file" accept=".csv,.tsv,.txt,.geojson,.json,.gpx" multiple hidden data-drop-pick>${esc(t('dropPick'))}</label>
         <button type="button" class="btn small" data-drive title="${esc(t('driveTitle'))}">${esc(t('driveBtn'))}</button>
@@ -8294,6 +8350,11 @@ const Drops = (() => {
       <form class="drop-url" data-drop-url><input type="url" name="u" placeholder="${esc(t('urlPh'))}" aria-label="${esc(t('urlPh'))}"><button type="submit" class="btn small">${esc(t('urlAdd'))}</button></form>`;
   }
   // the map key: a line per shown file, and its color classes under it
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-site-file]'); if (!b) return;
+    const x = SITE.files.find(y => y.name === b.dataset.siteFile), f = files.find(y => y.name === b.dataset.siteFile);
+    if (f) show(f.id, !f.on); else if (x) addURL(new URL(x.url, location.href).href, true, x.name);
+  });
   function legend() {
     const ul = $('legend') && $('legend').querySelector('ul');
     if (!ul) return;
@@ -8466,7 +8527,8 @@ const Drops = (() => {
   function syncExtent() { if (extentFor && !extentForce && !state.results.some(r => r.cnn === extentFor.cnn && state.checked.has(r.cnn))) showExtent(null); }
   function showExtent(s, force) {
     if (!mapReady) return;
-    if (isPiece(s)) s = null;
+    if (Array.isArray(s) && !s.length) s = null;
+    if (!Array.isArray(s) && isPiece(s)) s = null;
     extentForce = !!(s && force);
     if (!map.getSource('near-extent')) {
       map.addSource('near-extent', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
@@ -8476,7 +8538,7 @@ const Drops = (() => {
     }
     // v126: one boundary at a time, for what's in focus, whenever Nearby is in use (a file on, or the ◎ panel open)
     extentFor = s && (extentForce || files.some(f => f.on) || NearbyView.inUse()) ? s : null;
-    map.getSource('near-extent').setData({ type: 'FeatureCollection', features: extentFor ? extentOf(extentFor) : [] });
+    map.getSource('near-extent').setData({ type: 'FeatureCollection', features: !extentFor ? [] : Array.isArray(extentFor) ? extentFor.flatMap(extentOf) : extentOf(extentFor) });
   }
   function setNear(k, v) {
     nearMode = { ...nearMode, [k]: k === 'steps' || k === 'radius' || k === 'ring' ? +v : v };
@@ -9358,8 +9420,10 @@ const NearbyView = (() => {
     drawMap(); showOut();
     const o = $('nb-out'); if (o && window.innerWidth <= 860) o.scrollIntoView({ block: 'start', behavior: reducedMotion() ? 'auto' : 'smooth' });
     if (start !== 'me' || rows.length > 1) { try { Table.show('nearby'); } catch (e) { } }
-    if (res.rows.length === 1) showArea(res.rows[0].pl);
+    showAll();
   }
+  // v133: after a run every starting place shows its boundary; focusing a row shows just that one
+  function showAll() { try { Drops.showExtent(res && res.rows.length ? res.rows.slice(0, 300).map(r => asItem(r.pl)).filter(Boolean) : null, true); } catch (e) { console.warn('[block-party] extent', e); } }
   // ---- where you are
   function locate() {
     return new Promise(done => {
@@ -9432,7 +9496,7 @@ const NearbyView = (() => {
   function focusRow(id) {
     onRow = onRow === id ? null : id; drawMap();
     const r = res && res.rows.find(x => x.pl.id === id);
-    showArea(r && onRow ? r.pl : null);
+    if (r && onRow) showArea(r.pl); else showAll();
     if (r && onRow && mapReady) {
       const pts = [r.pl.ll, ...res.lists.flatMap(l => r.m[l.key].map(x => x.pl.ll))].filter(Boolean);
       const b = new maplibregl.LngLatBounds(); pts.forEach(p => b.extend(p));
@@ -9440,6 +9504,9 @@ const NearbyView = (() => {
     }
   }
   // ---- the panel
+  // v133: "Look for" folds; folded, it names what's ticked
+  let lookOpen = false;
+  const pickedText = ls => { const on = ls.filter(l => chosen.has(l.key) && l.key !== start).map(l => l.label); return on.length ? (on.length > 3 ? t('nbPickedN', { first: on.slice(0, 2).join(', '), n: on.length - 2 }) : on.join(', ')) : t('nbPickedNone'); };
   function panelHTML() {
     const { files, layers } = listsAvail();
     const one = start && start.startsWith('s:') && segOfKey(start);
@@ -9451,11 +9518,10 @@ const NearbyView = (() => {
     const { cur, opts } = Drops.nearOptions();
     return `<div class="nb-head"><b>${esc(t('nearbyBtn'))}</b><button type="button" class="nb-x" data-nb-close aria-label="${esc(t('tableClose'))}">✕</button></div>
       <div class="nb-step"><span class="nb-n">1</span><div><b>${esc(t('nbStart'))}</b><select id="nb-start">${startOpts.map(([v, l]) => `<option value="${v}" ${v === start ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></div></div>
-      <div class="nb-step"><span class="nb-n">2</span><div><b>${esc(t('nbLookFor'))}</b>
+      <div class="nb-step"><span class="nb-n">2</span><div><b>${esc(t('nbHow'))}</b><div class="nb-howrow"><select id="nb-how">${opts.map(([v, l]) => `<option value="${v}" ${v === cur ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select><button type="button" class="btn primary" data-nb-go>${esc(t('nbFind'))}</button></div></div></div>
+      <div class="nb-step"><span class="nb-n">3</span><details class="nb-look" id="nb-look" ${lookOpen ? 'open' : ''}><summary><b>${esc(t('nbLookFor'))}</b> <span class="nb-picked">${esc(pickedText([...files, ...layers]))}</span></summary>
         ${files.length ? `<p class="nb-grp">${esc(t('grpFiles'))}</p>${files.map(box).join('')}` : `<p class="muted">${esc(t('nbNoFiles'))}</p>`}
-        <p class="nb-grp">${esc(t('nbLayers'))}</p>${layers.map(box).join('')}</div></div>
-      <div class="nb-step"><span class="nb-n">3</span><div><b>${esc(t('nbHow'))}</b><select id="nb-how">${opts.map(([v, l]) => `<option value="${v}" ${v === cur ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></div></div>
-      <div class="nb-go"><button type="button" class="btn primary" data-nb-go>${esc(t('nbFind'))}</button></div>
+        <p class="nb-grp">${esc(t('nbLayers'))}</p>${layers.map(box).join('')}</details></div>
       <div id="nb-out"></div>`;
   }
   function showOut() {
@@ -9557,6 +9623,7 @@ const NearbyView = (() => {
   function setup() {
     $('nearby-btn').addEventListener('click', () => $('nb-panel').hidden ? open() : close());
     // the sidebar fold opens and closes Nearby too (not when open() / close() just set it)
+    document.addEventListener('toggle', e => { if (e.target.id === 'nb-look') lookOpen = e.target.open; }, true);
     $('nb-side').addEventListener('toggle', e => { const d = e.target; if (d.dataset.byCode) { delete d.dataset.byCode; return; } d.open ? open() : close(); });
     const p = $('nb-panel');
     p.addEventListener('mouseover', e => { const r = e.target.closest('[data-nb-ll]'); hover(r ? r.dataset.nbLl.split(',').map(Number) : null); });
@@ -9570,9 +9637,9 @@ const NearbyView = (() => {
     });
     p.addEventListener('change', e => {
       if (e.target.id === 'nb-start') { start = e.target.value; p.innerHTML = panelHTML(); if (start === 'me' && !me) locate(); }
-      else if (e.target.id === 'nb-how') { Drops.setNearFrom(e.target.value); if (res && res.rows.length === 1) run(); }
+      else if (e.target.id === 'nb-how') { Drops.setNearFrom(e.target.value); if (res) run(); }   // v133: a new How near shows its results at once
       else if (e.target.matches('[data-nb-bizcat]')) { const k = e.target.dataset.nbBizcat; e.target.checked ? nbBizCats.add(k) : nbBizCats.delete(k); if (res) run(); }
-      else if (e.target.matches('.nb-chk input')) { e.target.checked ? chosen.add(e.target.value) : chosen.delete(e.target.value); render(); if (e.target.value === 'businesses') p.innerHTML = panelHTML(), res && showOut(); }
+      else if (e.target.matches('.nb-chk input')) { e.target.checked ? chosen.add(e.target.value) : chosen.delete(e.target.value); { const { files, layers } = listsAvail(), sp = document.querySelector('#nb-look .nb-picked'); if (sp) sp.textContent = pickedText([...files, ...layers]); } render(); if (e.target.value === 'businesses') p.innerHTML = panelHTML(), res && showOut(); }
     });
   }
   // for the table: one row per starting place
@@ -9649,7 +9716,7 @@ const NearbyView = (() => {
     if (start === k) start = null;
     const p = $('nb-panel'); if (p && !p.hidden) p.innerHTML = panelHTML();
   }
-  const showAreaOf = id => { const r = id && res && res.rows.find(x => x.pl.id === id); showArea(r ? r.pl : null); };
+  const showAreaOf = id => { const r = id && res && res.rows.find(x => x.pl.id === id); if (r) showArea(r.pl); else showAll(); };
   // the map's ◎ button: where you are (blue dot, followed as you move), then Nearby can start there
   async function locateMe() {
     if (!me) await locate();
@@ -11716,7 +11783,8 @@ function setupQuiet() {
     applyQuiet();
   });
   panel.addEventListener('change', e => { if (e.target.dataset.quiet) applyQuiet(); });
-  $('quiet-clear').onclick = () => { document.querySelectorAll('[data-quiet]').forEach(i => i.checked = false); applyQuiet(); };
+  $('quiet-clear').onclick = () => { document.querySelectorAll('[data-quiet]').forEach(i => i.checked = false); applyQuiet(); SweepFilter.set(false); };
+  SweepFilter.setup();
 }
 // what Filter measured at a corner: each leg (25 m), the sharpest corner as a wedge with its angle, and a dashed 90° for comparison
 // put a popup in the widest gap between an intersection's legs, past the drawn angle, so the legs, wedge
@@ -11756,6 +11824,7 @@ function drawAngle(cnn) {
   map.getSource('quiet-angle').setData(fc(feats));
 }
 function clearQuiet() {
+  try { SweepFilter.set(false); } catch (e) { }
   if (!quietOn().length) return;
   document.querySelectorAll('[data-quiet]').forEach(i => i.checked = false); applyQuiet();
 }
