@@ -2,6 +2,20 @@
 
 All changes are in `index.html` unless noted. `data/streets.json` and `scripts/build_data.py` are unchanged since v1.
 
+## v133
+
+- **Nearby:**
+  - **Layout:** How near and Find nearby come second, on one line. Look for is third and folds; folded, it names what's ticked ("Schools, Hospitals and clinics").
+  - **Changing How near re-runs Nearby** right away when there are results.
+  - **Boundaries after Find nearby:** every starting place's boundary (radius, blocks or area) shows on the map, not only when there's one place. Focusing a row shows just its own; unfocusing shows them all again.
+- **Site buttons:** a copy's own files can have fixed buttons in Import / show layers. Pathfinder has "Show Block Parties" and "Show Green Infrastructure", pressed while each file is shown.
+- **Short names for the main columns of a site's files:** Project, Name, Organization and Location come first in the table and on cards. For Pathfinder:
+  - Block Parties: Project = Confirmed Location, Organization = "Are you applying on behalf of…", Location = the matched block. A row is titled by Location.
+  - Green Infrastructure: Organization = Organizations (from Project), Location = the matched streets · neighborhood. A row is titled by Project.
+- **Show source folds** under the route checkbox, and is left out where there's no Ride (Pathfinder).
+- **Cross streets no longer show for streets picked by clicking** (the key's "Cross streets for all" still shows them).
+- **Filter → Street sweeping in the next 24 hours:** draws, in the Filter's magenta, every street side swept in the next day (from zoom 13), updated every 5 minutes. Click one to add it.
+
 ## v132
 
 - **Street sweeping on cards:** each side of the street with its schedule ("1st and 3rd Tuesday, 12 – 2 PM", "Every Friday, 6 – 8 AM") and when it's next swept: "Sweeping now · until 11 AM", "In 45 min", "Today in 2 hr", "Tomorrow 9 AM", "Thursday · in 2 days", "Next Tuesday · in 7 days", or a date further out. The countdown keeps time while the page is open. From sf-blocks' street sweeping layer (SF Public Works, DataSF).
