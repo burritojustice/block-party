@@ -8,7 +8,7 @@ All changes are in `index.html` unless noted. `data/streets.json` and `scripts/b
 - **Fixed: Nearby's "Your selected streets (n)" kept its old count** when you picked another street. It now updates as streets come and go.
 - With no files loaded, Nearby starts from your selected streets when you have some, instead of your location.
 - **How near radii:** 50 m, 100 m, 250 m (was 200 m), ¼ mile and ½ mile. A saved 200 m choice becomes 250 m.
-- **Pathfinder's Block Parties 2026 file is the new export** (113 rows, with event dates and matched blocks). Applicant names and the organization column are left out, since the file is public.
+- **Pathfinder's Block Parties 2026 file is the new export** (113 rows, with names, organizations, event dates and matched blocks).
 
 ## v130
 
