@@ -2,6 +2,11 @@
 
 All changes are in `index.html` unless noted. `data/streets.json` and `scripts/build_data.py` are unchanged since v1.
 
+## v129
+
+- **Nearby, less doubled up** (step 2 of #117): How near is set in one place, the Nearby panel. The table shows the current choice with a Change button that opens the panel.
+- When the results go to the table, Copy and the downloads are there, and the panel keeps only Clear. For "near you", which stays in the panel, the panel keeps them.
+
 ## v128
 
 - Pathfinder has its own intro: "Learn more about your street, your block, your neighborhood and city. Find San Francisco businesses, trees, bike lanes, street slope, land use, parcels and more!" Block Party's stays as it was.
