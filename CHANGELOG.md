@@ -2,6 +2,13 @@
 
 All changes are in `index.html` unless noted. `data/streets.json` and `scripts/build_data.py` are unchanged since v1.
 
+## v139
+
+- **Streets ridden only in part.** A ride now keeps which 10 m stretches of each street you were on. A street you stop on, turn around on, or leave for a path partway shows what you rode, like "Ridden 0–130 m of 208 m", on its card and in the hover tip. On the map the part you didn't ride is washed out, with a dot where you left it, and the map key has a row for it. Stretches within 25 m of a corner count from the corner, so GPS lag at turns doesn't split a street.
+- **In for a bit, then onto a path or back.** A street you leave after riding 30 m of it (from a corner), or 50 m in the middle, now goes in even short of half its length.
+- **The route follows what you rode.** A street ridden in part ends where you left it. Route gaps start there, and a path within 12 m of that point joins with no gap. Route length, km on the Routes row, and the route's polyline count only the meters ridden.
+- **Kept in links and sheets.** `rs=` writes a partial street as `<cnn>:<from>-<to>` (meters from its from-corner, `+` between two stretches). Saved rows get `ride_part` and `ride_m`, and opening a saved route brings them back. Older links open as before.
+
 ## v138
 
 - **Zoom out while following:** following you no longer pulls the map back to zoom 17 at every GPS fix. A ride starts at 17, but once you zoom by hand it keeps your zoom, through Follow me too. A two-finger pinch zooms without stopping the follow; dragging with one finger (or the mouse) still stops it. While your fingers are on the map it doesn't move under you, and it catches up when you let go.

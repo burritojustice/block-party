@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build: v138 -->
+<!-- build: v139 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -1078,6 +1078,7 @@ li.seg[tabindex]:focus-visible { outline: 3px solid #1C7ED6; outline-offset: 2px
       <ul>
         <li><span class="sw"><svg viewBox="0 0 24 12"><line x1="3" y1="6" x2="21" y2="6" stroke="#FFC53D" stroke-width="10" stroke-linecap="round"/><line x1="3" y1="6" x2="21" y2="6" stroke="#FF3D7F" stroke-width="5" stroke-linecap="round"/></svg><svg viewBox="0 0 16 16" class="dot"><circle cx="8" cy="8" r="7.5" fill="#FFC53D"/><circle cx="8" cy="8" r="4.5" fill="#FF3D7F"/><circle cx="8" cy="8" r="1.8" fill="#fff"/></svg></span><span data-i18n="lgChecked">Your blocks / intersections</span></li>
         <li class="lg-src-li"><ul id="lg-src" class="lg-src" hidden></ul></li>
+        <li id="lg-part" hidden><span class="sw"><svg viewBox="0 0 24 12"><line x1="2" y1="6" x2="22" y2="6" stroke="#378ADD" stroke-width="8"/><line x1="12" y1="6" x2="22" y2="6" stroke="#fff" stroke-width="8" stroke-opacity=".82"/><line x1="12" y1="6" x2="22" y2="6" stroke="#378ADD" stroke-width="1.5" stroke-dasharray="2 2"/><circle cx="12" cy="6" r="2.6" fill="#fff" stroke="#378ADD" stroke-width="1.4"/></svg></span><span data-i18n="lgPart">Part of a street not ridden</span></li>
         <li id="lg-trace" hidden><span class="sw"><svg viewBox="0 0 24 12"><line x1="3" y1="6" x2="21" y2="6" stroke="#fff" stroke-width="6" stroke-linecap="round"/><line x1="4" y1="6" x2="20" y2="6" stroke="#14213D" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="0.1 4.4"/></svg><svg viewBox="0 0 16 16" class="dot"></svg></span><span><span data-i18n="lgTrace">GPS trace</span> <small class="muted"></small></span></li>
         <li><span class="sw"><svg viewBox="0 0 24 12"><line x1="1" y1="6" x2="23" y2="6" stroke="#6D4AF5" stroke-width="4" stroke-dasharray="6 4"/></svg><svg viewBox="0 0 16 16" class="dot"><circle cx="8" cy="8" r="6" fill="#fff" stroke="#6D4AF5" stroke-width="2" stroke-dasharray="3 2.5"/><circle cx="8" cy="8" r="2" fill="#6D4AF5"/></svg></span><span data-i18n="lgUnchecked">Matches</span></li>
         <li><span class="sw lg-halo"><svg viewBox="0 0 24 12"><line x1="3" y1="6" x2="21" y2="6" stroke="#fff" stroke-width="10" stroke-linecap="round"/><line x1="3" y1="6" x2="21" y2="6" stroke="#6D4AF5" stroke-width="5" stroke-linecap="round"/></svg><svg viewBox="0 0 16 16" class="dot"><circle cx="8" cy="8" r="7" fill="#fff"/><circle cx="8" cy="8" r="5" fill="#6D4AF5"/></svg></span><span data-i18n="lgPreview">Preview</span></li>
@@ -1456,7 +1457,7 @@ window.GoogleDrive = (() => {
 
 </script>
 <script>
-const _BUILD_VERSION = 'v138';
+const _BUILD_VERSION = 'v139';
 // airmapper-lib (burritojustice/airmapper-lib), shared with Airmapper: how a row picks its shape, CNNs or
 // lat / lon (geometryOf), and the switch from dots to shapes by zoom (autoZoom). Pinned to a commit, with
 // the same commit in vendor/airmapper-lib.js for when jsDelivr can't be reached.
@@ -1611,7 +1612,7 @@ const I18N = {
     bmMap: 'Map', bmSat: 'Sat',
     lgCrossTitle: 'Cross streets show for streets you type (up to three). Tick to show them for every street, clicked ones too',
     legend: 'Map key', lgChecked: 'Your streets / intersections', lgCross: 'Cross streets for all', lgUnchecked: 'Matches',
-    lgPreview: 'Preview', lgTrace: 'GPS trace', lgStreet: 'Your whole street', lgEnds: 'Corners', lgOther: 'Other streets',
+    lgPreview: 'Preview', lgTrace: 'GPS trace', lgPart: 'Part of a street not ridden', ridPart: 'Ridden {ranges} m of {len} m', ridPartRow: 'Ridden', lgStreet: 'Your whole street', lgEnds: 'Corners', lgOther: 'Other streets',
     lgHint: 'Tap any street or corner to add it.',
     modeInt: 'Intersection', intLabel: 'Cross street', meetsN: 'meets {n} times', and: 'and',
     intKind: 'Intersection', streetsHere: 'Streets here', elevation: 'Elevation',
@@ -2878,7 +2879,7 @@ function startOver({ keepView = false } = {}) {
   try { SelAreas.reset(); } catch (e) { }   // not there yet while the page starts
   clearPicked();
   state.route = false;
-  try { Focus.set(null); clearQuiet(); SaveTo.setCurrent(null); Ride.clearTrace(); } catch (e) { }
+  try { Focus.set(null); clearQuiet(); SaveTo.setCurrent(null); Ride.clearTrace(); RideParts.clear(); } catch (e) { }
   render(); writeHash();
   if (!keepView) resetView();
 }
@@ -3127,8 +3128,8 @@ function osmIdsHTML(id) {
 function srcTipHTML(s) {
   const k = SrcStyle.srcOf(s), sw = `<i class="src-dot" style="background:${SrcStyle.EDGE[k] || '#888'}"></i>`;
   const name = isPiece(s) ? (s.name || t('piece_' + s.pk)) : P(s.street), ends = [s.f, s.t].filter(Boolean).map(P).join(' – ');
-  const osm = s.osm && osmParts(s.osm);
-  return `<div class="src-tip">${sw}<b>${esc(srcTag(s))}</b><br>${esc(name)}${ends ? `<br><small>${esc(ends)}</small>` : ''}<br><small>${esc(fmtFt(s.len || 0))} ft · ${esc(t('src_' + k))}</small>${osm ? `<br><small>${esc(t('osmWay'))} ${esc(osm.way)}${osm.nodes.length ? ` · ${esc(t('osmNode'))} ${esc(osm.nodes.join('–'))}` : ''}</small>` : ''}</div>`;
+  const osm = s.osm && osmParts(s.osm), part = !isPiece(s) && RideParts.text(s);
+  return `<div class="src-tip">${sw}<b>${esc(srcTag(s))}</b><br>${esc(name)}${ends ? `<br><small>${esc(ends)}</small>` : ''}<br><small>${esc(fmtFt(s.len || 0))} ft · ${esc(t('src_' + k))}</small>${part ? `<br><small>${esc(part)}</small>` : ''}${osm ? `<br><small>${esc(t('osmWay'))} ${esc(osm.way)}${osm.nodes.length ? ` · ${esc(t('osmNode'))} ${esc(osm.nodes.join('–'))}` : ''}</small>` : ''}</div>`;
 }
 const Pieces = (() => {
   const SNAP_M = 12, NEAR_M = 40, KXm = 111320 * Math.cos(37.76 * Math.PI / 180), KYm = 110540;
@@ -3469,25 +3470,106 @@ const Busy = (() => {
 // the picked streets as pieces that touch (share a corner); between pieces, the shortest hop from a loose end
 // of one to a loose end of another, joined greedily into one chain. For long routes with a missing link.
 const GAP_MAX_M = 150;
+/* ---------- Streets ridden only in part (v139) ----------
+   A ride that stops, turns around, or leaves a street for a path partway covers only part of it. For those
+   streets this keeps the stretches ridden, in meters along the street from its from-corner ([[lo, hi], …],
+   snapped to a corner within PART_END_M). Streets ridden end to end aren't listed. Used by route gaps (the
+   street ends where you left it), lengths, route polylines, links (rs=<cnn>:<lo>-<hi>), saved rows
+   (ride_part, ride_m), cards, the hover tip, and the map (the part not ridden is washed out). */
+const RideParts = (() => {
+  const m = new Map(), PART_END_M = 25;
+  const KX = 111320 * Math.cos(37.76 * Math.PI / 180), KY = 110540;
+  const cum = c => { const L = [0]; for (let i = 1; i < c.length; i++) L.push(L[i - 1] + Math.hypot((c[i][0] - c[i - 1][0]) * KX, (c[i][1] - c[i - 1][1]) * KY)); return L; };
+  // the line between two fractions of its length, and the point at one
+  function cut(c, f0, f1) {
+    const L = cum(c), T = L[L.length - 1] || 1, a = Math.max(0, f0) * T, b = Math.min(1, f1) * T;
+    const at = d => { let i = 1; while (i < L.length - 1 && L[i] < d) i++; const u = Math.max(0, Math.min(1, (d - L[i - 1]) / ((L[i] - L[i - 1]) || 1)));
+      return [c[i - 1][0] + u * (c[i][0] - c[i - 1][0]), c[i - 1][1] + u * (c[i][1] - c[i - 1][1])]; };
+    const out = [at(a)]; for (let i = 1; i < c.length - 1; i++) if (L[i] > a && L[i] < b) out.push(c[i]); out.push(at(b));
+    return out;
+  }
+  const pointAt = (c, f) => cut(c, f, f)[0];
+  const lenOf = s => s.len || 0;
+  // tidy a list of stretches: snapped to the corners, merged, rounded; null when it covers the whole street
+  function norm(s, ranges) {
+    const L = lenOf(s); if (!L || !ranges || !ranges.length) return null;
+    const r = ranges.map(([a, b]) => [Math.max(0, Math.min(a, b)), Math.min(L, Math.max(a, b))]).sort((x, y) => x[0] - y[0]);
+    const out = []; for (const x of r) { const last = out[out.length - 1]; if (last && x[0] <= last[1] + 1) last[1] = Math.max(last[1], x[1]); else out.push(x.slice()); }
+    if (out[0][0] <= PART_END_M) out[0][0] = 0;
+    const z = out[out.length - 1]; if (z[1] >= L - PART_END_M) z[1] = L;
+    const rr = out.map(([a, b]) => [Math.round(a), Math.round(b)]).filter(([a, b]) => b > a);
+    if (!rr.length || (rr.length === 1 && rr[0][0] === 0 && rr[0][1] >= Math.round(L))) return null;
+    return rr;
+  }
+  // true when the stretches changed
+  function set(cnn, ranges) {
+    const s = Logic.db && Logic.db.byCnn.get(+cnn), r = s ? norm(s, ranges) : null;
+    const before = JSON.stringify(m.get(+cnn) || null);
+    if (r) m.set(+cnn, r); else m.delete(+cnn);
+    return before !== JSON.stringify(r);
+  }
+  const get = cnn => m.get(+cnn) || null;
+  const outer = s => { const r = s && !isPiece(s) && get(s.cnn); return r ? [r[0][0], r[r.length - 1][1]] : null; };
+  // where a street's route ends are: its corner, or the point where you left it, with a stand-in corner id there
+  function ends(s) {
+    const o = outer(s), c = s.coords, L = lenOf(s);
+    if (!o || !c || c.length < 2 || !L) return { fn: s.fn, tn: s.tn, p0: c ? c[0] : null, p1: c ? c[c.length - 1] : null };
+    return { fn: o[0] > 0 ? `${s.cnn}@${o[0]}` : s.fn, tn: o[1] < Math.round(L) ? `${s.cnn}@${o[1]}` : s.tn,
+      p0: o[0] > 0 ? pointAt(c, o[0] / L) : c[0], p1: o[1] < Math.round(L) ? pointAt(c, o[1] / L) : c[c.length - 1] };
+  }
+  const coords = s => { const o = outer(s); return o && s.coords ? cut(s.coords, o[0] / lenOf(s), o[1] / lenOf(s)) : s.coords; };
+  const len = s => { const r = s && !isPiece(s) && get(s.cnn); return r ? r.reduce((a, [x, y]) => a + (y - x), 0) : (s.len || 0); };
+  const text = s => { const r = s && !isPiece(s) && get(s.cnn); return r ? t('ridPart', { ranges: r.map(([a, b]) => `${a}–${b}`).join(', '), len: Math.round(lenOf(s)) }) : ''; };
+  // links and saved rows: "0-150", or "0-80+220-300" for two stretches
+  const enc = r => r.map(([a, b]) => `${a}-${b}`).join('+');
+  const dec = str => String(str || '').split('+').map(x => x.split('-').map(Number)).filter(x => x.length === 2 && x.every(isFinite));
+  const token = cnn => { const r = get(cnn); return r ? `${cnn}:${enc(r)}` : String(cnn); };
+  function load(tokens) { m.clear(); for (const k of tokens) { const [c, r] = String(k).split(':'); if (r) set(+c, dec(r)); } }
+  // the map: the part of each checked street that wasn't ridden, washed out, and the points where you left it
+  function draw() {
+    if (typeof map === 'undefined' || !mapReady) return;
+    if (!map.getSource('ride-parts')) {
+      map.addSource('ride-parts', { type: 'geojson', data: fc([]) });
+      map.addLayer({ id: 'bp-part-off', type: 'line', source: 'ride-parts', filter: ['==', ['get', 'part'], 'off'], layout: { 'line-cap': 'butt', 'line-join': 'round' },
+        paint: { 'line-color': '#fff', 'line-width': ['interpolate', ['linear'], ['zoom'], 13, 11, 18, 26], 'line-opacity': 0.82 } });
+      map.addLayer({ id: 'bp-part-off-dash', type: 'line', source: 'ride-parts', filter: ['==', ['get', 'part'], 'off'], paint: { 'line-color': '#378ADD', 'line-width': 2, 'line-dasharray': [2, 2] } });
+      map.addLayer({ id: 'bp-part-cut', type: 'circle', source: 'ride-parts', filter: ['==', ['get', 'part'], 'cut'], paint: { 'circle-radius': 5, 'circle-color': '#fff', 'circle-stroke-color': '#378ADD', 'circle-stroke-width': 2.5 } });
+      arrangeLayers();
+    }
+    const f = [];
+    for (const [cnn, r] of m) {
+      const s = Logic.db.byCnn.get(cnn); if (!s || !s.coords || !state.checked.has(cnn) || !state.results.some(x => x.cnn === cnn)) continue;
+      const L = lenOf(s); let at = 0;
+      for (const [a, b] of [...r, [L, L]]) { if (a - at > 1) f.push({ type: 'Feature', properties: { part: 'off', cnn }, geometry: { type: 'LineString', coordinates: cut(s.coords, at / L, a / L) } }); at = Math.max(at, b); }
+      for (const [a, b] of r) for (const d of [a, b]) if (d > 0 && d < Math.round(L)) f.push({ type: 'Feature', properties: { part: 'cut', cnn }, geometry: { type: 'Point', coordinates: pointAt(s.coords, d / L) } });
+    }
+    map.getSource('ride-parts').setData(fc(f));
+    const k = $('lg-part'); if (k) k.hidden = !f.length;
+  }
+  return { set, get, ends, coords, len, text, token, load, draw, dec, enc, clear: () => m.clear(), PART_END_M };
+})();
 function routeGaps() {
   const segs = state.results.filter(s => !isInt(s) && state.checked.has(s.cnn) && s.coords);
   if (!state.route || segs.length < 2) return [];
   const par = new Map(), find = a => { while (par.has(a) && par.get(a) !== a) a = par.get(a); return a; };
   const join = (a, b) => { par.set(a, find(a)); par.set(b, find(b)); par.set(find(a), find(b)); };
-  for (const s of segs) join(s.fn, s.tn);
-  // a piece's end meets a picked street that ends within 12 m of it (corners can be a few meters apart)
-  const KXj = 111320 * Math.cos(37.76 * Math.PI / 180), KYj = 110540, endPt = (s, n) => n === s.fn ? s.coords[0] : s.coords[s.coords.length - 1];
-  for (const pc of segs.filter(isPiece)) for (const n of [pc.fn, pc.tn]) { const a = endPt(pc, n);
-    for (const o of segs) if (o !== pc) for (const m of [o.fn, o.tn]) { const b = endPt(o, m); if (Math.hypot((a[0] - b[0]) * KXj, (a[1] - b[1]) * KYj) <= 12) join(n, m); } }
-  const use = new Map(); for (const s of segs) for (const n of [s.fn, s.tn]) use.set(n, (use.get(n) || 0) + 1);
+  // a street ridden only in part ends where you left it (RideParts, v139), with a stand-in corner there
+  const E = new Map(segs.map(s => [s, RideParts.ends(s)]));
+  for (const s of segs) join(E.get(s).fn, E.get(s).tn);
+  // a piece's end (or a street's mid-block end) meets a street or piece that ends within 12 m of it (corners can be a few meters apart)
+  const KXj = 111320 * Math.cos(37.76 * Math.PI / 180), KYj = 110540, endPt = (s, n) => n === E.get(s).fn ? E.get(s).p0 : E.get(s).p1;
+  const loose = s => isPiece(s) || /@/.test(E.get(s).fn) || /@/.test(E.get(s).tn);
+  for (const pc of segs.filter(loose)) for (const n of [E.get(pc).fn, E.get(pc).tn]) { const a = endPt(pc, n);
+    for (const o of segs) if (o !== pc) for (const m of [E.get(o).fn, E.get(o).tn]) { const b = endPt(o, m); if (Math.hypot((a[0] - b[0]) * KXj, (a[1] - b[1]) * KYj) <= 12) join(n, m); } }
+  const use = new Map(); for (const s of segs) for (const n of [E.get(s).fn, E.get(s).tn]) use.set(n, (use.get(n) || 0) + 1);
   const ends = [];
-  for (const s of segs) { if (use.get(s.fn) === 1) ends.push({ n: s.fn, p: s.coords[0], s }); if (use.get(s.tn) === 1) ends.push({ n: s.tn, p: s.coords[s.coords.length - 1], s }); }
-  const groups = new Set(segs.map(s => find(s.fn)));
+  for (const s of segs) { const e = E.get(s); if (use.get(e.fn) === 1) ends.push({ n: e.fn, p: e.p0, s }); if (use.get(e.tn) === 1) ends.push({ n: e.tn, p: e.p1, s }); }
+  const groups = new Set(segs.map(s => find(E.get(s).fn)));
   if (groups.size < 2) return [];
   const KXm = 111320 * Math.cos(37.76 * Math.PI / 180), KYm = 110540;
   const d = (a, b) => Math.hypot((a[0] - b[0]) * KXm, (a[1] - b[1]) * KYm);
   // a piece with no loose end (a loop) still offers its corners
-  for (const g of groups) if (!ends.some(e => find(e.n) === g)) for (const s of segs) if (find(s.fn) === g) ends.push({ n: s.fn, p: s.coords[0], s });
+  for (const g of groups) if (!ends.some(e => find(e.n) === g)) for (const s of segs) if (find(E.get(s).fn) === g) ends.push({ n: E.get(s).fn, p: E.get(s).p0, s });
   const out = [], merged = new Map([...groups].map(g => [g, g])), top = g => { while (merged.get(g) !== g) g = merged.get(g); return g; };
   for (let k = 0; k < groups.size - 1; k++) {
     let best = null;
@@ -3569,9 +3651,9 @@ function render() {
   const what = [kindLine(segs.filter(isStreet), 'subStreet1', 'subStreets', 'subStreetsOf'), kindLine(segs.filter(isPiece), 'subPiece1', 'subPieces', 'subPiecesOf'),
     kindLine(segs.filter(isInt), 'subInt1', 'subInts', 'subIntsOf'),
     nBlk ? SelAreas.countText() : ''].filter(Boolean).join(' · ') || t('subNone');
-  const gaps = routeGaps(); drawGaps(gaps);
+  const gaps = routeGaps(); drawGaps(gaps); RideParts.draw();
   const routeSegs = state.route ? segs.filter(o => !isInt(o) && state.checked.has(o.cnn)) : [];
-  const routeKm = (routeSegs.reduce((a, o) => a + (o.len || 0), 0) + gaps.reduce((a, g) => a + g.m, 0)) / 1000;
+  const routeKm = (routeSegs.reduce((a, o) => a + RideParts.len(o), 0) + gaps.reduce((a, g) => a + g.m, 0)) / 1000;
   $('route-on').checked = !!state.route;
   $('route-wrap').hidden = !segs.some(o => !isInt(o));
   $('src-wrap').hidden = $('route-wrap').hidden || !feat('ride');   // v133: folded; left out where there's no Ride (Pathfinder)
@@ -3664,6 +3746,10 @@ const Ride = (() => {
     go();
   }
   const RKEY = 'bp-ride', MATCH_M = 15, HEAD_DEG = 35, COVER = 0.5, SHORT_M = 60, MAX_ACC = 35, MIN_STEP = 4, GAP_S = 30;
+  // v139: which 10 m stretches of each street you've been on (cover.bins), so a street ridden only in part
+  // keeps the stretches ridden (RideParts). Leaving a street you've ridden PART_MIN_M of (from a corner, or
+  // PART_MID_M in the middle) adds it even short of COVER: in for a bit, then onto a path or back.
+  const BIN_M = 10, BIN_GAP = 2, PART_MIN_M = 30, PART_MID_M = 50;
   const KXm = 111320 * Math.cos(37.76 * Math.PI / 180), KYm = 110540;
   let on = false, paused = false, done = false, watch = null, lock = null, follow = true;
   // v138: following keeps the zoom you set by hand (handZoom); a pinch doesn't stop following, and the map waits
@@ -3739,7 +3825,8 @@ const Ride = (() => {
     const pc = Pieces.add({ coords: Pieces.simplify(coords, 2), kind: 'ride', reach: 40, src: t('pieceFromRide', { date: new Date().toISOString().slice(0, 10) }) }, true);
     if (pc) { render(); writeHash(); toast(t('rideOffAdded', { ft: fmtFt(pc.len) })); }
   }
-  const save = () => { try { localStorage.setItem(RKEY, JSON.stringify({ on, done, pts: pts.slice(-20000), added, marks, seen: [...seen], moving, dist, at: Date.now() })); } catch (e) { } };
+  const binsOut = () => [...cover].filter(([, c]) => c.bins).map(([k, c]) => [k, c.lo, c.hi, c.n, Array.from(c.bins).join('')]);
+  const save = () => { try { localStorage.setItem(RKEY, JSON.stringify({ on, done, pts: pts.slice(-20000), added, marks, seen: [...seen], moving, dist, cov: binsOut(), at: Date.now() })); } catch (e) { } };
   function near(x, y) {
     if (!grid) {
       grid = new Map();
@@ -3877,7 +3964,7 @@ const Ride = (() => {
     const bk = bgrid ? best(bgrid.get(Math.floor(x / 100) + ',' + Math.floor(y / 100)) || [], x, y, acc) : null;
     const sb = best(near(x, y), x, y, acc), ob = best(osmNear(x, y), x, y, acc);
     const pick = [bk && { k: 'bike', m: bk, d: bk.o.d - 2 }, sb && { k: 'street', m: sb, d: sb.o.d }, ob && { k: 'osm', m: ob, d: ob.o.d + 1 }].filter(Boolean).sort((a, b) => a.d - b.d)[0];
-    if (!pick) { cur = null; curVia = null; return; }
+    if (!pick) { if (cur) leave(cur); cur = null; curVia = null; return; }
     // what the Ride bar says you're on (v101): a street, a bike lane along it, an SFMTA bike path, an OSM path
     if (pick.k === 'bike' && !bk.s.far) { const st = Logic.db.byCnn.get(bk.s.streetCnn); if (st) { curVia = { k: 'lane', cls: bk.s.cls }; return hit(st, onStreet(st, x, y), ts); } }
     curVia = { k: pick.k, cls: pick.k === 'bike' ? pick.m.s.cls : '' };
@@ -3885,9 +3972,12 @@ const Ride = (() => {
   }
   // a reading on a street or a bike line: how much of it is covered, when, and which way; added at COVER
   function hit(s, o, ts) {
+    if (cur && cur !== s) leave(cur);
     cur = s;
     const c = cover.get(s.cnn) || { lo: o.f, hi: o.f, n: 0 };
     c.lo = Math.min(c.lo, o.f); c.hi = Math.max(c.hi, o.f); c.n++; cover.set(s.cnn, c);
+    if (!s.bike && !s.osm && s.len) { const nb = Math.max(1, Math.ceil(s.len / BIN_M)); if (!c.bins || c.bins.length !== nb) c.bins = new Uint8Array(nb);
+      c.bins[Math.min(nb - 1, Math.max(0, Math.floor(o.f * s.len / BIN_M)))] = 1; }
     const v = seen.get(s.cnn) || { t0: ts, f0: o.f };
     v.t1 = ts; v.f1 = o.f; seen.set(s.cnn, v);
     if (isLong(s)) {
@@ -3900,6 +3990,33 @@ const Ride = (() => {
     if (s.bike) { if (!bikeAdded.has(s.key)) addBike(s); }
     else if (s.osm) addOsm(s);
     else if (!added.includes(s.cnn)) addStreet(s);
+    else updatePart(s);
+  }
+  // the stretches ridden of a street, in meters (runs of covered bins, gaps of BIN_GAP bins filled)
+  function stretches(s) {
+    const c = cover.get(s.cnn); if (!c || !c.bins) return null;
+    const b = c.bins, out = [], end = i => Math.min(s.len, (i + 1) * BIN_M);
+    let start = -1, lastOn = -1;
+    for (let i = 0; i < b.length; i++) if (b[i]) {
+      if (start < 0) start = i; else if (i - lastOn - 1 > BIN_GAP) { out.push([start * BIN_M, end(lastOn)]); start = i; }
+      lastOn = i; }
+    if (start >= 0) out.push([start * BIN_M, end(lastOn)]);
+    return out;
+  }
+  // an added street: keep the stretches ridden when it isn't ridden end to end (RideParts)
+  function updatePart(s) {
+    if (!added.includes(s.cnn)) return;
+    const r = stretches(s); if (!r) return;
+    if (RideParts.set(s.cnn, r)) { RideParts.draw(); writeHash(); }
+  }
+  // leaving a street: one ridden only in part goes in when you've been on enough of it (in from a corner and
+  // onto a path, or a U-turn), and an added one keeps what you rode of it
+  function leave(s) {
+    if (!s || s.bike || s.osm || !s.len) return;
+    if (added.includes(s.cnn)) { updatePart(s); return; }
+    const c = cover.get(s.cnn), r = stretches(s); if (!c || !r || c.n < 3) return;
+    const m = r.reduce((a, [x, y]) => a + (y - x), 0), atEnd = r.some(([x, y]) => x <= RideParts.PART_END_M || y >= s.len - RideParts.PART_END_M);
+    if (m >= (atEnd ? PART_MIN_M : PART_MID_M)) { RideParts.set(s.cnn, r); addStreet(s); }
   }
   /* Connecting a gap on a ride (v107): the GPS trace between its two ends, instead of a straight line, and
      the paths it ran along there. Where the trace keeps within TIGHT_M of an OSM path or an SFMTA bike path,
@@ -4000,6 +4117,7 @@ const Ride = (() => {
   function addStreet(s) {
     if (!added.includes(s.cnn)) added.push(s.cnn);
     SrcStyle.markRide(s.cnn);
+    { const r = stretches(s); if (r) RideParts.set(s.cnn, r); }
     if (!state.results.some(r => r.cnn === s.cnn)) state.results = [...state.results, s];
     state.checked.add(s.cnn);
     if (!state.title) state.title = t('rideTitleList');
@@ -4109,7 +4227,7 @@ const Ride = (() => {
     on = true; paused = false; done = false; follow = true; handZoom = false; lastBearing = null;
     if (headingUp && mapReady) { map.dragRotate.disable(); map.touchZoomRotate.disableRotation(); }
     off = []; lastOn = null;
-    if (!resume) { SaveTo.setCurrent(null); shownTrace = null; pts = []; added = []; marks = []; cover = new Map(); seen = new Map(); last = null; lastT = null; heading = null; moving = 0; dist = 0; bikeAdded.clear(); osmAdded.clear(); pending.clear(); }
+    if (!resume) { RideParts.clear(); SaveTo.setCurrent(null); shownTrace = null; pts = []; added = []; marks = []; cover = new Map(); seen = new Map(); last = null; lastT = null; heading = null; moving = 0; dist = 0; bikeAdded.clear(); osmAdded.clear(); pending.clear(); }
     state.route = true; const rc = $('route-on'); if (rc) rc.checked = true;
     if (watch != null) navigator.geolocation.clearWatch(watch);
     watch = navigator.geolocation.watchPosition(p => feed(p.coords.longitude, p.coords.latitude, p.coords.accuracy, p.timestamp, p.coords.heading),
@@ -4139,6 +4257,7 @@ const Ride = (() => {
   function stop() {
     if (off.length) flushOff(null);
     flushLong(true);
+    if (cur) leave(cur);
     on = false; paused = false; done = true;
     if (watch != null) navigator.geolocation.clearWatch(watch); watch = null;
     if (mapReady) { map.dragRotate.enable(); map.touchZoomRotate.enableRotation(); if (headingUp && map.getBearing()) map.easeTo({ bearing: 0 }); }
@@ -4232,6 +4351,7 @@ const Ride = (() => {
     let r = null; try { r = JSON.parse(localStorage.getItem(RKEY)); } catch (e) { }
     if (!r) return;
     marks = r.marks || []; seen = new Map(r.seen || []); moving = r.moving || 0; dist = r.dist || 0;
+    cover = new Map((r.cov || []).map(([k, lo, hi, n, b]) => [k, { lo, hi, n, bins: Uint8Array.from(String(b), ch => +ch) }]));
     (r.added || []).forEach(c => SrcStyle.markRide(c));
     if (!r.on && !r.done && Date.now() - (r.at || 0) < 24 * 3600e3) { pts = r.pts || []; added = r.added || []; }
     if ((r.on || r.done) && Date.now() - (r.at || 0) < 6 * 3600e3) {
@@ -4497,6 +4617,7 @@ function cardHTML(s) {
       <dt>${esc(t('nhood'))}</dt><dd>${hoodsHTML(s)}</dd>
       ${censusFacts(s)}
       <dt>${esc(t('length'))}</dt><dd>${esc(t('ft', { n: fmtFt(s.len) }))} · <a href="${esc(streetViewUrl(s))}" target="_blank" rel="noopener" class="sv-link">${esc(t('streetView'))}</a></dd>
+      ${RideParts.get(s.cnn) ? `<dt>${esc(t('ridPartRow'))}</dt><dd class="rid-part">${esc(RideParts.text(s))}</dd>` : ''}
       <dt>${esc(t('slope'))}</dt><dd data-slope="${s.cnn}">${slopeHTML(s)}</dd>
       ${Sweep.row(s)}
       ${transitFacts(s)}
@@ -4765,6 +4886,7 @@ function record(s) {
   const side = p => { const x = sides.find(y => y.parity === p); return x ? x.side : ''; };
   return {
     type: 'street', cnn: s.cnn, streetname: s.street, from_street: s.f, to_street: s.t, route_source: SrcStyle.srcOf(s) === 'ride' ? 'ride' : 'picked', note: Ride.note(s.cnn), ...Ride.fields(s.cnn),
+    ...(RideParts.get(s.cnn) ? { ride_part: RideParts.enc(RideParts.get(s.cnn)), ride_m: Math.round(RideParts.len(s)) } : {}),
     lf_fadd: s.lf[0], lf_toadd: s.lf[1], rt_fadd: s.rt[0], rt_toadd: s.rt[1],
     odd_side: side('odd'), even_side: side('even'),
     divided_side: s.partners.length ? s.dividedSide : '',
@@ -4803,7 +4925,7 @@ function gapRecord(g) {
 function routeItems(segs, recs) {
   const gaps = state.route ? routeGaps() : [];
   const after = new Map(); gaps.forEach(g => { const k = g.from.s.cnn; if (!after.has(k)) after.set(k, []); after.get(k).push({ r: gapRecord(g), c: [g.from.p, g.to.p] }); });
-  const items = recs.flatMap((r, i) => { const s = segs[i]; return [{ r, c: s && !isInt(s) && s.coords ? s.coords : null }, ...(s && after.get(s.cnn) || [])]; });
+  const items = recs.flatMap((r, i) => { const s = segs[i]; return [{ r, c: s && !isInt(s) && s.coords ? RideParts.coords(s) : null }, ...(s && after.get(s.cnn) || [])]; });
   if (state.route) orientChain(items);
   items.forEach(it => { it.r.polyline = it.c && it.c.length > 1 ? polyEnc(it.c) : ''; });
   return items;
@@ -4836,7 +4958,7 @@ const baseUrl = () => location.origin + location.pathname;
 function linkFor(segs) {
   let pk = ''; try { pk = SelAreas.pickHash(); } catch (e) { }
   const ph = Pieces.hashOf(segs);
-  const rsl = segs.filter(o => !isPiece(o) && SrcStyle.isRide(o.cnn)).map(o => o.cnn);
+  const rsl = segs.filter(o => !isPiece(o) && SrcStyle.isRide(o.cnn)).map(o => RideParts.token(o.cnn));
   const parts = [segs.length ? 'cnn=' + ph.cnn : '', ph.pc ? 'pc6=' + ph.pc : '', rsl.length ? 'rs=' + rsl.join(',') : '', pk ? 'pick=' + pk : '', state.route && segs.length > 1 ? 'route=1' : ''].filter(Boolean);
   return baseUrl() + (parts.length ? '#' + parts.join('&') : '');
 }
@@ -4880,7 +5002,7 @@ const SaveTo = (() => {
     const recs = copyRecords(segs).map(r => isRoute && ['street', 'gap', 'intersection', 'piece'].includes(r.kind) ? { order: ++n, ...r } : r);
     const cols = [...new Set(recs.flatMap(r => Object.keys(r)))];
     const streets = segs.filter(s => !isInt(s)), gaps = isRoute ? routeGaps() : [], pieces = segs.filter(isPiece).length;
-    const lenM = streets.reduce((a, s) => a + (s.len || 0), 0) + gaps.reduce((a, g) => a + (g.m || 0), 0);
+    const lenM = streets.reduce((a, s) => a + RideParts.len(s), 0) + gaps.reduce((a, g) => a + (g.m || 0), 0);
     return { isRoute, cols, rows: [cols, ...recs.map(r => cols.map(c => r[c] == null ? '' : String(r[c])))], recs,
       line: isRoute ? polyEnc(routeLine(recs.filter(r => r.polyline).map(r => ({ c: polyDec(r.polyline) })))) : '',
       streets: streets.length - pieces, pieces, ints: segs.length - streets.length, gaps: gaps.length, km: (lenM / 1000).toFixed(2), link: linkFor(segs) };
@@ -4983,7 +5105,7 @@ function writeHash() {
   // in the list's order (the route's), then anything checked that isn't in the list
   if (cnns.length) { const ck = [...state.results.filter(r => state.checked.has(r.cnn)), ...cnns.filter(c => !state.results.some(r => r.cnn === c)).map(c => ({ cnn: c }))], h = Pieces.hashOf(ck);
     parts.push('cnn=' + h.cnn); if (h.pc) parts.push('pc6=' + h.pc);
-    const rs = ck.filter(o => !isPiece(o) && SrcStyle.isRide(o.cnn)).map(o => o.cnn); if (rs.length) parts.push('rs=' + rs.join(',')); }
+    const rs = ck.filter(o => !isPiece(o) && SrcStyle.isRide(o.cnn)).map(o => RideParts.token(o.cnn)); if (rs.length) parts.push('rs=' + rs.join(',')); }
   if (cnns.length && state.route) parts.push('route=1');
   else if (state.street) parts.push('street=' + encodeURIComponent(P(state.street).toLowerCase()).replace(/%20/g, '+'));
   if (Logic.db && Logic.db.searchAll) parts.push('all=1');
@@ -5005,7 +5127,9 @@ function writeHash() {
 function readHash() {
   const p = new URLSearchParams(location.hash.slice(1));
   const list = k => (p.get(k) || '').split(',').map(s => s.trim()).filter(Boolean);
-  list('rs').map(Number).filter(Boolean).forEach(c => SrcStyle.markRide(c));
+  list('rs').map(x => parseInt(x, 10)).filter(Boolean).forEach(c => SrcStyle.markRide(c));
+  // the stretches ridden of streets ridden only in part: rs=<cnn>:<lo>-<hi>[+<lo>-<hi>] (v139)
+  if (p.has('cnn') && Logic.db) RideParts.load(list('rs'));
   return { cnn: list('cnn').filter(x => /^p\d+$/.test(x) || /^x:\d+-\d+$/.test(x) || Number(x)), pc: p.get('pc6') || p.get('pc'), pcPrec: p.get('pc6') ? 6 : 5, street: list('street'), all: p.get('all') === '1', minor: p.get('minor') !== '0', lang: p.get('lang'), quiet: list('quiet'),
     layers: Object.fromEntries(list('layers').map(x => x.split(':')).filter(x => x.length === 2)), lands: p.get('lands'),
     areas: Object.fromEntries(list('areas').map(x => x.split(':')).filter(x => x.length === 2)), urls: p.getAll('url'), pick: p.get('pick'), route: p.get('route') === '1' };
@@ -5524,7 +5648,7 @@ const LAYER_ORDER = [
     || /^bp-area-.*-(case|line)$/.test(id)],
   ['streets', id => ['bp-lyr-muni', 'bp-all', 'bp-sweep-soon', 'bp-lyr-osm', 'bp-lyr-osm-steps', 'bp-lyr-osm-hit', 'bp-lyr-bike', 'bp-lyr-bike-dash', 'bp-lyr-slow', 'bp-quiet', 'bp-oneway', 'bp-all-hit'].includes(id)],
   ['points', id => ['bp-lyr-trees', 'bp-lyr-businesses', 'bp-quiet-int', 'bp-quiet-angle-fill', 'bp-quiet-angle', 'bp-quiet-angle-90', ...POI_LAYERS].includes(id)],
-  ['selection', id => ['bp-ride-cur', 'bp-ride-track-case', 'bp-ride-track', 'bp-ride-mark', 'bp-ride-note', 'bp-ride-me', 'bp-gaps', 'bp-piece-hit', 'bp-piece-gps', 'bp-piece-hand', 'bp-piece-trail', 'bp-piece-id', 'bp-piece-solid', 'bp-piece', 'bp-piece-white', 'bp-piece-case', 'bp-piece-label', 'bp-ride-covered', 'bp-place-lot', 'bp-place-pin', 'bp-place-pin-dot', 'bp-near-line', 'bp-nb-hover', 'bp-nb-pin', 'bp-nb-match', 'bp-nb-start', 'bp-nb-me', 'bp-pick-line', 'bp-card-hl-dot', 'bp-card-hl', 'bp-street', 'bp-preview-cross', 'bp-preview-casing', 'bp-preview', 'bp-context', 'bp-cand', 'bp-sel-casing', 'bp-sel', 'bp-hover', 'bp-corners', 'bp-corners-hit', 'bp-ends', 'bp-pick-outline', 'bp-pick-hover'].includes(id)],
+  ['selection', id => ['bp-ride-cur', 'bp-part-off', 'bp-part-off-dash', 'bp-part-cut', 'bp-ride-track-case', 'bp-ride-track', 'bp-ride-mark', 'bp-ride-note', 'bp-ride-me', 'bp-gaps', 'bp-piece-hit', 'bp-piece-gps', 'bp-piece-hand', 'bp-piece-trail', 'bp-piece-id', 'bp-piece-solid', 'bp-piece', 'bp-piece-white', 'bp-piece-case', 'bp-piece-label', 'bp-ride-covered', 'bp-place-lot', 'bp-place-pin', 'bp-place-pin-dot', 'bp-near-line', 'bp-nb-hover', 'bp-nb-pin', 'bp-nb-match', 'bp-nb-start', 'bp-nb-me', 'bp-pick-line', 'bp-card-hl-dot', 'bp-card-hl', 'bp-street', 'bp-preview-cross', 'bp-preview-casing', 'bp-preview', 'bp-context', 'bp-cand', 'bp-sel-casing', 'bp-sel', 'bp-hover', 'bp-corners', 'bp-corners-hit', 'bp-ends', 'bp-pick-outline', 'bp-pick-hover'].includes(id)],
   // your files: above the selection and corners, so they stay clickable close in
   ['files', id => /^bp-feat-hl/.test(id) || /^bp-drop-\d+-(line|pt|sym|dot)$/.test(id)],
   ['3d', id => id === 'bp-lyr-buildings-3d'],
@@ -7976,7 +8100,7 @@ const Drops = (() => {
     const rows = f.feats.map(x => x.properties), out = [];
     for (const r of rows) {
       const k = String(r.kind || r.type || '').toLowerCase(), cnn = +r.cnn;
-      if (k === 'street' || k === 'intersection') { const it = cnn && Logic.item(cnn); if (it) { out.push(it); if (r.route_source === 'ride') SrcStyle.markRide(cnn); } }
+      if (k === 'street' || k === 'intersection') { const it = cnn && Logic.item(cnn); if (it) { out.push(it); if (r.route_source === 'ride') SrcStyle.markRide(cnn); if (r.ride_part) RideParts.set(cnn, RideParts.dec(r.ride_part)); } }
       else if (k === 'piece') { const c = r.polyline ? polyDec(String(r.polyline)) : null;
         const pc = c && c.length > 1 && Pieces.make({ coords: c, kind: r.piece_kind || 'line', name: r.streetname || '', src: r.piece_source || shown(f) });
         if (pc && r.osm_id && osmParts(r.osm_id)) { pc.osm = String(r.osm_id); if (pc.pk === 'osm') pc.fkey = 'osm:' + pc.osm; }
