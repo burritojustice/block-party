@@ -2,6 +2,13 @@
 
 All changes are in `index.html` unless noted. `data/streets.json` and `scripts/build_data.py` are unchanged since v1.
 
+## v134
+
+- **Focus → All your files:** clicks and hover go only to the files you've brought in, all of them at once, so a click near a street picks your row and not the street. It's offered when more than one file is shown; one file still has its own Focus.
+- **The closed "Pick a street, intersection or place" fold shows what's picked,** for example "Dolores St between 16th St and 18th St · 1 picked".
+- **File colors start with teal, near-black, brown and green.** Blue, violet and aqua moved back, because a typed street's preview is violet-blue with aqua cross streets. Two new swatches: Teal and Brown.
+- **A site's files can have a fixed color:** Pathfinder's Block Parties are teal and Green Infrastructure is green.
+
 ## v133
 
 - **Nearby:**
