@@ -2,6 +2,10 @@
 
 All changes are in `index.html` unless noted. `data/streets.json` and `scripts/build_data.py` are unchanged since v1.
 
+## v135
+
+- **Pathfinder has its own tab and home-screen icons:** two map pins with eyes, in `favicons/`. `SITES.pathfinder.icons` points at them, and boot swaps the three icon links in `<head>` when a site sets `icons`. Block Party keeps its icons in `img/`. Brought over as is from Pathfinder (civic-joy-fund/pathfinder#37), so the next sync merges cleanly.
+
 ## v134
 
 - **Focus → All your files:** clicks and hover go only to the files you've brought in, all of them at once, so a click near a street picks your row and not the street. It's offered when more than one file is shown; one file still has its own Focus.
