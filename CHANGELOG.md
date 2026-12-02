@@ -2,6 +2,11 @@
 
 All changes are in `index.html` unless noted. `data/streets.json` and `scripts/build_data.py` are unchanged since v1.
 
+## v136
+
+- **A saved ride's GPS trace shows on top of its streets.** It was a thin blue dotted line down the middle of the ride streets' wide blue casing, so it disappeared. It's now dark dots on a white band, and the map key has a "GPS trace" row (with its number of points) while one is shown. The same goes for the trace during a ride.
+- **Adding a ride's own tab from Drive brings its trace and marks.** Since v105 they live on the ride's Routes row, not in "… trace" / "… marks" tabs, so a route opened from its tab ("Open route") had none, and cleared a trace already shown.
+
 ## v135
 
 - **Pathfinder has its own tab and home-screen icons:** two map pins with eyes, in `favicons/`. `SITES.pathfinder.icons` points at them, and boot swaps the three icon links in `<head>` when a site sets `icons`. Block Party keeps its icons in `img/`. Brought over as is from Pathfinder (civic-joy-fund/pathfinder#37), so the next sync merges cleanly.
