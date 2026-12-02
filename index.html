@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build: v135 -->
+<!-- build: v136 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -1076,6 +1076,7 @@ li.seg[tabindex]:focus-visible { outline: 3px solid #1C7ED6; outline-offset: 2px
       <ul>
         <li><span class="sw"><svg viewBox="0 0 24 12"><line x1="3" y1="6" x2="21" y2="6" stroke="#FFC53D" stroke-width="10" stroke-linecap="round"/><line x1="3" y1="6" x2="21" y2="6" stroke="#FF3D7F" stroke-width="5" stroke-linecap="round"/></svg><svg viewBox="0 0 16 16" class="dot"><circle cx="8" cy="8" r="7.5" fill="#FFC53D"/><circle cx="8" cy="8" r="4.5" fill="#FF3D7F"/><circle cx="8" cy="8" r="1.8" fill="#fff"/></svg></span><span data-i18n="lgChecked">Your blocks / intersections</span></li>
         <li class="lg-src-li"><ul id="lg-src" class="lg-src" hidden></ul></li>
+        <li id="lg-trace" hidden><span class="sw"><svg viewBox="0 0 24 12"><line x1="3" y1="6" x2="21" y2="6" stroke="#fff" stroke-width="6" stroke-linecap="round"/><line x1="4" y1="6" x2="20" y2="6" stroke="#14213D" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="0.1 4.4"/></svg><svg viewBox="0 0 16 16" class="dot"></svg></span><span><span data-i18n="lgTrace">GPS trace</span> <small class="muted"></small></span></li>
         <li><span class="sw"><svg viewBox="0 0 24 12"><line x1="1" y1="6" x2="23" y2="6" stroke="#6D4AF5" stroke-width="4" stroke-dasharray="6 4"/></svg><svg viewBox="0 0 16 16" class="dot"><circle cx="8" cy="8" r="6" fill="#fff" stroke="#6D4AF5" stroke-width="2" stroke-dasharray="3 2.5"/><circle cx="8" cy="8" r="2" fill="#6D4AF5"/></svg></span><span data-i18n="lgUnchecked">Matches</span></li>
         <li><span class="sw lg-halo"><svg viewBox="0 0 24 12"><line x1="3" y1="6" x2="21" y2="6" stroke="#fff" stroke-width="10" stroke-linecap="round"/><line x1="3" y1="6" x2="21" y2="6" stroke="#6D4AF5" stroke-width="5" stroke-linecap="round"/></svg><svg viewBox="0 0 16 16" class="dot"><circle cx="8" cy="8" r="7" fill="#fff"/><circle cx="8" cy="8" r="5" fill="#6D4AF5"/></svg></span><span data-i18n="lgPreview">Preview</span></li>
         <li><label class="lg-toggle" data-i18n-title="lgCrossTitle" title="Show cross streets after you choose a block"><span class="sw"><svg viewBox="0 0 24 12"><line x1="1" y1="6" x2="23" y2="6" stroke="#0EA5C6" stroke-width="4"/></svg><svg viewBox="0 0 16 16" class="dot"></svg></span><span data-i18n="lgCross">Cross streets</span><input autocomplete="off" type="checkbox" id="lg-cross" checked></label></li>
@@ -1453,7 +1454,7 @@ window.GoogleDrive = (() => {
 
 </script>
 <script>
-const _BUILD_VERSION = 'v135';
+const _BUILD_VERSION = 'v136';
 // airmapper-lib (burritojustice/airmapper-lib), shared with Airmapper: how a row picks its shape, CNNs or
 // lat / lon (geometryOf), and the switch from dots to shapes by zoom (autoZoom). Pinned to a commit, with
 // the same commit in vendor/airmapper-lib.js for when jsDelivr can't be reached.
@@ -1608,7 +1609,7 @@ const I18N = {
     bmMap: 'Map', bmSat: 'Sat',
     lgCrossTitle: 'Cross streets show for streets you type (up to three). Tick to show them for every street, clicked ones too',
     legend: 'Map key', lgChecked: 'Your streets / intersections', lgCross: 'Cross streets for all', lgUnchecked: 'Matches',
-    lgPreview: 'Preview', lgStreet: 'Your whole street', lgEnds: 'Corners', lgOther: 'Other streets',
+    lgPreview: 'Preview', lgTrace: 'GPS trace', lgStreet: 'Your whole street', lgEnds: 'Corners', lgOther: 'Other streets',
     lgHint: 'Tap any street or corner to add it.',
     modeInt: 'Intersection', intLabel: 'Cross street', meetsN: 'meets {n} times', and: 'and',
     intKind: 'Intersection', streetsHere: 'Streets here', elevation: 'Elevation',
@@ -3627,6 +3628,7 @@ function describeStreets(segs) {
    carry on. A web page can't track with the screen off: keep the phone mounted and the page open. */
 const Ride = (() => {
   let shownTrace = null, curVia = null;   // { pts, marks } from a saved route, shown when there's no ride
+  const TRACE_COLOR = '#14213D';   // the GPS trace's dots (key row in #lg-trace)
   const RKEY = 'bp-ride', MATCH_M = 15, HEAD_DEG = 35, COVER = 0.5, SHORT_M = 60, MAX_ACC = 35, MIN_STEP = 4, GAP_S = 30;
   const KXm = 111320 * Math.cos(37.76 * Math.PI / 180), KYm = 110540;
   let on = false, paused = false, done = false, watch = null, lock = null, follow = true;
@@ -3970,6 +3972,7 @@ const Ride = (() => {
     // the ride's own readings while riding or just stopped; once closed, only a trace opened with a saved route (v100)
     const live = on || done, tp = live ? pts : shownTrace ? shownTrace.pts : [], tm = live ? marks : shownTrace ? shownTrace.marks : [];
     if (tp.length > 1) f.push({ type: 'Feature', properties: { part: 'track' }, geometry: { type: 'LineString', coordinates: tp.map(p => [p[0], p[1]]) } });
+    { const k = $('lg-trace'); if (k) { k.hidden = tp.length < 2; if (tp.length > 1) k.querySelector('small').textContent = tp.length.toLocaleString(); } }
     if (cur && on) f.push({ type: 'Feature', properties: { part: 'cur' }, geometry: { type: 'LineString', coordinates: cur.coords } });
     // how much of the street you're on has been covered (it's added at half)
     const cv = cur && on && cover.get(cur.cnn);
@@ -3989,7 +3992,9 @@ const Ride = (() => {
     map.addSource('ride', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
     map.addLayer({ id: 'bp-ride-cur', type: 'line', source: 'ride', filter: ['==', ['get', 'part'], 'cur'], layout: { 'line-cap': 'round' }, paint: { 'line-color': '#FFC53D', 'line-width': 12, 'line-opacity': 0.75 } });
     map.addLayer({ id: 'bp-ride-covered', type: 'line', source: 'ride', filter: ['==', ['get', 'part'], 'covered'], layout: { 'line-cap': 'round' }, paint: { 'line-color': '#FF3D7F', 'line-width': 6 } });
-    map.addLayer({ id: 'bp-ride-track', type: 'line', source: 'ride', filter: ['==', ['get', 'part'], 'track'], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#1C7ED6', 'line-width': 2.5, 'line-dasharray': [1, 1.5] } });
+    // the GPS trace: dark dots on a white band, so it shows on top of ride streets (whose casing is blue) (v136)
+    map.addLayer({ id: 'bp-ride-track-case', type: 'line', source: 'ride', filter: ['==', ['get', 'part'], 'track'], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#fff', 'line-width': ['interpolate', ['linear'], ['zoom'], 13, 4, 18, 7], 'line-opacity': 0.9 } });
+    map.addLayer({ id: 'bp-ride-track', type: 'line', source: 'ride', filter: ['==', ['get', 'part'], 'track'], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': TRACE_COLOR, 'line-width': ['interpolate', ['linear'], ['zoom'], 13, 2, 18, 3.5], 'line-dasharray': [0.1, 1.8] } });
     if (!map.hasImage('bp-note-flag')) map.addImage('bp-note-flag', flagImage(), { pixelRatio: 1.5 });
     map.addLayer({ id: 'bp-ride-note', type: 'symbol', source: 'ride', filter: ['all', ['==', ['get', 'part'], 'mark'], ['==', ['get', 'kind'], 'note']],
       layout: { 'icon-image': 'bp-note-flag', 'icon-anchor': 'bottom-left', 'icon-offset': [-3, 0], 'icon-allow-overlap': true, 'icon-ignore-placement': true } });
@@ -5429,7 +5434,7 @@ const LAYER_ORDER = [
     || /^bp-area-.*-(case|line)$/.test(id)],
   ['streets', id => ['bp-lyr-muni', 'bp-all', 'bp-sweep-soon', 'bp-lyr-osm', 'bp-lyr-osm-steps', 'bp-lyr-osm-hit', 'bp-lyr-bike', 'bp-lyr-bike-dash', 'bp-lyr-slow', 'bp-quiet', 'bp-oneway', 'bp-all-hit'].includes(id)],
   ['points', id => ['bp-lyr-trees', 'bp-lyr-businesses', 'bp-quiet-int', 'bp-quiet-angle-fill', 'bp-quiet-angle', 'bp-quiet-angle-90', ...POI_LAYERS].includes(id)],
-  ['selection', id => ['bp-ride-cur', 'bp-ride-track', 'bp-ride-mark', 'bp-ride-note', 'bp-ride-me', 'bp-gaps', 'bp-piece-hit', 'bp-piece-gps', 'bp-piece-hand', 'bp-piece-trail', 'bp-piece-id', 'bp-piece-solid', 'bp-piece', 'bp-piece-white', 'bp-piece-case', 'bp-piece-label', 'bp-ride-covered', 'bp-place-lot', 'bp-place-pin', 'bp-place-pin-dot', 'bp-near-line', 'bp-nb-hover', 'bp-nb-pin', 'bp-nb-match', 'bp-nb-start', 'bp-nb-me', 'bp-pick-line', 'bp-card-hl-dot', 'bp-card-hl', 'bp-street', 'bp-preview-cross', 'bp-preview-casing', 'bp-preview', 'bp-context', 'bp-cand', 'bp-sel-casing', 'bp-sel', 'bp-hover', 'bp-corners', 'bp-corners-hit', 'bp-ends', 'bp-pick-outline', 'bp-pick-hover'].includes(id)],
+  ['selection', id => ['bp-ride-cur', 'bp-ride-track-case', 'bp-ride-track', 'bp-ride-mark', 'bp-ride-note', 'bp-ride-me', 'bp-gaps', 'bp-piece-hit', 'bp-piece-gps', 'bp-piece-hand', 'bp-piece-trail', 'bp-piece-id', 'bp-piece-solid', 'bp-piece', 'bp-piece-white', 'bp-piece-case', 'bp-piece-label', 'bp-ride-covered', 'bp-place-lot', 'bp-place-pin', 'bp-place-pin-dot', 'bp-near-line', 'bp-nb-hover', 'bp-nb-pin', 'bp-nb-match', 'bp-nb-start', 'bp-nb-me', 'bp-pick-line', 'bp-card-hl-dot', 'bp-card-hl', 'bp-street', 'bp-preview-cross', 'bp-preview-casing', 'bp-preview', 'bp-context', 'bp-cand', 'bp-sel-casing', 'bp-sel', 'bp-hover', 'bp-corners', 'bp-corners-hit', 'bp-ends', 'bp-pick-outline', 'bp-pick-hover'].includes(id)],
   // your files: above the selection and corners, so they stay clickable close in
   ['files', id => /^bp-feat-hl/.test(id) || /^bp-drop-\d+-(line|pt|sym|dot)$/.test(id)],
   ['3d', id => id === 'bp-lyr-buildings-3d'],
@@ -8227,7 +8232,12 @@ const Drops = (() => {
         const trId = got.tabs.find(y => y.title === `${tab.title} ${t('saveTabTrace')}`), mkId = got.tabs.find(y => y.title === `${tab.title} ${t('saveTabMarks')}`);
         if (trId) f.sheet.traceGid = trId.sheetId; if (mkId) f.sheet.marksGid = mkId.sheetId;
         if (tr.length) f.trace = tr.map(r => ({ lon: +r.lon, lat: +r.lat, t: Date.parse(r.time) / 1000, acc: +r.accuracy_m || 8 })).filter(p => isFinite(p.lon) && isFinite(p.lat));
-        if (mk.length) f.marks = mk.map(r => ({ lon: +r.lon, lat: +r.lat, kind: r.mark === '👍' ? 'up' : r.mark === '👎' ? 'down' : 'note' })).filter(m => isFinite(m.lon) && isFinite(m.lat)); };
+        if (mk.length) f.marks = mk.map(r => ({ lon: +r.lon, lat: +r.lat, kind: r.mark === '👍' ? 'up' : r.mark === '👎' ? 'down' : 'note' })).filter(m => isFinite(m.lon) && isFinite(m.lat));
+        // since v105 a ride's trace and marks are on its Routes row (the newest row for this tab), not in tabs of their own (v136)
+        if (!tr.length && src) { const row = routes.filter(r => (r.tab_id !== '' && +r.tab_id === src.sheetId) || r.tab === tab.title).pop();
+          const ts = row ? [row.trace_polyline, row.trace_polyline_2, row.trace_polyline_3].filter(Boolean).join('') : '', t0 = row ? Date.parse(row.trace_start) : NaN;
+          if (ts && isFinite(t0)) f.trace = traceDec(ts, t0);
+          if (row && !mk.length) try { f.marks = JSON.parse(row.marks || '[]').map(m => ({ t: Date.parse(m[0]) / 1000, lat: +m[1], lon: +m[2], kind: m[3], text: m[4] })); } catch (e) { } } };
       // a project sheet: its Routes rows can be opened as routes, with their trace and marks (v103)
       const rtab = got.tabs.find(y => y.title === t('saveTabRoutes')), routes = rtab ? rowsOf(rtab.title).filter(r => /#/.test(r.block_party_link || '')) : [];
       if (routes.length) { pickTabs(got.name, tabs, chosen => chosen.forEach(addTab), routes, r => openSaved(r, got)); return; }
