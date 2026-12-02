@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build: v134 -->
+<!-- build: v135 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -1453,7 +1453,7 @@ window.GoogleDrive = (() => {
 
 </script>
 <script>
-const _BUILD_VERSION = 'v134';
+const _BUILD_VERSION = 'v135';
 // airmapper-lib (burritojustice/airmapper-lib), shared with Airmapper: how a row picks its shape, CNNs or
 // lat / lon (geometryOf), and the switch from dots to shapes by zoom (autoZoom). Pinned to a commit, with
 // the same commit in vendor/airmapper-lib.js for when jsDelivr can't be reached.
@@ -1543,6 +1543,7 @@ const SITES = {
     name: 'Pathfinder',
     pageTitle: 'Pathfinder: find your block',
     logo: 'sites/pathfinder/civic-joy.png',
+    icons: { svg: 'favicons/favicon.svg', png: 'favicons/favicon-32.png', apple: 'favicons/apple-touch-icon.png' },
     features: { ride: false, history: false },
     strings: {
       grpWater: 'Sea level rise',
@@ -12056,6 +12057,9 @@ function drawBunting() {
   const appName = SITE.name || 'Block Party';
   if (SITE.pageTitle) document.title = SITE.pageTitle;
   if (SITE.logo) document.querySelector('.brand .logo').src = SITE.logo;
+  // a site's own tab icon (Pathfinder): swap the hrefs of the three icon links in <head>
+  if (SITE.icons) for (const [sel, href] of [['link[rel="icon"][type="image/svg+xml"]', SITE.icons.svg], ['link[rel="icon"][sizes="32x32"]', SITE.icons.png], ['link[rel="apple-touch-icon"]', SITE.icons.apple]])
+    { const el = document.querySelector(sel); if (el && href) el.href = href; }
   // features this copy leaves out (SITES): their buttons go
   $('app-title').title = `${appName} ${_BUILD_VERSION}`;
   SFBlocks.ready.finally(() => { $('app-title').title = `${appName} ${_BUILD_VERSION}${SITE.id !== 'block-party' ? ' (' + SITE.id + ')' : ''} · ${SFBlocks.describe()}`; });
