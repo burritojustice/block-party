@@ -2,6 +2,16 @@
 
 All changes are in `index.html` unless noted. `data/streets.json` and `scripts/build_data.py` are unchanged since v1.
 
+## v140
+
+- **Nearby's "City layers" fold.** The layers under Look for are now their own fold called City layers (it said "Block Party's layers", or "Pathfinder's layers" there). Closed, it lists what's ticked.
+- **The map follows Nearby.** After a search, ticking or unticking a file or layer, a business kind, the starting place or How near runs it again, so the map and the list update at once.
+- **Picking a Nearby match** (in the panel, the table or on the map) centers the map on it and opens a popup with its name, list, how near, and contact details when we have them. Cards' Nearby lists show contact details too.
+- **A single street or corner as the starting place** goes by its name ("Haight St and Cole St") in the table and its menu, not "s:26414000".
+- **Business names** show under the dots from zoom 17 (was 18).
+- **Zoom level** sits under the zoom buttons and above the locate / ride / full screen / 3D buttons, in the same column, instead of floating over them.
+- **Cards: "Land use / parcels"** is one folded row. Closed, it says what the lots mainly are and how many ("Mostly Residential · 24 lots"); open, the full breakdown. The separate Parcels row is gone.
+
 ## v139
 
 - **Streets ridden only in part.** A ride now keeps which 10 m stretches of each street you were on. A street you stop on, turn around on, or leave for a path partway shows what you rode, like "Ridden 0–130 m of 208 m", on its card and in the hover tip. On the map the part you didn't ride is washed out, with a dot where you left it, and the map key has a row for it. Stretches within 25 m of a corner count from the corner, so GPS lag at turns doesn't split a street.
