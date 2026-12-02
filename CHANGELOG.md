@@ -2,6 +2,12 @@
 
 All changes are in `index.html` unless noted. `data/streets.json` and `scripts/build_data.py` are unchanged since v1.
 
+## v137
+
+- **OpenStreetMap ids:** clicking an OSM path opens a popup with its name and ids (the piece's full id, its way and the two nodes it runs between), each a copy chip with a link to openstreetmap.org. It also says whether the path was added or taken out. An OSM piece's card has the same row, and its hover tip shows the way.
+- **Links keep OSM ids:** an OSM piece in `pc6=` is `osm!name!polyline!id`, so the ids (and clicking the path again to take it out) survive a reload. A saved route's tab brings them back from `osm_id`. Older links still open, without ids.
+- **A saved route's GPS trace stays through a reload** of the same tab, as long as most of its streets are still in the selection. Start over clears it.
+
 ## v136
 
 - **A saved ride's GPS trace shows on top of its streets.** It was a thin blue dotted line down the middle of the ride streets' wide blue casing, so it disappeared. It's now dark dots on a white band, and the map key has a "GPS trace" row (with its number of points) while one is shown. The same goes for the trace during a ride.

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build: v136 -->
+<!-- build: v137 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -806,6 +806,7 @@ li.seg[tabindex]:focus-visible { outline: 3px solid #1C7ED6; outline-offset: 2px
 .src-wrap { margin: 4px 0 8px; } .src-wrap[hidden] { display: none; } .src-wrap[open] > :not(summary) { margin-top: 4px; } .src-wrap > summary { cursor: pointer; }
 .src-lab { font-weight: 700; font-size: 13px; }
 .src-seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; width: 100%; } .src-seg button { white-space: normal; line-height: 1.15; padding: 6px 4px; font-size: 12.5px; }
+.osm-ids { display: inline-flex; flex-wrap: wrap; gap: 4px; align-items: center; } .osm-ids a { text-decoration: none; } .osm-pop .osm-ids { margin: 4px 0 2px; }
 .lg-src-li:has(> ul[hidden]) { display: none; } .lg-src { list-style: none; margin: 2px 0 4px; padding: 0 0 0 4px; border-left: 2px solid var(--line); }
 #toast.working { display: flex; align-items: center; gap: 10px; } #toast .spin { width: 16px; height: 16px; border-radius: 50%; border: 3px solid rgba(255,255,255,.35); border-top-color: #fff; animation: bp-spin .8s linear infinite; flex: none; }
 @keyframes bp-spin { to { transform: rotate(360deg); } }
@@ -1454,7 +1455,7 @@ window.GoogleDrive = (() => {
 
 </script>
 <script>
-const _BUILD_VERSION = 'v136';
+const _BUILD_VERSION = 'v137';
 // airmapper-lib (burritojustice/airmapper-lib), shared with Airmapper: how a row picks its shape, CNNs or
 // lat / lon (geometryOf), and the switch from dots to shapes by zoom (autoZoom). Pinned to a commit, with
 // the same commit in vendor/airmapper-lib.js for when jsDelivr can't be reached.
@@ -1615,7 +1616,7 @@ const I18N = {
     intKind: 'Intersection', streetsHere: 'Streets here', elevation: 'Elevation',
     legsTitle: 'Blocks leading into it', legsHint: 'Check any you’re closing too.', sideTag: '{side} side', removeCard: 'Remove from list',
     copyCsv: 'Copy as CSV', copyJson: 'Copy as JSON', copyLink: 'Copy link',
-    copiedCsv: 'Copied as CSV', copiedJson: 'Copied as JSON', copiedLink: 'Link copied', copiedCnn: 'Copied CNN {cnn}',
+    copiedCsv: 'Copied as CSV', copiedJson: 'Copied as JSON', copiedLink: 'Link copied', copiedCnn: 'Copied CNN {cnn}', copiedId: 'Copied {id}', copyOsmId: 'Copy this OpenStreetMap id', osmWay: 'way', osmNode: 'node', osmIdRow: 'OpenStreetMap', osmAdded: 'Added to your selection', osmRemoved: 'Taken out of your selection',
     noMatch: 'No streets match “{q}”',
     ftAway: 'about {ft} ft',
     blocksTouching: '{street} and {cross}',
@@ -3113,10 +3114,20 @@ function srcTag(s) {
   if (s.pk === 'osm') return t('tag_osm', { name: s.name && s.name !== t('piece_osm') ? s.name : t('piece_osm') });
   return t(s.pk === 'ride' ? 'tag_ride_piece' : 'tag_' + s.pk);
 }
+// an OSM piece's id is "w<way>:n<node>-n<node>" (the way, and the two nodes it runs between); older ones "w<way>"
+const osmParts = id => { const m = String(id || '').match(/^w(\d+)(?::n(\d+)-n(\d+))?/); return m ? { way: m[1], nodes: m[2] ? [m[2], m[3]] : [] } : null; };
+// the ids as copy chips and links to openstreetmap.org (cards and the click popup)
+function osmIdsHTML(id) {
+  const o = osmParts(id); if (!o) return '';
+  const chip = (v, label) => `<button type="button" class="cnn-chip" data-copy="${esc(v)}" data-copy-what="osm" title="${esc(t('copyOsmId'))}"><small>${label}</small>${esc(v)}</button>`;
+  const link = (kind, v) => `<a href="https://www.openstreetmap.org/${kind}/${v}" target="_blank" rel="noopener">↗</a>`;
+  return `<span class="osm-ids">${chip(String(id), 'OSM')} ${chip(o.way, t('osmWay'))} ${link('way', o.way)}${o.nodes.map(n => ` ${chip(n, t('osmNode'))} ${link('node', n)}`).join('')}</span>`;
+}
 function srcTipHTML(s) {
   const k = SrcStyle.srcOf(s), sw = `<i class="src-dot" style="background:${SrcStyle.EDGE[k] || '#888'}"></i>`;
   const name = isPiece(s) ? (s.name || t('piece_' + s.pk)) : P(s.street), ends = [s.f, s.t].filter(Boolean).map(P).join(' – ');
-  return `<div class="src-tip">${sw}<b>${esc(srcTag(s))}</b><br>${esc(name)}${ends ? `<br><small>${esc(ends)}</small>` : ''}<br><small>${esc(fmtFt(s.len || 0))} ft · ${esc(t('src_' + k))}</small></div>`;
+  const osm = s.osm && osmParts(s.osm);
+  return `<div class="src-tip">${sw}<b>${esc(srcTag(s))}</b><br>${esc(name)}${ends ? `<br><small>${esc(ends)}</small>` : ''}<br><small>${esc(fmtFt(s.len || 0))} ft · ${esc(t('src_' + k))}</small>${osm ? `<br><small>${esc(t('osmWay'))} ${esc(osm.way)}${osm.nodes.length ? ` · ${esc(t('osmNode'))} ${esc(osm.nodes.join('–'))}` : ''}</small>` : ''}</div>`;
 }
 const Pieces = (() => {
   const SNAP_M = 12, NEAR_M = 40, KXm = 111320 * Math.cos(37.76 * Math.PI / 180), KYm = 110540;
@@ -3211,6 +3222,7 @@ const Pieces = (() => {
       <dt>${esc(t('pieceKindRow'))}</dt><dd>${esc(kind)} · <small class="muted">${esc(t('pieceNotCity'))}</small></dd>
       <dt>${esc(t('pieceEnds'))}</dt><dd>${esc(ends(s))}</dd>
       ${s.src ? `<dt>${esc(t('pieceFrom'))}</dt><dd>${esc(s.src)}</dd>` : ''}
+      ${s.osm ? `<dt>${esc(t('osmIdRow'))}</dt><dd>${osmIdsHTML(s.osm)}</dd>` : ''}
       <dt>${esc(t('length'))}</dt><dd>${esc(t('ft', { n: fmtFt(s.len) }))} · <a href="${esc(streetViewUrl(s))}" target="_blank" rel="noopener" class="sv-link">${esc(t('streetView'))}</a></dd>
       <dt>${esc(t('slope'))}</dt><dd data-slope="${s.cnn}">${slopeHTML(s)}</dd>
     </dl>
@@ -3271,12 +3283,15 @@ const Pieces = (() => {
   function hashOf(list) {
     const pcs = [], toks = list.map(o => { if (!isPiece(o)) return String(o.cnn);
       if (o.pk === 'connector' && o.coords.length === 2 && typeof o.fn === 'number' && typeof o.tn === 'number') return `x:${o.fn}-${o.tn}`;
-      pcs.push([o.pk, o.name === t('piece_' + o.pk) ? '' : encodeURIComponent(o.name).replace(/!/g, '%21'), polyEnc(simplify(o.coords, 0.5), 6)].join('!')); return 'p' + (pcs.length - 1); });
+      pcs.push([o.pk, o.name === t('piece_' + o.pk) ? '' : encodeURIComponent(o.name).replace(/!/g, '%21'), polyEnc(simplify(o.coords, 0.5), 6), ...(o.osm ? [o.osm] : [])].join('!')); return 'p' + (pcs.length - 1); });
     return { cnn: toks.join(','), pc: pcs.length ? encodeURIComponent(pcs.join(';')) : '' };
   }
   function fromHash(pc, prec = 6) {
-    return (pc || '').split(';').filter(Boolean).map(x => { const [k, n, l] = x.split('!');
-      try { return make({ kind: k, name: decodeURIComponent(n || ''), coords: polyDec(l || '', prec) }); } catch (e) { return null; } });
+    return (pc || '').split(';').filter(Boolean).map(x => { const [k, n, l, id] = x.split('!');
+      try { const pc = make({ kind: k, name: decodeURIComponent(n || ''), coords: polyDec(l || '', prec) });
+        // an OSM piece's id (v137 links); clicking the path again then takes it out
+        if (pc && id && osmParts(id)) { pc.osm = id; if (k === 'osm') pc.fkey = 'osm:' + id; }
+        return pc; } catch (e) { return null; } });
   }
   // OpenStreetMap: a piece's whole line from sf-blocks' gap files (keyed by way id % 16), since a tile's copy is
   // cut at the tile's edge. coords are ×1e6, the first point then differences.
@@ -3302,9 +3317,9 @@ const Pieces = (() => {
   }
   async function toggleOsm(id, props, fallback) {
     const k = 'osm:' + id, have = state.results.filter(r => r.fkey === k);
-    if (have.length) { state.results = state.results.filter(r => r.fkey !== k); have.forEach(r => state.checked.delete(r.cnn)); render(); writeHash(); return; }
-    const pc = await osmPiece(id, props, fallback); if (!pc) return;
-    add(pc, true); render(); writeHash(); toast(t('pieceAdded', { name: pc.name, ft: fmtFt(pc.len) }));
+    if (have.length) { state.results = state.results.filter(r => r.fkey !== k); have.forEach(r => state.checked.delete(r.cnn)); render(); writeHash(); return false; }
+    const pc = await osmPiece(id, props, fallback); if (!pc) return false;
+    add(pc, true); render(); writeHash(); return true;
   }
   // the bike network's paths that have no CNN (park paths and the like) go in as pieces
   const bikeKey = f => 'bike:' + f.geometry.coordinates.slice(0, 2).flat().map(v => v.toFixed(5)).join(',');
@@ -3629,6 +3644,24 @@ function describeStreets(segs) {
 const Ride = (() => {
   let shownTrace = null, curVia = null;   // { pts, marks } from a saved route, shown when there's no ride
   const TRACE_COLOR = '#14213D';   // the GPS trace's dots (key row in #lg-trace)
+  // a saved route's trace stays through a reload of this tab (sessionStorage), with the streets it came with,
+  // so a different link opened in the tab doesn't bring it back (v137)
+  const TKEY = 'bp-shown-trace';
+  function keepTrace(list, mk) {
+    try { if (!list || list.length < 2) { sessionStorage.removeItem(TKEY); return; }
+      const t0 = list[0].t * 1000;
+      sessionStorage.setItem(TKEY, JSON.stringify({ t0, tr: traceEnc(list.map(p => ({ lon: p.lon, lat: p.lat, t: p.t * 1000 })), t0).join(''), marks: mk || [],
+        cnns: state.results.filter(isStreet).map(x => x.cnn) })); } catch (e) { }
+  }
+  function restoreTrace() {
+    let k = null; try { k = JSON.parse(sessionStorage.getItem(TKEY)); } catch (e) { }
+    if (!k || !k.tr || on || done) return;
+    const have = new Set(state.results.filter(isStreet).map(x => x.cnn)), was = k.cnns || [];
+    if (!was.length || was.filter(c => have.has(c)).length < was.length / 2) { try { sessionStorage.removeItem(TKEY); } catch (e) { } return; }
+    const list = traceDec(k.tr, k.t0);
+    const go = () => { if (!mapReady) { setTimeout(go, 300); return; } ensureLayers(); shownTrace = { pts: list.map(p => [p.lon, p.lat]), marks: k.marks || [] }; draw(); };
+    go();
+  }
   const RKEY = 'bp-ride', MATCH_M = 15, HEAD_DEG = 35, COVER = 0.5, SHORT_M = 60, MAX_ACC = 35, MIN_STEP = 4, GAP_S = 30;
   const KXm = 111320 * Math.cos(37.76 * Math.PI / 180), KYm = 110540;
   let on = false, paused = false, done = false, watch = null, lock = null, follow = true;
@@ -4205,8 +4238,9 @@ const Ride = (() => {
     // the GPS readings, for a "trace" tab: the same columns a file of readings is read with (readingsOf)
     readingsRows: () => pts.map(p => ({ time: new Date(p[2] * 1000).toISOString(), lat: p[1], lon: p[0], accuracy_m: p[3], elevation_m: p[4] ?? '' })),
     // a saved route's trace and marks, drawn under it (dotted), until Start over or another ride
-    showTrace(list, mk) { ensureLayers(); shownTrace = { pts: list.map(p => [p.lon, p.lat]), marks: mk || [] }; draw(); },
-    clearTrace() { shownTrace = null; draw(); },
+    showTrace(list, mk) { ensureLayers(); shownTrace = { pts: list.map(p => [p.lon, p.lat]), marks: mk || [] }; draw(); keepTrace(list, mk); },
+    clearTrace() { shownTrace = null; draw(); try { sessionStorage.removeItem(TKEY); } catch (e) { } },
+    restoreTrace,
     alongTrace,
     refreshBar: () => { if (done) bar(); },
   };
@@ -4556,7 +4590,7 @@ function setupResultsEvents() {
     const blk = e.target.closest('[data-blk]');
     if (blk) { SelAreas.cardClick(e, blk); return; }
     const chip = e.target.closest('[data-copy]');
-    if (chip) { copyText(chip.dataset.copy, t('copiedCnn', { cnn: chip.dataset.copy })); return; }
+    if (chip) { copyText(chip.dataset.copy, chip.dataset.copyWhat === 'osm' ? t('copiedId', { id: chip.dataset.copy }) : t('copiedCnn', { cnn: chip.dataset.copy })); return; }
     const nbf = e.target.closest('[data-nb-from]');   // v130: Open in Nearby from this card
     if (nbf) { NearbyView.open('s:' + nbf.dataset.nbFrom); NearbyView.run(); return; }
     const rm = e.target.closest('[data-remove]');
@@ -5973,8 +6007,14 @@ function addOverlayLayers(popup) {
       const f = e.features[0]; if (!f || !f.properties.id) return;
       if (map.queryRenderedFeatures(e.point, { layers: ['bp-all-hit', 'bp-piece-hit'].filter(l => map.getLayer(l)) }).length) return;
       const g = f.geometry, c = g.type === 'LineString' ? g.coordinates : g.type === 'MultiLineString' ? g.coordinates.flat() : null;
-      Pieces.toggleOsm(f.properties.id, f.properties, c);
+      Pieces.toggleOsm(f.properties.id, f.properties, c).then(added => {
+        const p = f.properties, name = p.name || t('osm_' + (p.kind || 'foot'));
+        osmPop.setLngLat(e.lngLat).setHTML(`<div class="osm-pop"><b>${esc(name)}</b> <small class="muted">${esc(p.highway || '')}</small><br>${osmIdsHTML(p.id)}<br><small class="muted">${esc(t(added ? 'osmAdded' : 'osmRemoved'))}</small></div>`).addTo(map);
+      });
     });
+    // the click popup takes pointer events (class bp-rec), so its ids can be copied
+    const osmPop = new maplibregl.Popup({ closeButton: true, closeOnClick: true, className: 'bp-rec', offset: 10, maxWidth: '340px' });
+    map.getContainer().addEventListener('click', ev => { const b = ev.target.closest('.osm-pop [data-copy]'); if (b) { ev.stopPropagation(); copyText(b.dataset.copy, t('copiedId', { id: b.dataset.copy })); } });
   }
   if (map.getSource('lyr-landuse')) {
     map.addLayer({ id: 'bp-lyr-landuse-fill', type: 'fill', source: 'lyr-landuse', 'source-layer': 'parcels',
@@ -7882,7 +7922,9 @@ const Drops = (() => {
       const k = String(r.kind || r.type || '').toLowerCase(), cnn = +r.cnn;
       if (k === 'street' || k === 'intersection') { const it = cnn && Logic.item(cnn); if (it) { out.push(it); if (r.route_source === 'ride') SrcStyle.markRide(cnn); } }
       else if (k === 'piece') { const c = r.polyline ? polyDec(String(r.polyline)) : null;
-        const pc = c && c.length > 1 && Pieces.make({ coords: c, kind: r.piece_kind || 'line', name: r.streetname || '', src: r.piece_source || shown(f) }); if (pc) out.push(pc); }
+        const pc = c && c.length > 1 && Pieces.make({ coords: c, kind: r.piece_kind || 'line', name: r.streetname || '', src: r.piece_source || shown(f) });
+        if (pc && r.osm_id && osmParts(r.osm_id)) { pc.osm = String(r.osm_id); if (pc.pk === 'osm') pc.fkey = 'osm:' + pc.osm; }
+        if (pc) out.push(pc); }
     }
     if (!out.length) return;
     setResults(out, shown(f));
@@ -12111,6 +12153,7 @@ function drawBunting() {
   await Promise.race([AMLib.ready, new Promise(r => setTimeout(r, 3000))]);
   factsP.then(() => render());
   applyHash();
+  try { Ride.restoreTrace(); } catch (e) { console.warn('[block-party] trace', e); }
   // a copy's own files (SITES), unless the link already says which files to show
   if (SITE.files.length && !h.urls.length) for (const f of SITE.files) Drops.addURL(new URL(f.url, location.href).href, true, f.name);
   applyQuiet();
