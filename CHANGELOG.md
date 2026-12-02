@@ -2,6 +2,11 @@
 
 All changes are in `index.html` unless noted. `data/streets.json` and `scripts/build_data.py` are unchanged since v1.
 
+## v138
+
+- **Zoom out while following:** following you no longer pulls the map back to zoom 17 at every GPS fix. A ride starts at 17, but once you zoom by hand it keeps your zoom, through Follow me too. A two-finger pinch zooms without stopping the follow; dragging with one finger (or the mouse) still stops it. While your fingers are on the map it doesn't move under you, and it catches up when you let go.
+- **Heading up:** a new button in the ride bar turns the map so the way you're going is up, with you below the middle (clear of the ride bar) so more of the road ahead shows. It uses the phone's GPS heading while moving, else the last 20 m of your trace, and turns only for changes over 8°. Turning the map by hand is off while it's on; the compass button turns north back up. The choice is remembered.
+
 ## v137
 
 - **OpenStreetMap ids:** clicking an OSM path opens a popup with its name and ids (the piece's full id, its way and the two nodes it runs between), each a copy chip with a link to openstreetmap.org. It also says whether the path was added or taken out. An OSM piece's card has the same row, and its hover tip shows the way.

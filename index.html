@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build: v137 -->
+<!-- build: v138 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -785,6 +785,7 @@ li.seg[tabindex]:focus-visible { outline: 3px solid #1C7ED6; outline-offset: 2px
 .ride-bar .rb-note { display: flex; gap: 6px; } .ride-bar .rb-note input { flex: 1; font: inherit; padding: 6px 8px; border: 1.5px solid var(--line); border-radius: 8px; }
 .ride-bar .rb-note[hidden] { display: none; }
 .ride-bar .btn.small { font-size: 14px; padding: 6px 12px; }
+.ride-bar .btn[aria-pressed="true"] { background: #111; color: #fff; border-color: #111; }
 .ride-bar .rb-react { display: flex; gap: 8px; align-items: center; }
 .ride-bar .rb-emoji { font-size: 34px; line-height: 1; width: 64px; height: 64px; border-radius: 16px; border: 2px solid var(--ink); background: #fff; cursor: pointer; flex: none; }
 .ride-bar .rb-emoji:active { transform: scale(.94); background: #FFF3C4; }
@@ -1455,7 +1456,7 @@ window.GoogleDrive = (() => {
 
 </script>
 <script>
-const _BUILD_VERSION = 'v137';
+const _BUILD_VERSION = 'v138';
 // airmapper-lib (burritojustice/airmapper-lib), shared with Airmapper: how a row picks its shape, CNNs or
 // lat / lon (geometryOf), and the switch from dots to shapes by zoom (autoZoom). Pinned to a commit, with
 // the same commit in vendor/airmapper-lib.js for when jsDelivr can't be reached.
@@ -1787,7 +1788,7 @@ const I18N = {
     rideOn_street: 'City street', rideOn_lane: 'Bike lane', rideOnSfmta: 'SFMTA {kind}', bk_1: 'bike path', bk_2: 'bike lane', bk_3: 'bike route', bk_4: 'separated bikeway', rideOn_bike: 'SFMTA bike path', rideOnOsm: 'OSM {kind}', rideUp: 'Thumbs up for this street', rideDown: 'Thumbs down for this street', rideMarked: '{e} on {name}', rideLost: '◎ Not following you · tap to follow', saveTabMarks: 'marks', rideTitle: 'Ride: add the streets you ride along', rideLive: 'Riding', rideLiveTitle: 'Riding: tap for the ride controls',
     rideRiding: 'Riding', ridePaused: 'Paused', rideCount: '{n} streets · {km} km', rideNoStreet: 'Looking for your street…',
     rideAdd: '＋ Add this street', rideDrop: '− Take it off', rideNote: 'Note', rideNotePh: 'A note for this street', rideNoteSave: 'Save',
-    rideFollow: 'Follow me', ridePause: 'Pause', rideResume: 'Resume', rideStop: 'Stop',
+    rideFollow: 'Follow me', rideHeading: '➤ Heading up', rideHeadingTitle: 'Turn the map so the way you’re going is up (the compass turns north back up)', ridePause: 'Pause', rideResume: 'Resume', rideStop: 'Stop',
     rideAdded: 'Added {name} ({n})', rideNoted: 'Note saved on {name}',
     rideNoGeo: 'This browser can’t share your location.', rideDenied: 'Location is off for this page. Allow it in your browser’s settings to ride.', rideNoFix: 'Waiting for a location fix…',
     rideResumeAsk: 'A ride with {n} streets was still going. Carry on?', rideTitleList: 'Your ride', noteRow: 'Note',
@@ -3665,6 +3666,47 @@ const Ride = (() => {
   const RKEY = 'bp-ride', MATCH_M = 15, HEAD_DEG = 35, COVER = 0.5, SHORT_M = 60, MAX_ACC = 35, MIN_STEP = 4, GAP_S = 30;
   const KXm = 111320 * Math.cos(37.76 * Math.PI / 180), KYm = 110540;
   let on = false, paused = false, done = false, watch = null, lock = null, follow = true;
+  // v138: following keeps the zoom you set by hand (handZoom); a pinch doesn't stop following, and the map waits
+  // for your gesture to end (gesturing). Heading up (headingUp, localStorage bp-ride-heading) turns the map so
+  // the way you're going is up, with you a little below the middle.
+  let handZoom = false, gesturing = false, touches = 0, headingUp = false, lastBearing = null;
+  try { headingUp = localStorage.getItem('bp-ride-heading') === '1'; } catch (e) { }
+  const HEAD_BACK_M = 20, HEAD_TURN_DEG = 8;
+  // the way you're going: the GPS heading while moving, else the bearing over the last HEAD_BACK_M of the trace
+  function travelBearing() {
+    if (gpsHeading != null) return gpsHeading;
+    if (pts.length < 2) return null;
+    const a = pts[pts.length - 1];
+    for (let i = pts.length - 2; i >= 0; i--) { const b = pts[i], dx = (a[0] - b[0]) * KXm, dy = (a[1] - b[1]) * KYm;
+      if (Math.hypot(dx, dy) >= HEAD_BACK_M) return (Math.atan2(dx, dy) * 180 / Math.PI + 360) % 360; }
+    return null;
+  }
+  let gpsHeading = null;
+  // where you sit on screen with heading up: lower than the middle, but clear of the ride bar
+  function headOffset() {
+    const H = map.getContainer().clientHeight, rb = $('ride-bar'), barH = rb && !rb.hidden ? rb.offsetHeight : 0;
+    return [0, Math.max(0, Math.round(Math.min(H * 0.7, H - barH - 70) - H / 2))];
+  }
+  function recenter(from) {
+    if (!mapReady || !pts.length) return;
+    const o = { center: pts[pts.length - 1].slice(0, 2), duration: reducedMotion() ? 0 : 500 };
+    // the ride's first fix, or Follow me before you've zoomed by hand: close enough to read the streets
+    if (from === 'start' || (from === 'follow' && !handZoom)) o.zoom = Math.max(map.getZoom(), 17);
+    if (headingUp) { const b = travelBearing(); if (b != null) {
+      if (lastBearing == null || angDiff360(b, lastBearing) > HEAD_TURN_DEG || from !== 'fix') lastBearing = b;
+      o.bearing = lastBearing; } o.offset = headOffset(); }
+    map.easeTo(o);
+  }
+  const angDiff360 = (a, b) => { const d = Math.abs(a - b) % 360; return Math.min(d, 360 - d); };
+  function setHeading(v) {
+    headingUp = !!v; lastBearing = null;
+    try { localStorage.setItem('bp-ride-heading', headingUp ? '1' : '0'); } catch (e) { }
+    // turning by hand would fight heading up
+    if (mapReady) { if (headingUp) { map.dragRotate.disable(); map.touchZoomRotate.disableRotation(); } else { map.dragRotate.enable(); map.touchZoomRotate.enableRotation(); } }
+    if (headingUp && on && follow) recenter('heading');
+    else if (!headingUp && mapReady) map.easeTo({ bearing: 0, ...(on && follow && pts.length ? { center: pts[pts.length - 1].slice(0, 2), offset: [0, 0] } : {}), duration: reducedMotion() ? 0 : 400 });
+    bar();
+  }
   // pts: [lon, lat, unix s, accuracy, elevation m]; marks: { t, lon, lat, cnn, kind: 'up' | 'down' | 'note', text }
   let pts = [], last = null, heading = null, cur = null, cover = new Map(), added = [], marks = [], seen = new Map(), moving = 0, dist = 0;
   let grid = null, lastT = null, off = [], lastOn = null;
@@ -3733,6 +3775,7 @@ const Ride = (() => {
       const step = Math.hypot(x - last.x, y - last.y);
       if (step < MIN_STEP) return;
       heading = gpsHead != null && !isNaN(gpsHead) ? gpsHead : (Math.atan2(x - last.x, y - last.y) * 180 / Math.PI + 360) % 360;
+      gpsHeading = gpsHead != null && !isNaN(gpsHead) ? gpsHead : null;
       // ride time counts the time between readings, but not long stops (over GAP_S) or pauses
       if (lastT != null && ts - lastT > 0 && ts - lastT <= GAP_S) moving += ts - lastT;
       dist += step;
@@ -3749,7 +3792,7 @@ const Ride = (() => {
     if (pending.size) flushLong(false);
     if (cur) { if (off.length) flushOff([lon, lat]); lastOn = [lon, lat]; } else off.push([lon, lat]);
     draw(); bar(); save();
-    if (follow && mapReady) map.easeTo({ center: [lon, lat], zoom: Math.max(map.getZoom(), 17), duration: reducedMotion() ? 0 : 500 });
+    if (follow && mapReady && !gesturing) recenter(pts.length === 1 ? 'start' : 'fix');
   }
   /* The bike network's own lines come first. A line with a CNN whose street runs along it (within BIKE_FAR_M)
      credits that street; a line with no CNN, or whose street is elsewhere (the path under 101 at Cesar Chavez,
@@ -4035,7 +4078,16 @@ const Ride = (() => {
     // you: solid blue while the map follows you; hollow once you've panned away
     map.addLayer({ id: 'bp-ride-me', type: 'circle', source: 'ride', filter: ['==', ['get', 'part'], 'me'], paint: { 'circle-radius': 9, 'circle-color': ['case', ['get', 'follow'], '#1C7ED6', '#fff'], 'circle-stroke-color': '#1C7ED6', 'circle-stroke-width': 4 } });
     arrangeLayers();
-    map.on('dragstart', () => { if (on && follow) { follow = false; draw(); bar(); } });
+    // a one-finger (or mouse) drag stops following; a pinch zooms and keeps following (v138)
+    const cv = map.getCanvasContainer();
+    cv.addEventListener('touchstart', e => { touches = Math.max(touches, e.touches.length); }, { passive: true });
+    cv.addEventListener('touchend', e => { if (!e.touches.length) setTimeout(() => { touches = 0; }, 0); }, { passive: true });
+    map.on('dragstart', () => { if (on && follow && touches < 2) { follow = false; draw(); bar(); } });
+    map.on('movestart', e => { if (e.originalEvent && on) gesturing = true; });
+    map.on('moveend', () => { if (!gesturing) return; gesturing = false; if (on && follow) recenter('gesture'); });
+    map.on('zoomend', e => { if (e.originalEvent && on) handZoom = true; });
+    // the compass button turns north up back on
+    const cp = document.querySelector('.maplibregl-ctrl-compass'); if (cp) cp.addEventListener('click', () => { if (headingUp) setHeading(false); });
   }
   // a flag on a pole, for notes (yellow, like the note button)
   function flagImage() {
@@ -4054,7 +4106,8 @@ const Ride = (() => {
   function start(resume) {
     if (!('geolocation' in navigator)) { toast(t('rideNoGeo')); return; }
     ensureLayers(); loadBikes();
-    on = true; paused = false; done = false; follow = true;
+    on = true; paused = false; done = false; follow = true; handZoom = false; lastBearing = null;
+    if (headingUp && mapReady) { map.dragRotate.disable(); map.touchZoomRotate.disableRotation(); }
     off = []; lastOn = null;
     if (!resume) { SaveTo.setCurrent(null); shownTrace = null; pts = []; added = []; marks = []; cover = new Map(); seen = new Map(); last = null; lastT = null; heading = null; moving = 0; dist = 0; bikeAdded.clear(); osmAdded.clear(); pending.clear(); }
     state.route = true; const rc = $('route-on'); if (rc) rc.checked = true;
@@ -4088,6 +4141,7 @@ const Ride = (() => {
     flushLong(true);
     on = false; paused = false; done = true;
     if (watch != null) navigator.geolocation.clearWatch(watch); watch = null;
+    if (mapReady) { map.dragRotate.enable(); map.touchZoomRotate.enableRotation(); if (headingUp && map.getBearing()) map.easeTo({ bearing: 0 }); }
     try { lock && lock.release(); } catch (e) { } lock = null;
     cur = null; draw(); bar(); save();
   }
@@ -4150,6 +4204,7 @@ const Ride = (() => {
       <div class="rb-btns">
         ${cur && !cur.bike && !cur.osm ? `<button type="button" class="btn small" data-rb="${has ? 'drop' : 'add'}">${esc(t(has ? 'rideDrop' : 'rideAdd'))}</button>` : ''}
         <button type="button" class="btn small" data-rb="note">✎ ${esc(t('rideNote'))}</button>
+        <button type="button" class="btn small rb-heading" data-rb="heading" aria-pressed="${headingUp}" title="${esc(t('rideHeadingTitle'))}">${esc(t('rideHeading'))}</button>
         <button type="button" class="btn small" data-rb="${paused ? 'resume' : 'pause'}">${esc(t(paused ? 'rideResume' : 'ridePause'))}</button>
         <button type="button" class="btn small" data-rb="stop">${esc(t('rideStop'))}</button>
       </div>
@@ -4159,7 +4214,8 @@ const Ride = (() => {
     const b = e.target.closest('[data-rb]'); if (!b) return;
     const k = b.dataset.rb, el = $('ride-bar');
     if (k === 'stop') stop(); else if (k === 'pause') pause(true); else if (k === 'resume') pause(false);
-    else if (k === 'follow') { follow = true; draw(); bar(); if (pts.length) map.easeTo({ center: pts[pts.length - 1].slice(0, 2), zoom: Math.max(map.getZoom(), 17) }); }
+    else if (k === 'follow') { follow = true; draw(); bar(); recenter('follow'); }
+    else if (k === 'heading') setHeading(!headingUp);
     else if (k === 'up' || k === 'down') mark(k);
     else if (k === 'add' && cur) addStreet(cur);
     else if (k === 'drop' && cur) { state.checked.delete(cur.cnn); added = added.filter(c => c !== cur.cnn); render(); writeHash(); bar(); save(); }
