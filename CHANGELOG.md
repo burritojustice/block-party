@@ -2,6 +2,19 @@
 
 All changes are in `index.html` unless noted. `data/streets.json` and `scripts/build_data.py` are unchanged since v1.
 
+## v143
+
+- **Pathfinder:**
+  - No bunting across the top (`bunting: false` in its site settings).
+  - White basemap to start (`flavor: 'white'`; any map style someone picks is still remembered).
+  - A third file, **CJF Grants 2026** (`sites/pathfinder/cjf-grantees-2026.csv`, from the 2026 grantees export): organization, name, project, a short location, program, and the location columns (type, CNNs, street and cross streets, district, neighborhood, lots, WKT). Lots with no shape are placed at the lot's address point; the one row with no match (Sunset Night Market) has no location. A **Show CJF Grants** button goes with it.
+  - File colors: Block Parties magenta, Green Infrastructure aqua, CJF Grants yellow.
+- **File buttons** say "Showing …" while their file is on.
+- **Lines and areas from files show as dots one zoom level further in** (up to zoom 13, was 12). Format → Show as still switches a file to always shapes or always dots.
+- **The table opens on Nearby's results** when there are some, instead of whatever it showed last.
+- **Nearby:** the distance and street-or-area menus share a row with Find nearby; Closest, its number and a mix / of each kind are on the row under them, with a narrower number menu.
+- **Menus look the same in every browser:** the panel, table, card and Format menus draw their own arrow instead of Chrome's gray buttons on a Mac.
+
 ## v142
 
 - **Closest: a mix, or some of each kind.** A menu beside Closest's number picks how:

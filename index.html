@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build: v142 -->
+<!-- build: v143 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -692,12 +692,15 @@ summary::marker { font-size: 1.15em; }
 .sw-street { margin-bottom: 6px; } .sw-st { margin: 0 0 2px; font-weight: 700; } .sw-foot { display: block; font-size: 12px; }
 .seg-sum .sw-next { align-self: center; }
 /* v133: How near and Find on one line; Look for folds */
-.nb-howrow { display: flex; gap: 8px; align-items: center; } .nb-howrow2 { margin-top: 6px; justify-content: space-between; }
+.nb-howrow { display: flex; gap: 8px; align-items: center; } .nb-howrow2 { margin-top: 6px; } #nb-n { width: 4.2em; flex: none; }
 .nb-closest { display: inline-flex; gap: 4px; align-items: center; } .nb-closest select { flex: none; width: auto; } .nb-closest .btn[aria-pressed="true"] { background: #1E2340; color: #fff; } .nb-howrow select { flex: 1; min-width: 0; } .nb-howrow .btn { flex: none; }
 .nb-look > summary { cursor: pointer; list-style: revert; } .nb-layers { margin-top: 8px; } .nb-layers > summary .nb-grp { display: inline; } .nb-look .nb-picked { font-size: 12.5px; color: #4A5072; font-weight: 400; }
 .site-btns { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; } .site-btn[aria-pressed="true"] { background: #1E2340; color: #fff; border-color: #1E2340; }   /* v133 */
 .near-how { font-size: 12.5px; font-weight: 600; letter-spacing: 0; text-transform: none; margin-right: auto; }   /* v130 */
 .near-pick { display: inline-flex; gap: 6px; align-items: center; font-size: 12.5px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+/* v143: one select look in every browser (Chrome on a Mac drew its own gray buttons) */
+.nb-step select, .tbl-nb select, .tbl-head select, .near-pick select, .fmt-grid select, select.hood-sel { -webkit-appearance: none; appearance: none; padding-right: 24px !important; background-repeat: no-repeat; background-position: right 9px center; background-size: 10px 6px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%231E2340' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); text-overflow: ellipsis; }
 .near-pick select { font: inherit; font-weight: 600; padding: 2px 6px; border: 1.5px solid var(--ink); border-radius: 999px; background: #fff; max-width: 190px; }
 .save-panel .dl-what { flex: 1 1 0; min-width: 0; }
 .bcol button { padding: 3px 7px; display: inline-flex; align-items: center; }
@@ -859,7 +862,7 @@ li.seg[tabindex]:focus-visible { outline: 3px solid #1C7ED6; outline-offset: 2px
 .drop-apps { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 6px; }
 .fmt-name { font: inherit; font-size: 13px; padding: 3px 6px; border-radius: 8px; border: 1.5px solid var(--line); width: 100%; min-width: 0; }
 .hood-map { float: right; font-size: 13px; font-weight: 500; color: var(--ink-soft); display: inline-flex; gap: 4px; align-items: center; cursor: pointer; margin-left: 8px; }
-.hood-sel { font: inherit; font-size: 13px; padding: 3px 6px; border-radius: 8px; border: 1.5px solid var(--line); background: #fff; }
+.hood-sel { font: inherit; font-size: 13px; padding: 3px 6px; border-radius: 8px; border: 1.5px solid var(--line); background-color: #fff; }
 .lyr-row.dim { opacity: .5; }
 .facts dt { overflow-wrap: anywhere; }
 .lg-table td small { display: block; white-space: normal; max-width: 190px; line-height: 1.3; color: var(--ink-soft); }
@@ -1458,7 +1461,7 @@ window.GoogleDrive = (() => {
 
 </script>
 <script>
-const _BUILD_VERSION = 'v142';
+const _BUILD_VERSION = 'v143';
 // airmapper-lib (burritojustice/airmapper-lib), shared with Airmapper: how a row picks its shape, CNNs or
 // lat / lon (geometryOf), and the switch from dots to shapes by zoom (autoZoom). Pinned to a commit, with
 // the same commit in vendor/airmapper-lib.js for when jsDelivr can't be reached.
@@ -1550,15 +1553,17 @@ const SITES = {
     logo: 'sites/pathfinder/civic-joy.png',
     icons: { svg: 'favicons/favicon.svg', png: 'favicons/favicon-32.png', apple: 'favicons/apple-touch-icon.png' },
     features: { ride: false, history: false },
+    bunting: false, flavor: 'white',   // v143
     strings: {
       grpWater: 'Sea level rise',
       intro: 'Learn more about your street, your block, your neighborhood and city. Find San Francisco businesses, trees, bike lanes, street slope, land use, parcels and more!',
     },
     files: [
-      { url: 'sites/pathfinder/block-party-2026.csv', name: 'Block Parties 2026', button: 'Show Block Parties', title: 'Location', color: '#0B7285',
+      { url: 'sites/pathfinder/block-party-2026.csv', name: 'Block Parties 2026', button: 'Show Block Parties', title: 'Location', color: '#D91BB5',
         aliases: { Project: 'Confirmed Location', Name: 'Name', Organization: 'Are you applying on behalf of an organization, business, or other entity?', Location: 'Block Party 2026 geo' } },
-      { url: 'sites/pathfinder/green-infrastructure.csv', name: 'Green Infrastructure', button: 'Show Green Infrastructure', title: 'Project', color: '#2B8A3E',
+      { url: 'sites/pathfinder/green-infrastructure.csv', name: 'Green Infrastructure', button: 'Show Green Infrastructure', title: 'Project', color: '#00B4C5',
         aliases: { Project: 'Project', Name: 'Name', Organization: 'Organizations (from Project)', Location: ['streets', 'neighborhood (matched)'] } },
+      { url: 'sites/pathfinder/cjf-grantees-2026.csv', name: 'CJF Grants 2026', button: 'Show CJF Grants', title: 'Project', color: '#F2B705' },
     ],
   },
 };
@@ -1716,7 +1721,7 @@ const I18N = {
     dropZone: 'Drop a CSV or GeoJSON to add it as a layer', dropCount: '{n} on the map', dropSkipped: '{n} without a location', dropRemove: 'Remove this file',
     dropAdded: 'Added {name}: {n} on the map', dropAddedSkip: 'Added {name}: {n} on the map, {k} rows without a location', dropBad: "Couldn't read {name}",
     dropNone: 'No locations in {name}: it needs lat/lon columns, WKT, a CNN column, or GeoJSON', dropYours: 'your file', dropUnnamed: '(no name)',
-    nearbyBtn: '◎ Nearby', nbStart: 'Start from', nbLookFor: 'Look for', nbHow: 'How near', nbFind: 'Find nearby', nbDist: 'Distance…', nbDesc: 'Street or area…', nbClosest: 'Closest', nbClosestTip: 'The closest places from what’s ticked, however far: a mix of kinds, or a few of each', nbClosestN_mix: 'Closest {n}, a mix', nbClosestN_each: 'Closest {n} of each kind', nbBy_mix: 'a mix', nbBy_each: 'of each kind', nbNearest: 'closest', nbLayers: 'City layers',
+    nearbyBtn: '◎ Nearby', nbStart: 'Start from', nbLookFor: 'Look for', showing: 'Showing', nbHow: 'How near', nbFind: 'Find nearby', nbDist: 'Distance…', nbDesc: 'Street or area…', nbClosest: 'Closest', nbClosestTip: 'The closest places from what’s ticked, however far: a mix of kinds, or a few of each', nbClosestN_mix: 'Closest {n}, a mix', nbClosestN_each: 'Closest {n} of each kind', nbBy_mix: 'a mix', nbBy_each: 'of each kind', nbNearest: 'closest', nbLayers: 'City layers',
     nbNearMe: 'Near me (your location)', nbStreetsN: 'Your selected streets ({n})', nbNoFiles: 'Add a file (Layers ▾) to look for your own lists.', nbByHood: 'by neighborhood',
     nbStorefronts: 'storefronts', nbAllRegs: 'all registrations', nbYou: 'You', nbYourStreets: 'Your streets', nbWorking: 'Matching {n} of {total}…',
     nbSum: '{n} places · {m} matches · {how}', nbInTable: 'The table lists them, with Copy and downloads. Open a row to see its matches; the map rings them.', nbChange: 'Change', nbPickedNone: 'nothing ticked', nbPickedN: '{first} and {n} more', nbSideHint: 'What\'s near your streets or your files', nbOpenHere: 'Open in Nearby', nbNearYou: 'Near you · {how}', nbNearOne: 'Near {name} · {how}',
@@ -5890,12 +5895,13 @@ const LAYER_SECTIONS = [
 // flavor's paint and layout onto the map's own layers (and our water copies), keeping our layers and the
 // creek fix. Saved as bp-flavor.
 const FLAVORS = ['light', 'white', 'grayscale', 'dark', 'black'], FLAVOR_KEY = 'bp-flavor';
-let basemapFlavor = (() => { try { const v = localStorage.getItem(FLAVOR_KEY); return FLAVORS.includes(v) ? v : 'light'; } catch (e) { return 'light'; } })();
+const FLAVOR_DEF = FLAVORS.includes(SITE.flavor) ? SITE.flavor : 'light';   // v143: a site can pick its own (Pathfinder: White)
+let basemapFlavor = (() => { try { const v = localStorage.getItem(FLAVOR_KEY); return FLAVORS.includes(v) ? v : FLAVOR_DEF; } catch (e) { return FLAVOR_DEF; } })();
 const flavorStyles = new Map();
 async function setFlavor(v) {
   if (!FLAVORS.includes(v)) return;
   const was = basemapFlavor; basemapFlavor = v;
-  try { v === 'light' ? localStorage.removeItem(FLAVOR_KEY) : localStorage.setItem(FLAVOR_KEY, v); } catch (e) { }
+  try { v === FLAVOR_DEF ? localStorage.removeItem(FLAVOR_KEY) : localStorage.setItem(FLAVOR_KEY, v); } catch (e) { }
   document.querySelectorAll('button[data-flavor]').forEach(b => b.setAttribute('aria-pressed', b.dataset.flavor === v));
   if (!mapReady || v === was) return;
   let st = flavorStyles.get(v);
@@ -7562,7 +7568,7 @@ const DROP_RAMP = ['#FDE68A', '#F9A65A', '#E4572E', '#A3214F', '#4A1757'];
 const DROP_SIZES = { tiny: 0.6, small: 0.85, medium: 1.15, big: 1.6 };
 const DROP_LOOK = { by: '', size: 'medium', sizeBy: '', style: 'fill', shape: 'star', labels: null, labelZoom: 15, view: 'auto' };
 // Show as Auto: a file's lines and areas are dots below this zoom, shapes from it (the same default as Airmapper)
-const DROP_SHAPE_ZOOM = 12;
+const DROP_SHAPE_ZOOM = 13;   // v143: was 12
 const SHAPE_ORDER = ['star', 'square', 'triangle', 'diamond', 'circle'];   // each new file takes the next
 // point symbols for your files: circle (a circle layer) or a shape drawn as an SDF icon, so it takes any color
 const DROP_SHAPES = [['circle', '●', 'shapeCircle'], ['star', '★', 'shapeStar'], ['square', '■', 'shapeSquare'], ['triangle', '▲', 'shapeTriangle'], ['diamond', '◆', 'shapeDiamond']];
@@ -8580,7 +8586,7 @@ const Drops = (() => {
   // v133: a site's fixed buttons for its own files ("Show Block Parties"), pressed while the file is shown
   function siteButtons() {
     const bs = SITE.files.filter(x => x.button);
-    return bs.length ? `<div class="site-btns">${bs.map(x => { const f = files.find(y => y.name === x.name); return `<button type="button" class="btn small site-btn" data-site-file="${esc(x.name)}" aria-pressed="${!!(f && f.on)}">${esc(x.button)}</button>`; }).join('')}</div>` : '';
+    return bs.length ? `<div class="site-btns">${bs.map(x => { const f = files.find(y => y.name === x.name); return `<button type="button" class="btn small site-btn" data-site-file="${esc(x.name)}" aria-pressed="${!!(f && f.on)}">${esc(f && f.on ? x.button.replace(/^Show\b/, t('showing')) : x.button)}</button>`; }).join('')}</div>` : '';   // v143: on → "Showing …"
   }
   function importControls() {
     return `<div class="drop-box"><div class="drop-btns"><label class="btn small"><input type="file" accept=".csv,.tsv,.txt,.geojson,.json,.gpx" multiple hidden data-drop-pick>${esc(t('dropPick'))}</label>
@@ -9337,6 +9343,7 @@ const Table = (() => {
     open = on;
     $('tbl-drawer').hidden = !on; wrap().classList.toggle('tbl-open', on);
     $('table-btn').setAttribute('aria-pressed', on);
+    if (on && NearbyView.has()) src = 'nearby';   // v143: opening the table shows what the Nearby panel found
     if (on) refresh();
     if (mapReady) map.resize();
   }
@@ -9787,9 +9794,8 @@ const NearbyView = (() => {
   function howHTML(cur, opts) {
     const dist = opts.filter(([v]) => v.startsWith('radius:')).sort((a, b) => +a[0].slice(7) - +b[0].slice(7)), desc = opts.filter(([v]) => !v.startsWith('radius:'));
     const sel = (id, ph, list) => `<select id="${id}"><option value="" ${closest || !list.some(([v]) => v === cur) ? 'selected' : ''} disabled>${esc(ph)}</option>${list.map(([v, l]) => `<option value="${v}" ${!closest && v === cur ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
-    return `<div class="nb-howrow">${sel('nb-dist', t('nbDist'), dist)}${sel('nb-desc', t('nbDesc'), desc)}</div>
-      <div class="nb-howrow nb-howrow2"><span class="nb-closest"><button type="button" class="btn small" data-nb-closest aria-pressed="${!!closest}" title="${esc(t('nbClosestTip'))}">${esc(t('nbClosest'))}</button><select id="nb-n" aria-label="${esc(t('nbClosest'))}">${CLOSEST_NS[closestBy].map(n => `<option value="${n}" ${n === closestNs[closestBy] ? 'selected' : ''}>${n}</option>`).join('')}</select><select id="nb-by" aria-label="${esc(t('nbClosest'))}">${['mix', 'each'].map(k => `<option value="${k}" ${k === closestBy ? 'selected' : ''}>${esc(t('nbBy_' + k))}</option>`).join('')}</select></span>
-        <button type="button" class="btn primary" data-nb-go>${esc(t('nbFind'))}</button></div>`;
+    return `<div class="nb-howrow">${sel('nb-dist', t('nbDist'), dist)}${sel('nb-desc', t('nbDesc'), desc)}<button type="button" class="btn primary" data-nb-go>${esc(t('nbFind'))}</button></div>
+      <div class="nb-howrow nb-howrow2"><span class="nb-closest"><button type="button" class="btn small" data-nb-closest aria-pressed="${!!closest}" title="${esc(t('nbClosestTip'))}">${esc(t('nbClosest'))}</button><select id="nb-n" aria-label="${esc(t('nbClosest'))}">${CLOSEST_NS[closestBy].map(n => `<option value="${n}" ${n === closestNs[closestBy] ? 'selected' : ''}>${n}</option>`).join('')}</select><select id="nb-by" aria-label="${esc(t('nbClosest'))}">${['mix', 'each'].map(k => `<option value="${k}" ${k === closestBy ? 'selected' : ''}>${esc(t('nbBy_' + k))}</option>`).join('')}</select></span></div>`;
   }
   const howLabel = () => closest ? t('nbClosestN_' + closestBy, { n: closest }) : Drops.nearOptions().opts.find(([v]) => v === Drops.nearOptions().cur)[1];
   function panelHTML() {
@@ -12344,7 +12350,7 @@ function drawBunting() {
   const nav = (navigator.language || 'en').slice(0, 2);
   LANG = (h.lang && I18N[h.lang]) ? h.lang : (I18N[nav] ? nav : 'en');
   applyI18n();
-  drawBunting();
+  if (SITE.bunting === false) { const b = $('bunting'); if (b) b.remove(); } else drawBunting();
   if (window.innerWidth <= 860) $('legend').open = false;
   {   // v124: the street search folds like Copy / Save; remember it
     const pp = $('pick-panel');
