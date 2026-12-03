@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build: v143 -->
+<!-- build: v144 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -693,11 +693,14 @@ summary::marker { font-size: 1.15em; }
 .seg-sum .sw-next { align-self: center; }
 /* v133: How near and Find on one line; Look for folds */
 .nb-howrow { display: flex; gap: 8px; align-items: center; } .nb-howrow2 { margin-top: 6px; } #nb-n { width: 4.2em; flex: none; }
-.nb-closest { display: inline-flex; gap: 4px; align-items: center; } .nb-closest select { flex: none; width: auto; } .nb-closest .btn[aria-pressed="true"] { background: #1E2340; color: #fff; } .nb-howrow select { flex: 1; min-width: 0; } .nb-howrow .btn { flex: none; }
+.nb-closest { display: inline-flex; gap: 4px; align-items: center; } .nb-closest select { flex: none; width: auto; } .nb-act { flex: none !important; width: 8.4em; margin-left: auto; padding: 5px 8px; font-size: 14px; box-shadow: 0 2px 0 var(--ink); text-align: center; } .nb-act[aria-pressed="true"] { background: #1E2340; color: #fff; }   /* v144 */ .nb-howrow select { flex: 1; min-width: 0; } .nb-howrow .btn { flex: none; }
 .nb-look > summary { cursor: pointer; list-style: revert; } .nb-layers { margin-top: 8px; } .nb-layers > summary .nb-grp { display: inline; } .nb-look .nb-picked { font-size: 12.5px; color: #4A5072; font-weight: 400; }
 .site-btns { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; } .site-btn[aria-pressed="true"] { background: #1E2340; color: #fff; border-color: #1E2340; }   /* v133 */
 .near-how { font-size: 12.5px; font-weight: 600; letter-spacing: 0; text-transform: none; margin-right: auto; }   /* v130 */
 .near-pick { display: inline-flex; gap: 6px; align-items: center; font-size: 12.5px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+.focus-offer { position: absolute; left: 50%; bottom: 44px; transform: translateX(-50%); z-index: 50; display: flex; align-items: center; gap: 8px; max-width: min(92%, 520px);
+  background: #fff; border: 2px solid var(--ink); border-radius: 12px; padding: 8px 10px 8px 14px; box-shadow: 0 3px 0 var(--ink); font-size: 13.5px; font-weight: 600; }
+.focus-offer .btn { flex: none; } .focus-offer .fo-x { border: 0; background: none; font-size: 18px; cursor: pointer; padding: 0 2px; }   /* v144 */
 /* v143: one select look in every browser (Chrome on a Mac drew its own gray buttons) */
 .nb-step select, .tbl-nb select, .tbl-head select, .near-pick select, .fmt-grid select, select.hood-sel { -webkit-appearance: none; appearance: none; padding-right: 24px !important; background-repeat: no-repeat; background-position: right 9px center; background-size: 10px 6px;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%231E2340' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); text-overflow: ellipsis; }
@@ -1461,7 +1464,7 @@ window.GoogleDrive = (() => {
 
 </script>
 <script>
-const _BUILD_VERSION = 'v143';
+const _BUILD_VERSION = 'v144';
 // airmapper-lib (burritojustice/airmapper-lib), shared with Airmapper: how a row picks its shape, CNNs or
 // lat / lon (geometryOf), and the switch from dots to shapes by zoom (autoZoom). Pinned to a commit, with
 // the same commit in vendor/airmapper-lib.js for when jsDelivr can't be reached.
@@ -1553,7 +1556,7 @@ const SITES = {
     logo: 'sites/pathfinder/civic-joy.png',
     icons: { svg: 'favicons/favicon.svg', png: 'favicons/favicon-32.png', apple: 'favicons/apple-touch-icon.png' },
     features: { ride: false, history: false },
-    bunting: false, flavor: 'white',   // v143
+    bunting: false, flavor: 'white', focus: 'files',   // v143; v144 focus
     strings: {
       grpWater: 'Sea level rise',
       intro: 'Learn more about your street, your block, your neighborhood and city. Find San Francisco businesses, trees, bike lanes, street slope, land use, parcels and more!',
@@ -1721,7 +1724,7 @@ const I18N = {
     dropZone: 'Drop a CSV or GeoJSON to add it as a layer', dropCount: '{n} on the map', dropSkipped: '{n} without a location', dropRemove: 'Remove this file',
     dropAdded: 'Added {name}: {n} on the map', dropAddedSkip: 'Added {name}: {n} on the map, {k} rows without a location', dropBad: "Couldn't read {name}",
     dropNone: 'No locations in {name}: it needs lat/lon columns, WKT, a CNN column, or GeoJSON', dropYours: 'your file', dropUnnamed: '(no name)',
-    nearbyBtn: '◎ Nearby', nbStart: 'Start from', nbLookFor: 'Look for', showing: 'Showing', nbHow: 'How near', nbFind: 'Find nearby', nbDist: 'Distance…', nbDesc: 'Street or area…', nbClosest: 'Closest', nbClosestTip: 'The closest places from what’s ticked, however far: a mix of kinds, or a few of each', nbClosestN_mix: 'Closest {n}, a mix', nbClosestN_each: 'Closest {n} of each kind', nbBy_mix: 'a mix', nbBy_each: 'of each kind', nbNearest: 'closest', nbLayers: 'City layers',
+    nearbyBtn: '◎ Nearby', nbStart: 'Start from', nbLookFor: 'Look for', showing: 'Showing', focusOffer: 'Focus is on {name}, so streets and corners don’t respond to clicks.', focusOfferOff: 'Turn off Focus', nbHow: 'How near', nbFind: 'Find nearby', nbDist: 'Distance…', nbDesc: 'Street or area…', nbClosest: 'Closest', nbClosestTip: 'The closest places from what’s ticked, however far: a mix of kinds, or a few of each', nbClosestN_mix: 'Closest {n}, a mix', nbClosestN_each: 'Closest {n} of each kind', nbBy_mix: 'a mix', nbBy_each: 'of each kind', nbNearest: 'closest', nbLayers: 'City layers',
     nbNearMe: 'Near me (your location)', nbStreetsN: 'Your selected streets ({n})', nbNoFiles: 'Add a file (Layers ▾) to look for your own lists.', nbByHood: 'by neighborhood',
     nbStorefronts: 'storefronts', nbAllRegs: 'all registrations', nbYou: 'You', nbYourStreets: 'Your streets', nbWorking: 'Matching {n} of {total}…',
     nbSum: '{n} places · {m} matches · {how}', nbInTable: 'The table lists them, with Copy and downloads. Open a row to see its matches; the map rings them.', nbChange: 'Change', nbPickedNone: 'nothing ticked', nbPickedN: '{first} and {n} more', nbSideHint: 'What\'s near your streets or your files', nbOpenHere: 'Open in Nearby', nbNearYou: 'Near you · {how}', nbNearOne: 'Near {name} · {how}',
@@ -5535,6 +5538,7 @@ function addMapLayers() {
   Drops.onMap(popup);
   map.on('styleimagemissing', e => { if (String(e.id).startsWith('bp-shape-')) addShapeImages(); if (String(e.id).startsWith('bp-marsh-')) addMarshImages(); });
   map.on('click', e => SelAreas.onMapClick(e));
+  map.on('click', e => Focus.offer(e));
   // a tap on the map folds the map key (its toggle can sit under the toolbar): on phones any tap, on
   // computers a click on empty map, so picking streets doesn't keep closing it (v113)
   map.on('click', e => {
@@ -6017,6 +6021,21 @@ const Focus = (() => {
     sync();
     if (k) toast(t(k === 'ints' ? 'focusToastInts' : 'focusToast', { name: label(k) }));
   }
+  // v144: with Focus on files, a click on anything else (a street, a corner) offers to turn Focus off
+  let offerT = 0;
+  function offer(e) {
+    if (!kind || !(kind === 'files' || kind[0] === 'f')) return;
+    const ids = map.getStyle().layers.map(l => l.id).filter(id => /^bp-drop-\d+-/.test(id) || /^bp-feat-hl/.test(id));
+    if (map.queryRenderedFeatures([[e.point.x - 6, e.point.y - 6], [e.point.x + 6, e.point.y + 6]], { layers: ids }).length) return;
+    let el = $('focus-offer');
+    if (!el) {
+      el = document.createElement('div'); el.id = 'focus-offer'; el.className = 'focus-offer'; el.setAttribute('role', 'status');
+      document.querySelector('.map-wrap').appendChild(el);
+      el.addEventListener('click', ev => { if (ev.target.closest('[data-fo-off]')) set(null); if (ev.target.closest('button')) el.hidden = true; });
+    }
+    el.innerHTML = `<span>${esc(t('focusOffer', { name: kind === 'files' ? label(kind).toLowerCase() : label(kind) }))}</span><button type="button" class="btn small" data-fo-off>${esc(t('focusOfferOff'))}</button><button type="button" class="fo-x" aria-label="${esc(t('plClose'))}">×</button>`;
+    el.hidden = false; clearTimeout(offerT); offerT = setTimeout(() => { el.hidden = true; }, 9000);
+  }
   function sync() {
     $('focus-name').textContent = kind ? ': ' + label(kind) : '';
     $('focus-btn').classList.toggle('focus-on', !!kind);
@@ -6051,7 +6070,7 @@ const Focus = (() => {
     const GATED = new Set(['click', 'dblclick', 'mousemove', 'mouseenter', 'mousedown', 'contextmenu', 'touchstart']);
     m.on = (type, a, b) => typeof a === 'string' && typeof b === 'function' && GATED.has(type) ? on(type, a, e => { if (allows(a)) b(e); }) : on(type, a, b);
   }
-  return { setup, set, allows, gate, get kind() { return kind; } };
+  return { setup, set, allows, gate, offer, get kind() { return kind; } };
 })();
 const HOVER = {
   points: () => [...POI_LAYERS, 'bp-lyr-trees', 'bp-lyr-businesses', ...Drops.pointIds()],
@@ -7569,7 +7588,7 @@ const DROP_SIZES = { tiny: 0.6, small: 0.85, medium: 1.15, big: 1.6 };
 const DROP_LOOK = { by: '', size: 'medium', sizeBy: '', style: 'fill', shape: 'star', labels: null, labelZoom: 15, view: 'auto' };
 // Show as Auto: a file's lines and areas are dots below this zoom, shapes from it (the same default as Airmapper)
 const DROP_SHAPE_ZOOM = 13;   // v143: was 12
-const SHAPE_ORDER = ['star', 'square', 'triangle', 'diamond', 'circle'];   // each new file takes the next
+const SHAPE_ORDER = ['star', 'triangle', 'diamond', 'square', 'circle'];   // v144: stars, then triangles, then diamonds   // each new file takes the next
 // point symbols for your files: circle (a circle layer) or a shape drawn as an SDF icon, so it takes any color
 const DROP_SHAPES = [['circle', '●', 'shapeCircle'], ['star', '★', 'shapeStar'], ['square', '■', 'shapeSquare'], ['triangle', '▲', 'shapeTriangle'], ['diamond', '◆', 'shapeDiamond']];
 const SHAPE_PATHS = {   // in a 0–1 box
@@ -8234,7 +8253,11 @@ const Drops = (() => {
   }
   function applyView(f) {
     const L = AMLib.m; if (!L || !map.getLayer(`bp-drop-${f.id}-dot`)) return;
-    L.autoZoom(map, [`bp-drop-${f.id}-fill`, `bp-drop-${f.id}-line`], [`bp-drop-${f.id}-dot`], shaped(f) ? (f.look.view || 'auto') : 'shapes', DROP_SHAPE_ZOOM);
+    const mode = f.look.view || 'auto';
+    L.autoZoom(map, [`bp-drop-${f.id}-fill`, `bp-drop-${f.id}-line`], [`bp-drop-${f.id}-dot`], shaped(f) ? mode : 'shapes', DROP_SHAPE_ZOOM);
+    // v144: points too are plain dots when zoomed out; stars, triangles and diamonds from the same zoom (Show as decides, like lines and areas)
+    if ((f.look.shape || 'circle') === 'circle') map.setLayerZoomRange(`bp-drop-${f.id}-pt`, 0, 24);
+    else L.autoZoom(map, [`bp-drop-${f.id}-sym`], [`bp-drop-${f.id}-pt`], mode, DROP_SHAPE_ZOOM);
   }
   const labelCols = f => f.look.labels == null ? (f.nameField ? [f.nameField] : []) : f.look.labels;
   function paintFor(f) {
@@ -8243,7 +8266,7 @@ const Drops = (() => {
     const col = ['get', '_c'], sizeAt = base => ['*', r(base), 1.8 * 2 / SHAPE_CSS];   // shapes read smaller than circles, and the outline eats into them
     return {
       sym: { 'icon-color': st === 'ring' ? 'rgba(0,0,0,0)' : col, 'icon-opacity': st === 'ghost' ? 0.45 : 0.95,
-        'icon-halo-color': st === 'fill' ? '#FFFFFF' : col, 'icon-halo-width': st === 'fill' ? 1.2 : st === 'ring' ? 2 : 1 },
+        'icon-halo-color': st === 'ring' ? col : '#FFFFFF', 'icon-halo-width': st === 'ring' ? 2 : 1.4 },   // v144: a white edge
       symSize: ['interpolate', ['linear'], ['zoom'], 11, sizeAt(3.5), 14, sizeAt(5), 17, sizeAt(8), 19, sizeAt(10)],
       pt: { 'circle-color': col, 'circle-radius': ['interpolate', ['linear'], ['zoom'], 11, r(3.5), 14, r(5), 17, r(8), 19, r(10)],
         'circle-opacity': st === 'ring' ? 0 : st === 'ghost' ? 0.3 : 0.95,
@@ -8265,7 +8288,7 @@ const Drops = (() => {
     map.addLayer({ id: `bp-drop-${f.id}-line`, type: 'line', source: src, filter: isA(['LineString', 'MultiLineString', 'Polygon', 'MultiPolygon']), layout: { ...vis, 'line-cap': 'round', 'line-join': 'round' }, paint: pt.line });
     addShapeImages();
     const round = (f.look.shape || 'circle') === 'circle';
-    map.addLayer({ id: `bp-drop-${f.id}-pt`, type: 'circle', source: src, filter: round ? isA(['Point', 'MultiPoint']) : isA([]), layout: vis, paint: pt.pt });
+    map.addLayer({ id: `bp-drop-${f.id}-pt`, type: 'circle', source: src, filter: isA(['Point', 'MultiPoint']), layout: vis, paint: pt.pt });
     map.addLayer({ id: `bp-drop-${f.id}-sym`, type: 'symbol', source: src, filter: round ? isA([]) : isA(['Point', 'MultiPoint']),
       layout: { ...vis, 'icon-image': 'bp-shape-' + (round ? 'star' : f.look.shape), 'icon-size': pt.symSize, 'icon-allow-overlap': true, 'icon-ignore-placement': true },
       paint: pt.sym });
@@ -8286,7 +8309,7 @@ const Drops = (() => {
     for (const [k, p] of [['pt', pt.pt], ['line', pt.line], ['fill', pt.fill], ['sym', pt.sym], ['dot', pt.pt]]) for (const [n, v] of Object.entries(p)) map.setPaintProperty(`bp-drop-${f.id}-${k}`, n, v);
     const round = (f.look.shape || 'circle') === 'circle';
     addShapeImages();
-    map.setFilter(`bp-drop-${f.id}-pt`, round ? isA(['Point', 'MultiPoint']) : isA([]));
+    map.setFilter(`bp-drop-${f.id}-pt`, isA(['Point', 'MultiPoint']));
     map.setFilter(`bp-drop-${f.id}-sym`, round ? isA([]) : isA(['Point', 'MultiPoint']));
     if (!round) map.setLayoutProperty(`bp-drop-${f.id}-sym`, 'icon-image', 'bp-shape-' + f.look.shape);
     map.setLayoutProperty(`bp-drop-${f.id}-sym`, 'icon-size', pt.symSize);
@@ -9794,8 +9817,8 @@ const NearbyView = (() => {
   function howHTML(cur, opts) {
     const dist = opts.filter(([v]) => v.startsWith('radius:')).sort((a, b) => +a[0].slice(7) - +b[0].slice(7)), desc = opts.filter(([v]) => !v.startsWith('radius:'));
     const sel = (id, ph, list) => `<select id="${id}"><option value="" ${closest || !list.some(([v]) => v === cur) ? 'selected' : ''} disabled>${esc(ph)}</option>${list.map(([v, l]) => `<option value="${v}" ${!closest && v === cur ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
-    return `<div class="nb-howrow">${sel('nb-dist', t('nbDist'), dist)}${sel('nb-desc', t('nbDesc'), desc)}<button type="button" class="btn primary" data-nb-go>${esc(t('nbFind'))}</button></div>
-      <div class="nb-howrow nb-howrow2"><span class="nb-closest"><button type="button" class="btn small" data-nb-closest aria-pressed="${!!closest}" title="${esc(t('nbClosestTip'))}">${esc(t('nbClosest'))}</button><select id="nb-n" aria-label="${esc(t('nbClosest'))}">${CLOSEST_NS[closestBy].map(n => `<option value="${n}" ${n === closestNs[closestBy] ? 'selected' : ''}>${n}</option>`).join('')}</select><select id="nb-by" aria-label="${esc(t('nbClosest'))}">${['mix', 'each'].map(k => `<option value="${k}" ${k === closestBy ? 'selected' : ''}>${esc(t('nbBy_' + k))}</option>`).join('')}</select></span></div>`;
+    return `<div class="nb-howrow">${sel('nb-dist', t('nbDist'), dist)}${sel('nb-desc', t('nbDesc'), desc)}<button type="button" class="btn primary nb-act" data-nb-go>${esc(t('nbFind'))}</button></div>
+      <div class="nb-howrow nb-howrow2"><span class="nb-closest"><select id="nb-n" aria-label="${esc(t('nbClosest'))}">${CLOSEST_NS[closestBy].map(n => `<option value="${n}" ${n === closestNs[closestBy] ? 'selected' : ''}>${n}</option>`).join('')}</select><select id="nb-by" aria-label="${esc(t('nbClosest'))}">${['mix', 'each'].map(k => `<option value="${k}" ${k === closestBy ? 'selected' : ''}>${esc(t('nbBy_' + k))}</option>`).join('')}</select></span><button type="button" class="btn primary nb-act" data-nb-closest aria-pressed="${!!closest}" title="${esc(t('nbClosestTip'))}">${esc(t('nbClosest'))}</button></div>`;
   }
   const howLabel = () => closest ? t('nbClosestN_' + closestBy, { n: closest }) : Drops.nearOptions().opts.find(([v]) => v === Drops.nearOptions().cur)[1];
   function panelHTML() {
@@ -12406,7 +12429,11 @@ function drawBunting() {
   applyHash();
   try { Ride.restoreTrace(); } catch (e) { console.warn('[block-party] trace', e); }
   // a copy's own files (SITES), unless the link already says which files to show
-  if (SITE.files.length && !h.urls.length) for (const f of SITE.files) Drops.addURL(new URL(f.url, location.href).href, true, f.name);
+  if (SITE.files.length && !h.urls.length) {
+    const ps = SITE.files.map(f => Drops.addURL(new URL(f.url, location.href).href, true, f.name));
+    // v144: a site can start with Focus on its files (Pathfinder)
+    if (SITE.focus === 'files') Promise.allSettled(ps).then(() => { if (!Focus.kind && Drops.files().some(f => f.on)) Focus.set('files'); });
+  }
   applyQuiet();
   render();
   // keep the spinner until the map has drawn the link (or a few seconds, whichever comes first)
