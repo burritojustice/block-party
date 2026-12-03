@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build: v144 -->
+<!-- build: v145 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -692,8 +692,9 @@ summary::marker { font-size: 1.15em; }
 .sw-street { margin-bottom: 6px; } .sw-st { margin: 0 0 2px; font-weight: 700; } .sw-foot { display: block; font-size: 12px; }
 .seg-sum .sw-next { align-self: center; }
 /* v133: How near and Find on one line; Look for folds */
-.nb-howrow { display: flex; gap: 8px; align-items: center; } .nb-howrow2 { margin-top: 6px; } #nb-n { width: 4.2em; flex: none; }
-.nb-closest { display: inline-flex; gap: 4px; align-items: center; } .nb-closest select { flex: none; width: auto; } .nb-act { flex: none !important; width: 8.4em; margin-left: auto; padding: 5px 8px; font-size: 14px; box-shadow: 0 2px 0 var(--ink); text-align: center; } .nb-act[aria-pressed="true"] { background: #1E2340; color: #fff; }   /* v144 */ .nb-howrow select { flex: 1; min-width: 0; } .nb-howrow .btn { flex: none; }
+.nb-howrow { display: flex; gap: 8px; align-items: center; } .nb-howrow2 { margin-top: 10px; } #nb-n { width: 4.2em; flex: none; }
+.nb-closest { display: inline-flex; gap: 4px; align-items: center; } .nb-closest select { flex: none; width: auto; } .nb-act { flex: none !important; width: 8.4em; margin-left: auto; padding: 0 8px; font-size: 14px; box-shadow: none; text-align: center; border-width: 2px; } .nb-act:active { transform: none; }
+.nb-howrow:has(.nb-act) { align-items: stretch; } .nb-hr { border: 0; border-top: 1px solid var(--line); margin: 10px 0 0; }   /* v145: buttons as tall as the menus, a rule between the rows */ .nb-act[aria-pressed="true"] { background: #1E2340; color: #fff; }   /* v144 */ .nb-howrow select { flex: 1; min-width: 0; } .nb-howrow .btn { flex: none; }
 .nb-look > summary { cursor: pointer; list-style: revert; } .nb-layers { margin-top: 8px; } .nb-layers > summary .nb-grp { display: inline; } .nb-look .nb-picked { font-size: 12.5px; color: #4A5072; font-weight: 400; }
 .site-btns { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; } .site-btn[aria-pressed="true"] { background: #1E2340; color: #fff; border-color: #1E2340; }   /* v133 */
 .near-how { font-size: 12.5px; font-weight: 600; letter-spacing: 0; text-transform: none; margin-right: auto; }   /* v130 */
@@ -1464,7 +1465,7 @@ window.GoogleDrive = (() => {
 
 </script>
 <script>
-const _BUILD_VERSION = 'v144';
+const _BUILD_VERSION = 'v145';
 // airmapper-lib (burritojustice/airmapper-lib), shared with Airmapper: how a row picks its shape, CNNs or
 // lat / lon (geometryOf), and the switch from dots to shapes by zoom (autoZoom). Pinned to a commit, with
 // the same commit in vendor/airmapper-lib.js for when jsDelivr can't be reached.
@@ -9817,7 +9818,7 @@ const NearbyView = (() => {
   function howHTML(cur, opts) {
     const dist = opts.filter(([v]) => v.startsWith('radius:')).sort((a, b) => +a[0].slice(7) - +b[0].slice(7)), desc = opts.filter(([v]) => !v.startsWith('radius:'));
     const sel = (id, ph, list) => `<select id="${id}"><option value="" ${closest || !list.some(([v]) => v === cur) ? 'selected' : ''} disabled>${esc(ph)}</option>${list.map(([v, l]) => `<option value="${v}" ${!closest && v === cur ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
-    return `<div class="nb-howrow">${sel('nb-dist', t('nbDist'), dist)}${sel('nb-desc', t('nbDesc'), desc)}<button type="button" class="btn primary nb-act" data-nb-go>${esc(t('nbFind'))}</button></div>
+    return `<div class="nb-howrow">${sel('nb-dist', t('nbDist'), dist)}${sel('nb-desc', t('nbDesc'), desc)}<button type="button" class="btn primary nb-act" data-nb-go>${esc(t('nbFind'))}</button></div><hr class="nb-hr">
       <div class="nb-howrow nb-howrow2"><span class="nb-closest"><select id="nb-n" aria-label="${esc(t('nbClosest'))}">${CLOSEST_NS[closestBy].map(n => `<option value="${n}" ${n === closestNs[closestBy] ? 'selected' : ''}>${n}</option>`).join('')}</select><select id="nb-by" aria-label="${esc(t('nbClosest'))}">${['mix', 'each'].map(k => `<option value="${k}" ${k === closestBy ? 'selected' : ''}>${esc(t('nbBy_' + k))}</option>`).join('')}</select></span><button type="button" class="btn primary nb-act" data-nb-closest aria-pressed="${!!closest}" title="${esc(t('nbClosestTip'))}">${esc(t('nbClosest'))}</button></div>`;
   }
   const howLabel = () => closest ? t('nbClosestN_' + closestBy, { n: closest }) : Drops.nearOptions().opts.find(([v]) => v === Drops.nearOptions().cur)[1];
@@ -9887,13 +9888,28 @@ const NearbyView = (() => {
     lastN = checkedSegs().filter(o => !isPiece(o)).length;
     p.innerHTML = panelHTML(); p.hidden = false; $('nearby-btn').setAttribute('aria-pressed', 'true');
     const side = $('nb-side'); if (side && !side.open) { side.dataset.byCode = '1'; side.open = true; }
+    toTop(true);
     dock();
     if (!floating() && side) side.scrollIntoView({ block: 'nearest', behavior: reducedMotion() ? 'auto' : 'smooth' });
     if (res) showOut();
   }
   function close() { $('nb-panel').hidden = true; $('nearby-btn').setAttribute('aria-pressed', 'false'); showArea(null); quiet(false);
     const side = $('nb-side'); if (side && side.open) { side.dataset.byCode = '1'; side.open = false; }
+    toTop(false);
     dock(); }
+  // v145: opening Nearby folds the street search and moves Nearby to the top of the sidebar; closing puts both back
+  let homeMark = null, foldedPick = false;
+  function toTop(on) {
+    const side = $('nb-side'), pick = $('pick-panel'); if (!side || !pick) return;
+    if (on) {
+      if (!homeMark) { homeMark = document.createComment('nb-side'); side.before(homeMark); }
+      if (side.nextElementSibling !== pick) pick.before(side);
+      if (pick.open) { foldedPick = true; pick.open = false; }
+    } else {
+      if (homeMark) { homeMark.replaceWith(side); homeMark = null; }
+      if (foldedPick) { foldedPick = false; pick.open = true; }
+    }
+  }
   // the start menu counts your streets: keep it current as streets come and go (v131)
   function sync() {
     const p = $('nb-panel'); if (!p || p.hidden) return;

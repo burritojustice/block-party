@@ -2,6 +2,11 @@
 
 All changes are in `index.html` unless noted. `data/streets.json` and `scripts/build_data.py` are unchanged since v1.
 
+## v145
+
+- **Opening Nearby folds the street search and moves Nearby to the top of the sidebar.** Closing Nearby puts it back where it was and opens the search again if it was open before.
+- **Nearby:** a line between the Find nearby row and the Closest row, and the two buttons are now exactly as tall as the menus.
+
 ## v144
 
 - **Your files' points are plain dots when zoomed out**, like lines and areas: stars, triangles and diamonds appear from zoom 13. Format → Show as still picks always shapes or always dots.
