@@ -2,6 +2,10 @@
 
 All changes are in `index.html` unless noted. `data/streets.json` and `scripts/build_data.py` are unchanged since v1.
 
+## v149
+
+- **Rows at the same place get a count badge**, like Matcher's: a dark circle with how many, beside the point or at the middle of the line or area, when two or more rows in a file have the same location (Civic Center, Grant Ave in Chinatown). It follows the file's on / off.
+
 ## v148
 
 - **Closest draws lines on the map:** a dashed line in the list's color from the nearest point of the starting place to each match, with the distance on it, and the map fits them all. Opening one starting place in the table shows only its lines.
