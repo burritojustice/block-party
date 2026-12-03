@@ -2,6 +2,18 @@
 
 All changes are in `index.html` unless noted. `data/streets.json` and `scripts/build_data.py` are unchanged since v1.
 
+## v151
+
+- **Pathfinder opens with a welcome box:** what Focus is on, with each file's dot and how many rows it has, then "Click a place for more info, or choose Nearby to see what's close to you. To look at other streets and places, click Focus at the top." with a Nearby button. It closes itself after 20 seconds.
+- **A site's own files go in links as short names:** `#sources=block_parties,green_infrastructure,cjf_grantees` instead of their full addresses. Links with `sources=` load just those files.
+- **Nearby starts from your streets, or else from where you are** (no longer from a file), and asks for your location as it opens. If location is off, it says so and the next click on the map becomes the starting place (that click doesn't bring up the Focus note).
+- **Nearby centers on you once**, when you ask. Moving the map yourself stops it from jumping back; ◎ still goes to you. Closest re-fits the map only when what you asked for changes, not on each re-run.
+- **◎ is dark while your location is on.**
+- **Street sweeping on full cards is folded**, showing the next sweeping when closed. Cards opened for a file's row don't show the "sweeping soon" chip.
+- **Hovering a file's row shows only what matters:** project, name, organization, location and CNN (other files: plain fields, without ids, CNN lists and location columns).
+- **Clicking a file's line works when you're a few pixels off:** before, the street under it took the click and you got the street's card instead of the project's (or nothing).
+- **No cross streets for streets that came from a file's row,** Select blocks or Nearby (only typed streets get them).
+
 ## v150
 
 - **Pathfinder's intro:** "Learn more about your city, by street, by block, by neighborhood. Find San Francisco businesses, land use, Muni lines, bike lanes, street slope, and more!"
