@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build: v150 -->
+<!-- build: v151 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -471,7 +471,7 @@ td.tbl-num { text-align: right; font-variant-numeric: tabular-nums; }
 /* v84: full screen and 3D sit with the zoom buttons */
 .bp-ctl button { display: grid; place-items: center; }
 .bp-ctl button svg { width: 17px; height: 17px; stroke: #1E2340; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.bp-ctl #ctl-me[aria-pressed="true"] svg { stroke: #1C7ED6; }
+.bp-ctl #ctl-me[aria-pressed="true"] { background: #1E2340; } .bp-ctl #ctl-me[aria-pressed="true"] svg { stroke: #fff; }   /* v151: dark while location is on */
 .bp-ctl #ctl-me.is-busy svg { animation: bp-spin 1s linear infinite; }
 @keyframes bp-spin { to { transform: rotate(360deg); } }
 .bp-ctl #ctl-3d { font: 700 12px/1 system-ui, sans-serif; color: #1E2340; letter-spacing: -.02em; }
@@ -701,7 +701,8 @@ summary::marker { font-size: 1.15em; }
 .near-pick { display: inline-flex; gap: 6px; align-items: center; font-size: 12.5px; font-weight: 600; letter-spacing: 0; text-transform: none; }
 .focus-offer { position: absolute; left: 50%; bottom: 44px; transform: translateX(-50%); z-index: 50; display: flex; align-items: center; gap: 8px; max-width: min(92%, 520px);
   background: #fff; border: 2px solid var(--ink); border-radius: 12px; padding: 8px 10px 8px 14px; box-shadow: 0 3px 0 var(--ink); font-size: 13.5px; font-weight: 600; }
-.focus-offer .btn { flex: none; } .focus-offer .fo-x { border: 0; background: none; font-size: 18px; cursor: pointer; padding: 0 2px; }   /* v144 */
+.focus-offer .btn { flex: none; } .focus-offer.fo-welcome { align-items: flex-start; max-width: min(94%, 600px); font-weight: 500; } .fo-welcome p { margin: 4px 0 0; }
+.fo-file { display: inline-flex; align-items: center; gap: 4px; margin-right: 8px; white-space: nowrap; font-weight: 700; } .fo-file small { color: var(--ink-soft); font-weight: 600; } .focus-offer .fo-x { border: 0; background: none; font-size: 18px; cursor: pointer; padding: 0 2px; }   /* v144 */
 /* v143: one select look in every browser (Chrome on a Mac drew its own gray buttons) */
 .nb-step select, .tbl-nb select, .tbl-head select, .near-pick select, .fmt-grid select, select.hood-sel { -webkit-appearance: none; appearance: none; padding-right: 24px !important; background-repeat: no-repeat; background-position: right 9px center; background-size: 10px 6px;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%231E2340' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); text-overflow: ellipsis; }
@@ -1466,7 +1467,7 @@ window.GoogleDrive = (() => {
 
 </script>
 <script>
-const _BUILD_VERSION = 'v150';
+const _BUILD_VERSION = 'v151';
 // airmapper-lib (burritojustice/airmapper-lib), shared with Airmapper: how a row picks its shape, CNNs or
 // lat / lon (geometryOf), and the switch from dots to shapes by zoom (autoZoom). Pinned to a commit, with
 // the same commit in vendor/airmapper-lib.js for when jsDelivr can't be reached.
@@ -1564,11 +1565,11 @@ const SITES = {
       intro: 'Learn more about your city, by street, by block, by neighborhood. Find San Francisco businesses, land use, Muni lines, bike lanes, street slope, and more!',
     },
     files: [
-      { url: 'sites/pathfinder/block-party-2026.csv', name: 'Block Parties 2026', button: 'Show Block Parties', title: 'Location', color: '#D91BB5',
+      { id: 'block_parties', url: 'sites/pathfinder/block-party-2026.csv', name: 'Block Parties 2026', button: 'Show Block Parties', title: 'Location', color: '#D91BB5',
         aliases: { Project: 'Confirmed Location', Name: 'Name', Organization: 'Are you applying on behalf of an organization, business, or other entity?', Location: 'Block Party 2026 geo' } },
-      { url: 'sites/pathfinder/green-infrastructure.csv', name: 'Green Infrastructure', button: 'Show Green Infrastructure', title: 'Project', color: '#00B4C5',
+      { id: 'green_infrastructure', url: 'sites/pathfinder/green-infrastructure.csv', name: 'Green Infrastructure', button: 'Show Green Infrastructure', title: 'Project', color: '#00B4C5',
         aliases: { Project: 'Project', Name: 'Name', Organization: 'Organizations (from Project)', Location: ['streets', 'neighborhood (matched)'] } },
-      { url: 'sites/pathfinder/cjf-grantees-2026.csv', name: 'CJF Grants 2026', button: 'Show CJF Grants', title: 'Project', color: '#F2B705' },
+      { id: 'cjf_grantees', url: 'sites/pathfinder/cjf-grantees-2026.csv', name: 'CJF Grants 2026', button: 'Show CJF Grants', title: 'Project', color: '#F2B705' },
     ],
   },
 };
@@ -1726,7 +1727,7 @@ const I18N = {
     dropZone: 'Drop a CSV or GeoJSON to add it as a layer', dropCount: '{n} on the map', dropSkipped: '{n} without a location', dropRemove: 'Remove this file',
     dropAdded: 'Added {name}: {n} on the map', dropAddedSkip: 'Added {name}: {n} on the map, {k} rows without a location', dropBad: "Couldn't read {name}",
     dropNone: 'No locations in {name}: it needs lat/lon columns, WKT, a CNN column, or GeoJSON', dropYours: 'your file', dropUnnamed: '(no name)',
-    nearbyBtn: '◎ Nearby', nbStart: 'Start from', nbLookFor: 'Look for', showing: 'Showing', focusOffer: 'Focus is on {name}, so streets and corners don’t respond to clicks.', focusOfferOff: 'Turn off Focus', nbHow: 'How near', nbFind: 'Find nearby', nbDist: 'Distance…', nbDesc: 'Street or area…', nbClosest: 'Closest', nbClosestTip: 'The closest places from what’s ticked, however far: a mix of kinds, or a few of each', nbClosestN_mix: 'Closest {n}, a mix', nbClosestN_each: 'Closest {n} of each kind', nbBy_mix: 'a mix', nbBy_each: 'of each kind', nbNearest: 'closest', nbLayers: 'City layers',
+    nearbyBtn: '◎ Nearby', nbStart: 'Start from', nbLookFor: 'Look for', showing: 'Showing', focusWelcome: 'Focusing on', focusWelcomeHow: 'Click a place for more info, or choose Nearby to see what’s close to you. To look at other streets and places, click Focus at the top.', focusOffer: 'Focus is on {name}, so streets and corners don’t respond to clicks.', focusOfferOff: 'Turn off Focus', nbHow: 'How near', nbFind: 'Find nearby', nbDist: 'Distance…', nbDesc: 'Street or area…', nbClosest: 'Closest', nbClosestTip: 'The closest places from what’s ticked, however far: a mix of kinds, or a few of each', nbClosestN_mix: 'Closest {n}, a mix', nbClosestN_each: 'Closest {n} of each kind', nbBy_mix: 'a mix', nbBy_each: 'of each kind', nbNearest: 'closest', nbLayers: 'City layers',
     nbNearMe: 'Near me (your location)', nbStreetsN: 'Your selected streets ({n})', nbNoFiles: 'Add a file (Layers ▾) to look for your own lists.', nbByHood: 'by neighborhood',
     nbStorefronts: 'storefronts', nbAllRegs: 'all registrations', nbYou: 'You', nbYourStreets: 'Your streets', nbWorking: 'Matching {n} of {total}…',
     nbSum: '{n} places · {m} matches · {how}', nbInTable: 'The table lists them, with Copy and downloads. Open a row to see its matches; the map rings them.', nbChange: 'Change', nbPickedNone: 'nothing ticked', nbPickedN: '{first} and {n} more', nbSideHint: 'What\'s near your streets or your files', nbOpenHere: 'Open in Nearby', nbNearYou: 'Near you · {how}', nbNearOne: 'Near {name} · {how}',
@@ -1735,7 +1736,7 @@ const I18N = {
     focusToast: 'Focus: clicks and hover now go only to {name}. Press Esc or ✕ to go back.', focusToastInts: 'Focus: clicks and hover now go only to intersections (zoom in to see the corners). Press Esc or ✕ to go back.',
     focusBtnTitle: 'Choose what clicks on the map go to', focusOffTitle: 'Stop focusing (Esc)', focusPopTitle: 'Clicks go to', focusFiles: 'Your files',
     focus_files: 'All your files', focus_all: 'Everything', focus_route: 'Route / ride', focus_streets: 'Streets', focus_ints: 'Intersections', focus_biz: 'Businesses', focus_trees: 'Street trees', focus_places: 'Schools, clinics, stations', focus_lots: 'Lots (parcels)', flavorTitle: 'Basemap',
-    nbCopy: 'Copy', nbGeojson: 'GeoJSON view', nbCopied: 'Copied {n} rows', nbTableSrc: 'Nearby: {name} ({n})', nbLocating: 'Finding where you are…', nbNoGeo: "Couldn't get your location",
+    nbCopy: 'Copy', nbGeojson: 'GeoJSON view', nbCopied: 'Copied {n} rows', nbTableSrc: 'Nearby: {name} ({n})', nbLocating: 'Finding where you are…', nbNoGeo: "Couldn't get your location", nbClickMap: 'Location is off. Click the map where you want to start from.',
     focusBtn: 'Focus', focusOn: 'Focused', focusTitle: 'Make only this file clickable', focusThis: 'Focus on this file', focusOff: 'Back to streets', focusBar1: 'Clicks go to', focusBar2: '· streets are paused',
     nextTitle: '{name}: {n} places on the map', nextText: 'Click one to see what’s around it, or use Nearby to match it against your other lists.', dismiss: 'Dismiss',
     nearbyHead: 'Nearby', nearYourFiles: 'Your files:', nearSame: 'Same {area}', nearWithin: 'Within {d}', bizMoreHere: '…and {n} more at {a}',
@@ -1810,7 +1811,7 @@ const I18N = {
     cvSlope: 'Slope', cvHomes: 'Homes', cvBiz: 'Businesses', cvTrees: 'Trees', cvLen: 'Length', cvMuni: 'Muni', cvPeople: 'People', cvZone: 'Zoning', cvSup: 'Supervisor district', cvZip: 'ZIP code', cvHood: 'Neighborhood',
     sumSlope: '{pct}% slope', sumHomes: '{n} homes', sumBiz: '{n} biz', sumTrees: '{n} trees', sumMuni: 'Muni {r}', sumNoMuni: 'no Muni', sumPeople: '{n} people', sumLegs: '{n} streets meet',
     streetView: 'Street View ↗',
-    swTitle: 'Street sweeping', swNone: 'No sweeping listed', swSource: 'SF Public Works', swNoHolidays: 'Not on holidays · SF Public Works',
+    swNextIs: 'Next:', swTitle: 'Street sweeping', swNone: 'No sweeping listed', swSource: 'SF Public Works', swNoHolidays: 'Not on holidays · SF Public Works',
     swAnd: 'and', swDays: 'Sunday,Monday,Tuesday,Wednesday,Thursday,Friday,Saturday', swOrd: '1st,2nd,3rd,4th,5th',
     swEvery: 'Every {day}', swNth: '{nth} {day}', swHolidayRow: 'Holidays, {time}',
     swNow: 'Sweeping now · until {until}', swInMin: 'In {m} min', swTodayHM: 'Today in {h} hr {m} min', swTodayH: 'Today in {h} hr',
@@ -5130,11 +5131,17 @@ function writeHash() {
   if (typeof landCats !== 'undefined' && [...landCats].sort().join() !== [...LAND_DEFAULT].sort().join())
     parts.push('lands=' + ([...landCats].join(',') || 'none'));
   if (LANG !== 'en') parts.push('lang=' + LANG);
-  if (typeof Drops !== 'undefined') for (const u of Drops.urls()) parts.push('url=' + encodeURIComponent(u));
+  // v151: a site's own files go in as short ids (sources=block_parties,…), not their full links
+  if (typeof Drops !== 'undefined') {
+    const src = [];
+    for (const u of Drops.urls()) { const sf = siteFileOf(u); if (sf && sf.id) src.push(sf.id); else parts.push('url=' + encodeURIComponent(u)); }
+    if (src.length) parts.push('sources=' + src.join(','));
+  }
   try { const pk = SelAreas.pickHash(); if (pk) parts.push('pick=' + pk); } catch (e) { }
   const h = parts.length ? '#' + parts.join('&') : '';
   if (h !== location.hash) { writingHash = true; history.replaceState(null, '', baseUrl() + location.search + h); writingHash = false; }
 }
+const siteFileOf = u => SITE.files.find(f => { try { return new URL(f.url, location.href).href === u; } catch (e) { return false; } });
 function readHash() {
   const p = new URLSearchParams(location.hash.slice(1));
   const list = k => (p.get(k) || '').split(',').map(s => s.trim()).filter(Boolean);
@@ -5143,7 +5150,7 @@ function readHash() {
   if (p.has('cnn') && Logic.db) RideParts.load(list('rs'));
   return { cnn: list('cnn').filter(x => /^p\d+$/.test(x) || /^x:\d+-\d+$/.test(x) || Number(x)), pc: p.get('pc6') || p.get('pc'), pcPrec: p.get('pc6') ? 6 : 5, street: list('street'), all: p.get('all') === '1', minor: p.get('minor') !== '0', lang: p.get('lang'), quiet: list('quiet'),
     layers: Object.fromEntries(list('layers').map(x => x.split(':')).filter(x => x.length === 2)), lands: p.get('lands'),
-    areas: Object.fromEntries(list('areas').map(x => x.split(':')).filter(x => x.length === 2)), urls: p.getAll('url'), pick: p.get('pick'), route: p.get('route') === '1' };
+    areas: Object.fromEntries(list('areas').map(x => x.split(':')).filter(x => x.length === 2)), urls: p.getAll('url'), sources: p.has('sources') ? list('sources') : null, pick: p.get('pick'), route: p.get('route') === '1' };
 }
 function applyHash() {
   const h = readHash();
@@ -5469,7 +5476,7 @@ function addMapLayers() {
     hoverCardFromMap(null);
   });
   const clickInt = e => {
-    const f = e.features[0]; if (!f || SelAreas.picking() || hoverHit(e, Drops.pointIds())) return;
+    const f = e.features[0]; if (!f || SelAreas.picking() || Drops.near(e.point)) return;
     const i = state.results.find(r => r.cnn === f.properties.cnn) || Logic.intItem(f.properties.cnn);
     toggleFromMap(i);
   };
@@ -5506,7 +5513,7 @@ function addMapLayers() {
     hoverCardFromMap(null);
   });
   map.on('click', 'bp-all-hit', e => {
-    if (SelAreas.picking() || onCorner(e) || hoverHit(e, ['bp-lyr-trees', 'bp-lyr-businesses', ...Drops.pointIds()])) return;
+    if (SelAreas.picking() || onCorner(e) || hoverHit(e, ['bp-lyr-trees', 'bp-lyr-businesses']) || Drops.near(e.point)) return;   // v151: a file's line near the click wins
     const f = e.features[0]; if (!f) return;
     toggleFromMap(Logic.db.byCnn.get(f.properties.cnn));
   });
@@ -5540,7 +5547,8 @@ function addMapLayers() {
   Drops.onMap(popup);
   map.on('styleimagemissing', e => { if (String(e.id).startsWith('bp-shape-')) addShapeImages(); if (String(e.id).startsWith('bp-marsh-')) addMarshImages(); });
   map.on('click', e => SelAreas.onMapClick(e));
-  map.on('click', e => Focus.offer(e));
+  map.on('click', e => { if (NearbyView.mapClick(e)) return; Focus.offer(e); });
+  map.on('movestart', e => { if (e.originalEvent) NearbyView.userMoved(); });   // v151: a click that sets Nearby's start isn't a Focus slip
   // a tap on the map folds the map key (its toggle can sit under the toolbar): on phones any tap, on
   // computers a click on empty map, so picking streets doesn't keep closing it (v113)
   map.on('click', e => {
@@ -6009,7 +6017,7 @@ const Focus = (() => {
     return hitOf(kind).includes(id);
   }
   const label = k => !k ? '' : k === 'files' ? t('focus_files') : k[0] === 'f' ? Drops.fileName(+k.slice(1)) : t('focus_' + k);
-  function set(k) {
+  function set(k, quiet) {
     if (k === kind) k = null;
     const was = kind; kind = k;
     if (was && was[0] === 'f' && (!k || k !== was)) Drops.focus(null);
@@ -6021,20 +6029,38 @@ const Focus = (() => {
     else if (k !== 'lots' && autoLots) { autoLots = false; setOverlay('landuse', 'off'); }
     if (popOwner) { try { document.querySelectorAll('.maplibregl-popup:not(.bp-rec)').forEach(p => p.remove()); } catch (e) { } popOwner = null; }
     sync();
-    if (k) toast(t(k === 'ints' ? 'focusToastInts' : 'focusToast', { name: label(k) }));
+    if (k && !quiet) toast(t(k === 'ints' ? 'focusToastInts' : 'focusToast', { name: label(k) }));
+    if (!k && $('focus-offer')) $('focus-offer').hidden = true;
   }
-  // v144: with Focus on files, a click on anything else (a street, a corner) offers to turn Focus off
-  let offerT = 0;
-  function offer(e) {
-    if (!kind || !(kind === 'files' || kind[0] === 'f')) return;
-    const ids = map.getStyle().layers.map(l => l.id).filter(id => /^bp-drop-\d+-/.test(id) || /^bp-feat-hl/.test(id));
-    if (map.queryRenderedFeatures([[e.point.x - 6, e.point.y - 6], [e.point.x + 6, e.point.y + 6]], { layers: ids }).length) return;
+  // v151: the first look at a site that starts focused on its files: what's on, how many, and where to go next
+  function box() {
     let el = $('focus-offer');
     if (!el) {
       el = document.createElement('div'); el.id = 'focus-offer'; el.className = 'focus-offer'; el.setAttribute('role', 'status');
       document.querySelector('.map-wrap').appendChild(el);
-      el.addEventListener('click', ev => { if (ev.target.closest('[data-fo-off]')) set(null); if (ev.target.closest('button')) el.hidden = true; });
+      el.addEventListener('click', ev => {
+        if (ev.target.closest('[data-fo-off]')) set(null);
+        if (ev.target.closest('[data-fo-nearby]')) NearbyView.open();
+        if (ev.target.closest('button')) el.hidden = true;
+      });
     }
+    return el;
+  }
+  function welcome() {
+    const el = box(), on = Drops.files().filter(f => f.on);
+    el.classList.add('fo-welcome');
+    el.innerHTML = `<div><b>${esc(t('focusWelcome'))}</b> ${on.map(f => `<span class="fo-file"><i class="site-dot" style="background:${f.color}"></i>${esc(Drops.fileName(f.id))} <small>${f.feats.length.toLocaleString()}</small></span>`).join(' ')}
+      <p>${esc(t('focusWelcomeHow'))}</p></div><button type="button" class="btn small primary" data-fo-nearby>${esc(t('nearbyBtn'))}</button><button type="button" class="fo-x" aria-label="${esc(t('plClose'))}">×</button>`;
+    el.hidden = false; clearTimeout(offerT); offerT = setTimeout(() => { el.hidden = true; }, 20000);
+  }
+  // v144: with Focus on files, a click on anything else (a street, a corner) offers to turn Focus off
+  let offerT = 0, skipOffer = false;
+  function offer(e) {
+    if (!kind || !(kind === 'files' || kind[0] === 'f')) return;
+    const ids = map.getStyle().layers.map(l => l.id).filter(id => /^bp-drop-\d+-/.test(id) || /^bp-feat-hl/.test(id));
+    if (map.queryRenderedFeatures([[e.point.x - 6, e.point.y - 6], [e.point.x + 6, e.point.y + 6]], { layers: ids }).length) return;
+    if (skipOffer) { skipOffer = false; return; }
+    const el = box(); el.classList.remove('fo-welcome');
     el.innerHTML = `<span>${esc(t('focusOffer', { name: kind === 'files' ? label(kind).toLowerCase() : label(kind) }))}</span><button type="button" class="btn small" data-fo-off>${esc(t('focusOfferOff'))}</button><button type="button" class="fo-x" aria-label="${esc(t('plClose'))}">×</button>`;
     el.hidden = false; clearTimeout(offerT); offerT = setTimeout(() => { el.hidden = true; }, 9000);
   }
@@ -6072,7 +6098,7 @@ const Focus = (() => {
     const GATED = new Set(['click', 'dblclick', 'mousemove', 'mouseenter', 'mousedown', 'contextmenu', 'touchstart']);
     m.on = (type, a, b) => typeof a === 'string' && typeof b === 'function' && GATED.has(type) ? on(type, a, e => { if (allows(a)) b(e); }) : on(type, a, b);
   }
-  return { setup, set, allows, gate, offer, get kind() { return kind; } };
+  return { setup, set, allows, gate, offer, welcome, skipNext: () => { skipOffer = true; }, get kind() { return kind; } };
 })();
 const HOVER = {
   points: () => [...POI_LAYERS, 'bp-lyr-trees', 'bp-lyr-businesses', ...Drops.pointIds()],
@@ -6969,10 +6995,16 @@ const Sweep = (() => {
     const now = new Date(), any = sts.filter(st => (cache.get(st.cnn) || []).length);
     if (!any.length) return `<dt>${esc(t('swTitle'))}</dt><dd class="muted">${esc(t('swNone'))}</dd>`;
     const foot = `<span class="muted sw-foot">${esc(t(sts.some(st => (cache.get(st.cnn) || []).some(p => !+p.holidays)) ? 'swNoHolidays' : 'swSource'))}</span>`;
-    if (!isInt(s)) return `<dt>${esc(t('swTitle'))}</dt><dd>${sidesHTML(s, now)}${foot}</dd>`;
+    // v151: folded; closed, it says when the next sweeping is
+    if (!isInt(s)) { const nx = nextAny(s, now); return `<dt>${esc(t('swTitle'))}</dt><dd>${foldDD(nx ? esc(t('swNextIs')) + ' ' + chip(nx, `data-sw="${s.cnn}" data-sw-k="*" data-sw-any`) : esc(t('swStreets', { n: 1 })), sidesHTML(s, now) + foot, 'sweep-' + s.cnn)}</dd>`; }
     const soonest = soon(s);
     const body = any.map(st => `<div class="sw-street"><p class="sw-st">${esc(P(st.street))} <span class="muted">${esc(P(st.f))} – ${esc(P(st.t))}</span></p>${sidesHTML(st, now)}</div>`).join('') + foot;
     return `<dt>${esc(t('swTitle'))}</dt><dd>${foldDD(esc(t('swStreets', { n: any.length })) + (soonest ? ' ' + chip(soonest, `data-sw="${s.cnn}" data-sw-k="*"`) : ''), body, 'sweep-' + s.cnn)}</dd>`;
+  }
+  function nextAny(s, now = new Date()) {
+    let best = null;
+    for (const st of streetsOf(s)) for (const g of sides(st, now)) if (g.next && (!best || g.next.a < best.a)) best = g.next;
+    return when(best, now);
   }
   // the soonest sweeping on a card's streets, if it's now or within 24 hours (closed cards show it)
   function soon(s, now = new Date()) {
@@ -6981,14 +7013,15 @@ const Sweep = (() => {
     for (const st of streetsOf(s)) { load(st); for (const g of sides(st, now)) if (g.next && (!best || g.next.a < best.a)) best = g.next; }
     const w = when(best, now); return w && w.ms < 864e5 ? w : null;
   }
-  function soonHTML(s) { const w = soon(s); return w ? chip({ ...w, text: t('swChip', { when: w.text }) }, `data-sw="${s.cnn}" data-sw-k="*" data-sw-chip`) : ''; }
+  function soonHTML(s) { if (Drops.cards.onCard(s.cnn)) return '';   // v151: not on cards opened for a file's row
+    const w = soon(s); return w ? chip({ ...w, text: t('swChip', { when: w.text }) }, `data-sw="${s.cnn}" data-sw-k="*" data-sw-chip`) : ''; }
   // the countdowns keep time while the page is open
   setInterval(() => {
     const now = new Date();
     for (const el of document.querySelectorAll('[data-sw]')) {
       const c = el.dataset.sw, k = el.dataset.swK, s = state.results.find(r => String(r.cnn) === c) || Logic.item(+c); if (!s) continue;
       let w;
-      if (k === '*') w = soon(s, now);
+      if (k === '*') w = 'swAny' in el.dataset ? nextAny(s, now) : soon(s, now);
       else { const g = sides(isInt(s) ? s : s, now).find(x => x.name === k); w = g && when(g.next, now); }
       if (!w) { el.remove(); continue; }
       el.className = `sw-next sw-${w.cls}`; el.textContent = 'swChip' in el.dataset ? t('swChip', { when: w.text }) : w.text;
@@ -8339,11 +8372,22 @@ const Drops = (() => {
     const rows = f.fields.filter(k => p[k] != null && p[k] !== '').map(k => [k, String(p[k])]);
     return `<div class="rec"><b>${esc(nameOf(f, p) || f.name)}</b><br><span class="pop-lyr">${esc(f.name)}</span>${recRows(rows)}</div>`;
   }
+  const HOVER_ORDER = [/^project$/i, /^name$/i, /^(organi[sz]ation|org)(\/company)?$/i, /^location$/i, /^cnn$/i], HOVER_KEYS = new RegExp(HOVER_ORDER.map(r => r.source).join('|'), 'i');
   function hoverHTML(f, p) {
-    const other = f.fields.filter(k => k !== f.nameField && !LAT.test(k) && !LON.test(k) && !GEO.test(k) && p[k] != null && p[k] !== '' && String(p[k]).length < 80).slice(0, 3);
+    // v151: the important fields only (project, name, organization, location, CNN); other files: plain fields, no ids or location columns
+    const title = nameOf(f, p) || f.name, ok = k => k !== f.nameField && p[k] != null && !EMPTY_V.test(String(p[k])) && String(p[k]) !== title && String(p[k]).length < 120;
+    const key = f.fields.filter(k => HOVER_KEYS.test(k) && ok(k)).sort((a, b) => HOVER_ORDER.findIndex(r => r.test(a)) - HOVER_ORDER.findIndex(r => r.test(b)));
+    const other = f.fields.some(k => HOVER_KEYS.test(k)) ? key
+      : f.fields.filter(k => ok(k) && !LAT.test(k) && !LON.test(k) && !GEO.test(k) && !/(^|_)(id|ids|cnns|wkt|geom|polygon|parcels?|nearby)(_|$)|^(type|part|parts|confidence)$/i.test(k)).slice(0, 3);
     return `<b>${esc(nameOf(f, p) || f.name)}</b>${other.map(k => `<br><span class="pop-lyr">${esc(k)}: ${esc(p[k])}</span>`).join('')}<br><span class="pop-lyr">${esc(shown(f))}</span>`;
   }
   const fileOf = layerId => files.find(f => layerId.startsWith(`bp-drop-${f.id}-`));
+  // v151: a file's point or line within a few pixels of a click (thin lines are hard to hit exactly)
+  function nearHit(pt, r = 6) {
+    const live = pointIds().filter(id => map.getLayer(id) && map.getLayoutProperty(id, 'visibility') !== 'none'); if (!live.length) return null;
+    const hits = map.queryRenderedFeatures([[pt.x - r, pt.y - r], [pt.x + r, pt.y + r]], { layers: live });
+    return hits.find(h => /-(pt|sym|dot|stack)$/.test(h.layer.id)) || hits[0] || null;
+  }
   let wired = false;
   function wire(popup) {
     if (wired) return; wired = true;
@@ -8362,8 +8406,7 @@ const Drops = (() => {
     });
     map.on('click', e => {
       if (SelAreas.picking()) return;
-      const live = pointIds().filter(id => map.getLayer(id));
-      let hit = live.length ? map.queryRenderedFeatures(e.point, { layers: live })[0] : null;
+      let hit = nearHit(e.point);   // v151: a few pixels' slack, the same the street click gives way to
       if (!hit) {
         const fills = fillIds().filter(id => map.getLayer(id));
         hit = fills.length ? map.queryRenderedFeatures(e.point, { layers: fills })[0] : null;
@@ -9062,7 +9105,7 @@ const Drops = (() => {
     // add a block or intersection card, checked (never toggles one off)
     function addCard(s) {
       if (!state.results.some(r => r.cnn === s.cnn)) { state.results = [...state.results, s]; if (!state.title) state.title = t('linkedBlocks'); }
-      state.checked.add(s.cnn);
+      state.checked.add(s.cnn); viaMap.add(s.cnn);   // v151: a file's row isn't a typed street: no cross streets
     }
     function toggle(fid, i) {
       const o = featOf([fid, i]); if (!o) return;
@@ -9130,7 +9173,7 @@ const Drops = (() => {
       for (const [k, c] of onCards) if (!c.some(x => cnns.has(x))) onCards.delete(k);
       if (onCards.size !== n) highlight();
     }
-    return { toggle, draw, highlight, setup, facts, brief, prune, spot: (fid, i) => { const o = featOf([fid, i]); return o ? spot(o.x) : null; },
+    return { onCard: cnn => [...onCards.values()].some(c => c.includes(cnn)), toggle, draw, highlight, setup, facts, brief, prune, spot: (fid, i) => { const o = featOf([fid, i]); return o ? spot(o.x) : null; },
       cardOf: (fid, i) => { const o = featOf([fid, i]); const tg = o ? targets(o.x) : []; return tg && tg[0] ? tg[0].cnn : null; },
       has: (fid, i) => picked.some(([a, b]) => a === fid && b === i) || onCards.has(`${fid}:${i}`),
       countFor: id => picked.filter(([a]) => a === id).length + [...onCards.keys()].filter(k => k.startsWith(id + ':')).length,
@@ -9172,7 +9215,7 @@ const Drops = (() => {
         'icon-allow-overlap': true, 'icon-ignore-placement': true },
       paint: { 'icon-color': '#FFD43B', 'icon-halo-color': '#1E2340', 'icon-halo-width': 1.5 } });
     wire(popup); for (const f of files) if (!map.getSource('drop-' + f.id)) addLayers(f); }
-  return { who: p => WHO.map(re => Object.keys(p || {}).find(k => re.test(k))).filter(k => k && p[k] != null && !EMPTY_V.test(String(p[k]))).map(k => String(p[k])), add, addURL, addRows: (name, rows, url, src, extra) => { const f = addText('', name, url, rows, src || 'search'); if (f && extra) { Object.assign(f, extra); renderMenu(); } return !!f; },
+  return { near: (pt, r) => nearHit(pt, r), who: p => WHO.map(re => Object.keys(p || {}).find(k => re.test(k))).filter(k => k && p[k] != null && !EMPTY_V.test(String(p[k]))).map(k => String(p[k])), add, addURL, addRows: (name, rows, url, src, extra) => { const f = addText('', name, url, rows, src || 'search'); if (f && extra) { Object.assign(f, extra); renderMenu(); } return !!f; },
     removeNow: id => remove(id), relocate, nearSummary: (n, s) => summary(n, s), syncExtent: () => syncExtent(), rule: (it, how, k) => rule(it, how, k), combineWKT, urls, listRows, nearPicker, setNearFrom, showExtent, withAdj: (k, n) => withAdj(k, n), parseCSV, focus, focusedId: () => focusId, items, blocksOut: (s, k) => blocksOut(s, k), ablkOf: (it, r) => ablkOf(it, r), inAblk: (l, set) => inAblk(l, set), areaKey: () => areaKey(), get nearMode() { return nearMode; }, nearOptions, fileColor: fid => (files.find(x => x.id === fid) || {}).color, fileName: fid => { const f = files.find(x => x.id === fid); return f ? shown(f) : ''; }, setupUI, show, cards: FeatCards, picked: s => FeatCards.facts(s), reset: () => { nearMode = { ...NEAR_DEFAULT }; try { localStorage.removeItem(NEAR_KEY); } catch (e) { } renderMenu(); }, facts, text, areaNames, pointIds, onMap: mapReady_, files: () => files };
 })();
 /* ---------- the map key's checkboxes and category highlights ----------
@@ -9373,7 +9416,7 @@ function addCrossStreets() {
   }
   if (!add.length) { SelAreas.forget(); toast(t('crossNone')); return; }
   state.results = [...state.results, ...add];
-  add.forEach(o => state.checked.add(o.cnn));
+  add.forEach(o => { state.checked.add(o.cnn); viaMap.add(o.cnn); });
   render(); writeHash();
   toast(t('crossAdded', { n: add.length }));
 }
@@ -9767,12 +9810,13 @@ const NearbyView = (() => {
   // ---- where you are
   function locate() {
     return new Promise(done => {
-      if (!navigator.geolocation) { toast(t('nbNoGeo')); return done(); }
-      toast(t('nbLocating'));
-      navigator.geolocation.getCurrentPosition(p => { me = [p.coords.longitude, p.coords.latitude]; drawMe(); done(); }, () => { toast(t('nbNoGeo')); done(); }, { enableHighAccuracy: PHONE, timeout: 20000, maximumAge: 60000 });
+      if (!navigator.geolocation) { noGeo(); return done(); }
+      toast(t('nbLocating')); centerOnce = true;
+      navigator.geolocation.getCurrentPosition(p => { me = [p.coords.longitude, p.coords.latitude]; meClicked = false; drawMe(); meBtn(true); done(); }, () => { noGeo(); done(); }, { enableHighAccuracy: PHONE, timeout: 20000, maximumAge: 60000 });
       if (watch == null) watch = navigator.geolocation.watchPosition(p => {
         const n = [p.coords.longitude, p.coords.latitude], moved = me ? Math.hypot((n[0] - me[0]) * KX, (n[1] - me[1]) * KY) : Infinity;
-        me = n; drawMe();
+        if (meClicked) return;   // a spot picked on the map stays put
+        me = n; drawMe(); meBtn(true);
         if (moved > 30 && start === 'me' && res) run();   // the list follows you
       }, () => { }, { enableHighAccuracy: PHONE, maximumAge: 10000 });
     });
@@ -9781,7 +9825,22 @@ const NearbyView = (() => {
     if (!mapReady || !me) return;
     ensureLayers();
     map.getSource('nb-me').setData({ type: 'FeatureCollection', features: [{ type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: me } }] });
-    if (start === 'me' && !res) map.easeTo({ center: me, zoom: Math.max(map.getZoom(), 16.5), duration: reducedMotion() ? 0 : 700 });
+    // v151: center on you once, when asked; never again once you've moved the map yourself (◎ does it on purpose)
+    if (centerOnce && start === 'me' && !res) { centerOnce = false; map.easeTo({ center: me, zoom: Math.max(map.getZoom(), 16.5), duration: reducedMotion() ? 0 : 700 }); }
+  }
+  let centerOnce = false, meClicked = false, wantClick = false;
+  const meBtn = on => { const b = $('ctl-me'); if (b) b.setAttribute('aria-pressed', String(!!on)); };
+  // no location: ask for a click on the map, and start from there
+  function noGeo() {
+    centerOnce = false; wantClick = true;
+    toast(t('nbClickMap'));
+    const o = $('nb-out'); if (o && !res) o.innerHTML = `<p class="nb-hint nb-clickmap">${esc(t('nbClickMap'))}</p>`;
+  }
+  function mapClick(e) {
+    if (!wantClick || start !== 'me') return false;
+    wantClick = false; meClicked = true; me = [e.lngLat.lng, e.lngLat.lat]; drawMe();
+    run();
+    return true;
   }
   // ---- the map: starting places ringed dark, matches in their list's color
   function ensureLayers() {
@@ -9846,8 +9905,9 @@ const NearbyView = (() => {
       }
     }
     map.getSource('nb-spoke').setData({ type: 'FeatureCollection', features: spokes });
-    if (res && res.closest && spokes.length && fitted !== res) {
-      fitted = res; const b = new maplibregl.LngLatBounds(); spokes.forEach(f => f.geometry.type === "LineString" && f.geometry.coordinates.forEach(c => b.extend(c)));
+    const fk = res && [res.startLabel, res.howLabel, res.lists.map(l => l.key).join()].join('|');
+    if (res && res.closest && spokes.length && fitted !== fk) {   // v151: only when what's asked changes, not each re-run (you moving, a box ticked)
+      fitted = fk; const b = new maplibregl.LngLatBounds(); spokes.forEach(f => f.geometry.type === "LineString" && f.geometry.coordinates.forEach(c => b.extend(c)));
       map.fitBounds(b, { padding: 80, maxZoom: 18, duration: reducedMotion() ? 0 : 600 });
     }
   }
@@ -9903,7 +9963,7 @@ const NearbyView = (() => {
     const one = start && start.startsWith('s:') && segOfKey(start);
     const startOpts = [['me', t('nbNearMe')], ...(one ? [[start, placeOfSeg(one).name]] : []), ...(checkedSegs().filter(o => !isPiece(o)).length ? [['streets', t('nbStreetsN', { n: checkedSegs().filter(o => !isPiece(o)).length })]] : []),
       ...files.map(l => [l.key, `${l.label} (${l.n.toLocaleString()})`]), ...['schools', 'health', 'stations', 'lands'].filter(k => OVERLAYS[k]).map(k => [k, t('lyr_' + k)])];
-    if (!start || !startOpts.some(([v]) => v === start)) start = files.length ? files[0].key : startOpts.some(([v]) => v === 'streets') ? 'streets' : 'me';   // v131: your streets before your location
+    if (!start || !startOpts.some(([v]) => v === start)) start = startOpts.some(([v]) => v === 'streets') ? 'streets' : 'me';   // v151: your streets, else where you are (not a file: too much at once)
     for (const l of files) if (!seenFiles.has(l.key)) { seenFiles.add(l.key); chosen.add(l.key); }
     const box = l => `<label class="nb-chk"><input type="checkbox" value="${l.key}" ${chosen.has(l.key) ? 'checked' : ''} ${l.key === start ? 'disabled' : ''}><i class="nb-sw" style="background:${l.color}"></i>${esc(l.label)}${l.n ? ` <span class="muted">· ${l.n.toLocaleString()}</span>` : ''}${l.key === 'groups' ? ` <span class="muted">· ${esc(t('nbByHood'))}</span>` : l.key === 'businesses' ? ` <span class="muted">· ${esc(t(bizAll ? 'nbAllRegs' : 'nbStorefronts'))}</span>` : ''}</label>${l.key === 'businesses' && chosen.has('businesses') ? `<div class="land-chips nb-bizcats">${BIZ_CATS.map(([k, lab]) => `<label class="land-chip"><input type="checkbox" data-nb-bizcat="${k}" ${nbBizCats.has(k) ? 'checked' : ''}><i class="nb-sw" style="background:${BIZ_COLOR[k]}"></i>${esc(t(lab))}</label>`).join('')}<small class="lg-note">${esc(t('bizCatNote'))}</small></div>` : ''}`;
     const { cur, opts } = Drops.nearOptions();
@@ -9975,6 +10035,7 @@ const NearbyView = (() => {
     dock();
     if (!floating() && side) side.scrollIntoView({ block: 'nearest', behavior: reducedMotion() ? 'auto' : 'smooth' });
     if (res) showOut();
+    else if (start === 'me' && !me) locate();   // v151: Near me finds you as Nearby opens
   }
   function close() { $('nb-panel').hidden = true; $('nearby-btn').setAttribute('aria-pressed', 'false'); showArea(null); quiet(false);
     const side = $('nb-side'); if (side && side.open) { side.dataset.byCode = '1'; side.open = false; }
@@ -10145,11 +10206,11 @@ const NearbyView = (() => {
   const showAreaOf = id => { const r = id && res && res.rows.find(x => x.pl.id === id); if (r) showArea(r.pl); else showAll(); };
   // the map's ◎ button: where you are (blue dot, followed as you move), then Nearby can start there
   async function locateMe() {
-    if (!me) await locate();
+    if (!me || meClicked) { meClicked = false; me = null; await locate(); }
     if (me && mapReady) { drawMe(); map.easeTo({ center: me, zoom: Math.max(map.getZoom(), 16.5), duration: reducedMotion() ? 0 : 700 }); }
     return !!me;
   }
-  return { howLabel, setup, open, close, run, clear, uses, wants, cardFacts, dock, sync, inUse: () => !!res || !($('nb-panel') || { hidden: true }).hidden, dropFile, tableRows, headHTML, hover, pick, locateMe, subRowsHTML, focusRow, toggleGroup, showAreaOf, has: () => !!res, label: () => res ? t('nbTableSrc', { name: res.startLabel, n: res.rows.length }) : '', exportAs };
+  return { howLabel, setup, open, close, run, clear, uses, wants, cardFacts, dock, sync, inUse: () => !!res || !($('nb-panel') || { hidden: true }).hidden, dropFile, tableRows, headHTML, hover, pick, locateMe, mapClick, userMoved: () => { centerOnce = false; }, subRowsHTML, focusRow, toggleGroup, showAreaOf, has: () => !!res, label: () => res ? t('nbTableSrc', { name: res.startLabel, n: res.rows.length }) : '', exportAs };
 })();
 
 /* ---------- Address / Places: one box for addresses, lots, businesses (by name or NAICS), landmarks,
@@ -10748,7 +10809,7 @@ const SelAreas = (() => {
     const have = new Set(state.results.map(r => r.cnn)), add = streetsAroundOf(names).filter(sg => !have.has(sg.cnn));
     if (!add.length) { toast(t('pickNone')); return 0; }
     remember();
-    state.results = [...state.results, ...add]; add.forEach(o => state.checked.add(o.cnn));
+    state.results = [...state.results, ...add]; add.forEach(o => { state.checked.add(o.cnn); viaMap.add(o.cnn); });
     if (!state.title) state.title = t('linkedBlocks');
     render(); writeHash();
     return add.length;
@@ -10821,7 +10882,7 @@ const SelAreas = (() => {
     }
     if (!add.length) { toast(t('pickNone')); return; }
     remember();
-    state.results = [...state.results, ...add]; add.forEach(o => state.checked.add(o.cnn));
+    state.results = [...state.results, ...add]; add.forEach(o => { state.checked.add(o.cnn); viaMap.add(o.cnn); });
     if (!state.title) state.title = t('linkedBlocks');
     render(); writeHash();
     toast(t('pickAdded', { n: add.length, a: picks.size }));
@@ -10858,7 +10919,7 @@ const SelAreas = (() => {
     if (!add.length) { toast(t('aroundNone')); return; }
     remember();
     state.results = [...state.results, ...add];
-    add.forEach(o => state.checked.add(o.cnn));
+    add.forEach(o => { state.checked.add(o.cnn); viaMap.add(o.cnn); });
     render(); writeHash();
     toast(t('aroundAdded', { n: add.length, b: blocks.size }));
   }
@@ -12292,7 +12353,7 @@ function toggleFromMap(s) {
     toast(t('removed', { name: `${itemName(s)} (CNN ${s.cnn})` }));
     removeCard(s.cnn); return;
   } else {
-    state.checked.add(s.cnn);
+    state.checked.add(s.cnn); viaMap.add(s.cnn);
     toast(t('added', { name: `${itemName(s)} (CNN ${s.cnn})` }));
   }
   render(); writeHash();
@@ -12528,10 +12589,10 @@ function drawBunting() {
   applyHash();
   try { Ride.restoreTrace(); } catch (e) { console.warn('[block-party] trace', e); }
   // a copy's own files (SITES), unless the link already says which files to show
-  if (SITE.files.length && !h.urls.length) {
-    const ps = SITE.files.map(f => Drops.addURL(new URL(f.url, location.href).href, true, f.name));
+  if (SITE.files.length && (h.sources || !h.urls.length)) {
+    const ps = SITE.files.filter(f => !h.sources || h.sources.includes(f.id)).map(f => Drops.addURL(new URL(f.url, location.href).href, true, f.name));
     // v144: a site can start with Focus on its files (Pathfinder)
-    if (SITE.focus === 'files') Promise.allSettled(ps).then(() => { if (!Focus.kind && Drops.files().some(f => f.on)) Focus.set('files'); });
+    if (SITE.focus === 'files') Promise.allSettled(ps).then(() => { if (!Focus.kind && Drops.files().some(f => f.on)) { Focus.set('files', true); Focus.welcome(); } });
   }
   applyQuiet();
   render();
