@@ -2,6 +2,10 @@
 
 All changes are in `index.html` unless noted. `data/streets.json` and `scripts/build_data.py` are unchanged since v1.
 
+## v146
+
+- **A file's row on a card shows just who it is:** its Name and Organization, by their short names (Pathfinder's files map their long form questions to these). Empty answers like "NA" are left out. The other fields stay in the table and in downloads. Files with no name or organization column still show all their fields, folded, as before.
+
 ## v145
 
 - **Opening Nearby folds the street search and moves Nearby to the top of the sidebar.** Closing Nearby puts it back where it was and opens the search again if it was open before.
