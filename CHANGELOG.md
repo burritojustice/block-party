@@ -2,6 +2,12 @@
 
 All changes are in `index.html` unless noted. `data/streets.json` and `scripts/build_data.py` are unchanged since v1.
 
+## v141
+
+- **How near is two menus side by side** in Nearby: distances (Within 50 m, 100 m, 250 m, ¼ mile, ½ mile, always shortest first whatever the unit) and streets or areas (this street, around the corner, assessor blocks, same neighborhood, …). Picking from one clears the other.
+- **Closest:** a new button under them finds the closest places from what's ticked, however far, with a menu for how many (3, 5, 10 or 20; 5 to start). It counts across all the ticked lists together, nearest first. Neighborhood groups and districts, which have no distance, keep all theirs. Changing the number re-runs at once; picking a distance or area turns Closest off. No boundary is drawn on the map while it's on.
+- Nearby popups and lists no longer say the distance twice ("59 m · 59 m").
+
 ## v140
 
 - **Nearby's "City layers" fold.** The layers under Look for are now their own fold called City layers (it said "Block Party's layers", or "Pathfinder's layers" there). Closed, it lists what's ticked.
