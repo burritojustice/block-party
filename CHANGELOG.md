@@ -2,6 +2,14 @@
 
 All changes are in `index.html` unless noted. `data/streets.json` and `scripts/build_data.py` are unchanged since v1.
 
+## v142
+
+- **Closest: a mix, or some of each kind.** A menu beside Closest's number picks how:
+  - **a mix** (the default): the 5 closest, with different kinds first: the nearest place of each kind, then the rest by distance. Numbers 3, 5, 10, 20.
+  - **of each kind:** the 2 closest of every kind. Numbers 1, 2, 3, 5.
+- A kind is each ticked list, with businesses split into food, retail, services and other. When there are more kinds than places to show, the nearest kinds win.
+- Each list now looks only as far as it needs to, and businesses and trees no more than 2 km, so a sparse list doesn't make Closest read the city's businesses.
+
 ## v141
 
 - **How near is two menus side by side** in Nearby: distances (Within 50 m, 100 m, 250 m, ¼ mile, ½ mile, always shortest first whatever the unit) and streets or areas (this street, around the corner, assessor blocks, same neighborhood, …). Picking from one clears the other.
