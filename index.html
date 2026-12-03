@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build: v140 -->
+<!-- build: v141 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -692,7 +692,8 @@ summary::marker { font-size: 1.15em; }
 .sw-street { margin-bottom: 6px; } .sw-st { margin: 0 0 2px; font-weight: 700; } .sw-foot { display: block; font-size: 12px; }
 .seg-sum .sw-next { align-self: center; }
 /* v133: How near and Find on one line; Look for folds */
-.nb-howrow { display: flex; gap: 8px; align-items: center; } .nb-howrow select { flex: 1; min-width: 0; } .nb-howrow .btn { flex: none; }
+.nb-howrow { display: flex; gap: 8px; align-items: center; } .nb-howrow2 { margin-top: 6px; justify-content: space-between; }
+.nb-closest { display: inline-flex; gap: 4px; align-items: center; } .nb-closest select { flex: none; width: auto; } .nb-closest .btn[aria-pressed="true"] { background: #1E2340; color: #fff; } .nb-howrow select { flex: 1; min-width: 0; } .nb-howrow .btn { flex: none; }
 .nb-look > summary { cursor: pointer; list-style: revert; } .nb-layers { margin-top: 8px; } .nb-layers > summary .nb-grp { display: inline; } .nb-look .nb-picked { font-size: 12.5px; color: #4A5072; font-weight: 400; }
 .site-btns { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; } .site-btn[aria-pressed="true"] { background: #1E2340; color: #fff; border-color: #1E2340; }   /* v133 */
 .near-how { font-size: 12.5px; font-weight: 600; letter-spacing: 0; text-transform: none; margin-right: auto; }   /* v130 */
@@ -1457,7 +1458,7 @@ window.GoogleDrive = (() => {
 
 </script>
 <script>
-const _BUILD_VERSION = 'v140';
+const _BUILD_VERSION = 'v141';
 // airmapper-lib (burritojustice/airmapper-lib), shared with Airmapper: how a row picks its shape, CNNs or
 // lat / lon (geometryOf), and the switch from dots to shapes by zoom (autoZoom). Pinned to a commit, with
 // the same commit in vendor/airmapper-lib.js for when jsDelivr can't be reached.
@@ -1715,7 +1716,7 @@ const I18N = {
     dropZone: 'Drop a CSV or GeoJSON to add it as a layer', dropCount: '{n} on the map', dropSkipped: '{n} without a location', dropRemove: 'Remove this file',
     dropAdded: 'Added {name}: {n} on the map', dropAddedSkip: 'Added {name}: {n} on the map, {k} rows without a location', dropBad: "Couldn't read {name}",
     dropNone: 'No locations in {name}: it needs lat/lon columns, WKT, a CNN column, or GeoJSON', dropYours: 'your file', dropUnnamed: '(no name)',
-    nearbyBtn: '◎ Nearby', nbStart: 'Start from', nbLookFor: 'Look for', nbHow: 'How near', nbFind: 'Find nearby', nbLayers: 'City layers',
+    nearbyBtn: '◎ Nearby', nbStart: 'Start from', nbLookFor: 'Look for', nbHow: 'How near', nbFind: 'Find nearby', nbDist: 'Distance…', nbDesc: 'Street or area…', nbClosest: 'Closest', nbClosestTip: 'The closest places from what’s ticked, however far', nbClosestN: 'Closest {n}', nbNearest: 'closest', nbLayers: 'City layers',
     nbNearMe: 'Near me (your location)', nbStreetsN: 'Your selected streets ({n})', nbNoFiles: 'Add a file (Layers ▾) to look for your own lists.', nbByHood: 'by neighborhood',
     nbStorefronts: 'storefronts', nbAllRegs: 'all registrations', nbYou: 'You', nbYourStreets: 'Your streets', nbWorking: 'Matching {n} of {total}…',
     nbSum: '{n} places · {m} matches · {how}', nbInTable: 'The table lists them, with Copy and downloads. Open a row to see its matches; the map rings them.', nbChange: 'Change', nbPickedNone: 'nothing ticked', nbPickedN: '{first} and {n} more', nbSideHint: 'What\'s near your streets or your files', nbOpenHere: 'Open in Nearby', nbNearYou: 'Near you · {how}', nbNearOne: 'Near {name} · {how}',
@@ -7608,7 +7609,7 @@ const NEAR_DEFAULT = { by: 'blocks', steps: 0, area: 'hood', radius: 50, ring: 1
 const ABLK_ACROSS_M = 35;    // assessor blocks across a street from each other (curb to curb plus sidewalks)
 let nearMode = (() => { try { return { ...NEAR_DEFAULT, ...JSON.parse(localStorage.getItem(NEAR_KEY) || '{}') }; } catch (e) { return { ...NEAR_DEFAULT }; } })();
 // v131: radii 50 m, 100 m, 250 m (was 200), ¼ mile and ½ mile
-const RADII = [50, 100, 250, 402, 805];
+const RADII = [50, 100, 250, 402, 805].sort((a, b) => a - b);   // v141: always shortest first, whatever the unit
 const radText = m => m === 402 ? '¼ mile' : m === 805 ? '½ mile' : m + ' m';
 if (nearMode.radius === 200) nearMode.radius = 250;
 /* ---------- Airtable: a table or view as one of your files ----------
@@ -9372,7 +9373,7 @@ const Table = (() => {
     fillSources();
     const { cols, rows } = rowsOf(), ql = q.trim().toLowerCase();
     const nbTools = $('tbl-nb'); nbTools.hidden = src !== 'nearby'; $('tbl-allcols').closest('label').hidden = src === 'nearby';
-    if (src === 'nearby') { const { cur, opts } = Drops.nearOptions(); $('tbl-nb-how').textContent = (opts.find(([v]) => v === cur) || [, ''])[1]; }   // v129: set in the Nearby panel
+    if (src === 'nearby') $('tbl-nb-how').textContent = NearbyView.howLabel();   // v129: set in the Nearby panel
     let list = ql ? rows.filter(r => cols.some(c => String(r.cells[c] ?? '').toLowerCase().includes(ql))) : rows;
     if (sort && cols.includes(sort)) {
       const allNum = list.every(r => r.cells[sort] === '' || r.cells[sort] == null || num(r.cells[sort]));
@@ -9639,6 +9640,21 @@ const NearbyView = (() => {
   }
   // v140: a single street or corner as a starting place goes by its name, not its CNN
   const startName = k => k === 'me' ? t('nbYou') : k === 'streets' ? t('nbYourStreets') : k && k.startsWith('s:') && segOfKey(k) ? placeOfSeg(segOfKey(k)).name : (listOf(k) || {}).label || k;
+  // v141: the n closest places across the ticked lists: widen a radius until there are enough, then keep the n nearest
+  // (lists that match by area, like neighborhood groups, keep all theirs: they have no distance)
+  async function closestOf(pl, lists, n, area) {
+    const m = {}, near = lists.filter(l => !AREA_LISTS.includes(l.key) && l.key !== 'groups');
+    for (const l of lists) if (!near.includes(l)) m[l.key] = await matchOne(pl, l.key, Drops.nearMode, area);
+    let all = [];
+    for (const r of [250, 805, 2000, 5000, 12000]) {
+      all = [];
+      for (const l of near) for (const x of await matchOne(pl, l.key, { by: 'radius', radius: r }, area)) all.push({ ...x, l, where: '' });
+      if (all.length >= n) break;
+    }
+    all.sort((a, b) => a.d - b.d); const keep = all.slice(0, n);
+    for (const l of near) m[l.key] = keep.filter(x => x.l === l).map(({ l: _, ...x }) => x);
+    return m;
+  }
   // ---- a run: every starting place against every chosen list
   async function run() {
     const job = ++running, how = { ...Drops.nearMode }, area = Drops.areaKey();
@@ -9652,19 +9668,19 @@ const NearbyView = (() => {
     const out = $('nb-out');
     for (let i = 0; i < starts.length; i++) {
       if (job !== running) return;
-      const pl = starts[i], m = {};
-      for (const l of lists) m[l.key] = await matchOne(pl, l.key, how, area);
+      const pl = starts[i], m = closest ? await closestOf(pl, lists, closest, area) : {};
+      if (!closest) for (const l of lists) m[l.key] = await matchOne(pl, l.key, how, area);
       rows.push({ pl, m });
       if (i % 10 === 9) { out.innerHTML = `<p class="muted">${esc(t('nbWorking', { n: i + 1, total: starts.length }))}</p><div class="nb-prog"><i style="width:${Math.round(100 * (i + 1) / starts.length)}%"></i></div>`; await new Promise(r => setTimeout(r)); }
     }
-    res = { start, startLabel: startName(start), how, howLabel: Drops.nearOptions().opts.find(([v]) => v === Drops.nearOptions().cur)[1], lists, rows };
+    res = { start, startLabel: startName(start), how, howLabel: howLabel(), closest, lists, rows };
     drawMap(); showOut();
     const o = $('nb-out'); if (o && window.innerWidth <= 860) o.scrollIntoView({ block: 'start', behavior: reducedMotion() ? 'auto' : 'smooth' });
     if (start !== 'me' || rows.length > 1) { try { Table.show('nearby'); } catch (e) { } }
     showAll();
   }
   // v133: after a run every starting place shows its boundary; focusing a row shows just that one
-  function showAll() { try { Drops.showExtent(res && res.rows.length ? res.rows.slice(0, 300).map(r => asItem(r.pl)).filter(Boolean) : null, true); } catch (e) { console.warn('[block-party] extent', e); } }
+  function showAll() { try { Drops.showExtent(res && res.rows.length && !res.closest ? res.rows.slice(0, 300).map(r => asItem(r.pl)).filter(Boolean) : null, true); } catch (e) { console.warn('[block-party] extent', e); } }
   // ---- where you are
   function locate() {
     return new Promise(done => {
@@ -9706,7 +9722,7 @@ const NearbyView = (() => {
     arrangeLayers();
     const pop = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 10, maxWidth: '320px' });
     map.on('mousemove', 'bp-nb-match', e => { const f = e.features[0]; if (!f) return;
-      pop.setLngLat(f.geometry.coordinates).setHTML(`<b>${esc(f.properties.name)}</b><br><span class="pop-lyr">${esc(f.properties.list)} · ${esc(f.properties.where)}${f.properties.d !== '' ? ' · ' + esc(t('nbM', { m: f.properties.d })) : ''}</span>${f.properties.contact ? `<br><span class="pop-lyr">${esc(f.properties.contact)}</span>` : ''}`).addTo(map);
+      pop.setLngLat(f.geometry.coordinates).setHTML(`<b>${esc(f.properties.name)}</b><br><span class="pop-lyr">${[f.properties.list, f.properties.where, f.properties.d !== '' && f.properties.where !== t('nbM', { m: f.properties.d }) ? t('nbM', { m: f.properties.d }) : ''].filter(Boolean).map(esc).join(' · ')}</span>${f.properties.contact ? `<br><span class="pop-lyr">${esc(f.properties.contact)}</span>` : ''}`).addTo(map);
       map.getCanvas().style.cursor = 'pointer'; });
     map.on('mouseleave', 'bp-nb-match', () => { pop.remove(); map.getCanvas().style.cursor = ''; });
     map.on('click', 'bp-nb-start', e => { const f = e.features[0]; if (f) { focusRow(f.properties.sid); try { Table.reveal('nearby', f.properties.sid); } catch (er) { } } });
@@ -9733,7 +9749,7 @@ const NearbyView = (() => {
     const ll = pl.m.map(([x, y]) => [x / KX, y / KY]);
     return ll.length > 1 ? { cnn: 'nb:' + pl.id, coords: ll } : { kind: 'int', cnn: 'nb:' + pl.id, x: pl.ll[0], y: pl.ll[1], coords: [pl.ll] };
   }
-  function showArea(pl) { try { Drops.showExtent(pl ? asItem(pl) : null, true); } catch (e) { console.warn('[block-party] extent', e); } }
+  function showArea(pl) { try { Drops.showExtent(pl && !(res && res.closest) ? asItem(pl) : null, true); } catch (e) { console.warn('[block-party] extent', e); } }
   function focusRow(id) {
     onRow = onRow === id ? null : id; drawMap();
     const r = res && res.rows.find(x => x.pl.id === id);
@@ -9748,6 +9764,17 @@ const NearbyView = (() => {
   // v133: "Look for" folds; folded, it names what's ticked
   let lookOpen = false, layersOpen = false;
   const pickedText = ls => { const on = ls.filter(l => chosen.has(l.key) && l.key !== start).map(l => l.label); return on.length ? (on.length > 3 ? t('nbPickedN', { first: on.slice(0, 2).join(', '), n: on.length - 2 }) : on.join(', ')) : t('nbPickedNone'); };
+  // v141: How near is two menus side by side (distances, shortest first; streets and areas), or Closest N
+  let closest = 0, closestN = 5;
+  const CLOSEST_NS = [3, 5, 10, 20];
+  function howHTML(cur, opts) {
+    const dist = opts.filter(([v]) => v.startsWith('radius:')).sort((a, b) => +a[0].slice(7) - +b[0].slice(7)), desc = opts.filter(([v]) => !v.startsWith('radius:'));
+    const sel = (id, ph, list) => `<select id="${id}"><option value="" ${closest || !list.some(([v]) => v === cur) ? 'selected' : ''} disabled>${esc(ph)}</option>${list.map(([v, l]) => `<option value="${v}" ${!closest && v === cur ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
+    return `<div class="nb-howrow">${sel('nb-dist', t('nbDist'), dist)}${sel('nb-desc', t('nbDesc'), desc)}</div>
+      <div class="nb-howrow nb-howrow2"><span class="nb-closest"><button type="button" class="btn small" data-nb-closest aria-pressed="${!!closest}" title="${esc(t('nbClosestTip'))}">${esc(t('nbClosest'))}</button><select id="nb-n" aria-label="${esc(t('nbClosest'))}">${CLOSEST_NS.map(n => `<option value="${n}" ${n === closestN ? 'selected' : ''}>${n}</option>`).join('')}</select></span>
+        <button type="button" class="btn primary" data-nb-go>${esc(t('nbFind'))}</button></div>`;
+  }
+  const howLabel = () => closest ? t('nbClosestN', { n: closest }) : Drops.nearOptions().opts.find(([v]) => v === Drops.nearOptions().cur)[1];
   function panelHTML() {
     const { files, layers } = listsAvail();
     const one = start && start.startsWith('s:') && segOfKey(start);
@@ -9759,7 +9786,7 @@ const NearbyView = (() => {
     const { cur, opts } = Drops.nearOptions();
     return `<div class="nb-head"><b>${esc(t('nearbyBtn'))}</b><button type="button" class="nb-x" data-nb-close aria-label="${esc(t('tableClose'))}">✕</button></div>
       <div class="nb-step"><span class="nb-n">1</span><div><b>${esc(t('nbStart'))}</b><select id="nb-start">${startOpts.map(([v, l]) => `<option value="${v}" ${v === start ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></div></div>
-      <div class="nb-step"><span class="nb-n">2</span><div><b>${esc(t('nbHow'))}</b><div class="nb-howrow"><select id="nb-how">${opts.map(([v, l]) => `<option value="${v}" ${v === cur ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select><button type="button" class="btn primary" data-nb-go>${esc(t('nbFind'))}</button></div></div></div>
+      <div class="nb-step"><span class="nb-n">2</span><div><b>${esc(t('nbHow'))}</b>${howHTML(cur, opts)}</div></div>
       <div class="nb-step"><span class="nb-n">3</span><details class="nb-look" id="nb-look" ${lookOpen ? 'open' : ''}><summary><b>${esc(t('nbLookFor'))}</b> <span class="nb-picked">${esc(pickedText([...files, ...layers]))}</span></summary>
         ${files.length ? `<p class="nb-grp">${esc(t('grpFiles'))}</p>${files.map(box).join('')}` : `<p class="muted">${esc(t('nbNoFiles'))}</p>`}
         <details class="nb-look nb-layers" id="nb-layers" ${layersOpen ? 'open' : ''}><summary><span class="nb-grp">${esc(t('nbLayers'))}</span> <span class="nb-picked">${esc(pickedText(layers))}</span></summary>${layers.map(box).join('')}</details></details></div>
@@ -9778,7 +9805,7 @@ const NearbyView = (() => {
       const r = res.rows[0], all = res.lists.flatMap(l => r.m[l.key].map(x => ({ ...x, l }))).sort((a, b) => (a.d ?? 1e9) - (b.d ?? 1e9));
       out.innerHTML = `<p class="nb-sum">${esc(t(res.start === 'me' ? 'nbNearYou' : 'nbNearOne', { how: res.howLabel, name: r.pl.name }))}</p>
         ${all.length ? all.slice(0, 80).map(x => `<div class="nb-item${isPinned(x.pl.ll) ? ' is-picked' : ''}"${x.pl.ll ? ` data-nb-ll="${x.pl.ll.join(',')}"` : ''}><span class="nb-pill" style="background:${x.l.color}">${esc(x.l.label)}</span><b>${esc(x.pl.name)}</b>
-          <span class="muted">${x.d != null ? esc(t('nbM', { m: x.d })) + ' · ' : ''}${esc(x.where)}</span>${x.contact ? `<span class="nb-contact">${esc(x.contact)}</span>` : ''}</div>`).join('') : `<p class="muted">${esc(t('nbNone'))}</p>`}${btns}`;
+          <span class="muted">${x.d != null ? esc(t('nbM', { m: x.d })) + (x.where ? ' · ' : '') : ''}${esc(x.where)}</span>${x.contact ? `<span class="nb-contact">${esc(x.contact)}</span>` : ''}</div>`).join('') : `<p class="muted">${esc(t('nbNone'))}</p>`}${btns}`;
       return;
     }
     out.innerHTML = `<p class="nb-sum">${esc(t('nbSum', { n: res.rows.length.toLocaleString(), m: total.toLocaleString(), how: res.howLabel }))}</p><p class="muted">${esc(t('nbInTable'))}</p>${btns}`;
@@ -9873,12 +9900,14 @@ const NearbyView = (() => {
     p.addEventListener('click', e => {
       if (e.target.closest('[data-nb-close]')) return close();
       if (e.target.closest('[data-nb-go]')) return run();
+      if (e.target.closest('[data-nb-closest]')) { closest = closest ? 0 : closestN; p.innerHTML = panelHTML(); return closest || res ? run() : null; }
       if (e.target.closest('[data-nb-clear]')) return clear();
       const x = e.target.closest('[data-nb-x]'); if (x) return exportAs(x.dataset.nbX);
     });
     p.addEventListener('change', e => {
       if (e.target.id === 'nb-start') { start = e.target.value; p.innerHTML = panelHTML(); if (start === 'me' && !me) locate(); if (res) run(); }
-      else if (e.target.id === 'nb-how') { Drops.setNearFrom(e.target.value); if (res) run(); }   // v133: a new How near shows its results at once
+      else if (e.target.id === 'nb-dist' || e.target.id === 'nb-desc') { closest = 0; Drops.setNearFrom(e.target.value); p.innerHTML = panelHTML(); if (res) run(); }   // v133: a new How near shows its results at once
+      else if (e.target.id === 'nb-n') { closestN = +e.target.value; if (closest) { closest = closestN; if (res) run(); } }
       else if (e.target.matches('[data-nb-bizcat]')) { const k = e.target.dataset.nbBizcat; e.target.checked ? nbBizCats.add(k) : nbBizCats.delete(k); if (res) run(); }
       else if (e.target.matches('.nb-chk input')) { e.target.checked ? chosen.add(e.target.value) : chosen.delete(e.target.value); { const { files, layers } = listsAvail(), sp = document.querySelector('#nb-look > summary .nb-picked'), sl = document.querySelector('#nb-layers > summary .nb-picked'); if (sp) sp.textContent = pickedText([...files, ...layers]); if (sl) sl.textContent = pickedText(layers); } render(); if (e.target.value === 'businesses') p.innerHTML = panelHTML(), res && showOut(); if (res) run(); }   // v140: the map follows each change
     });
@@ -9931,7 +9960,7 @@ const NearbyView = (() => {
     if (!hit.length) return;
     const { x, l } = hit[0];
     if (!detailPop) detailPop = new maplibregl.Popup({ closeButton: true, closeOnClick: true, offset: 12, maxWidth: '320px', className: 'bp-rec' });
-    detailPop.setLngLat(ll).setHTML(`<b>${esc(x.pl.name)}</b><br><span class="pop-lyr">${esc(l.label)} · ${esc(x.where)}${x.d != null && x.where !== t('nbM', { m: x.d }) ? ' · ' + esc(t('nbM', { m: x.d })) : ''}</span>${x.contact && x.contact !== x.pl.name ? `<div class="nb-contact">${esc(x.contact)}</div>` : ''}`).addTo(map);
+    detailPop.setLngLat(ll).setHTML(`<b>${esc(x.pl.name)}</b><br><span class="pop-lyr">${[l.label, x.where, x.d != null && x.where !== t('nbM', { m: x.d }) ? t('nbM', { m: x.d }) : ''].filter(Boolean).map(esc).join(' · ')}</span>${x.contact && x.contact !== x.pl.name ? `<div class="nb-contact">${esc(x.contact)}</div>` : ''}`).addTo(map);
   }
   // a match clicked on the map: open its starting place and list in the table, and scroll to it
   function revealMatch(sid, lkey, ll) {
@@ -9974,7 +10003,7 @@ const NearbyView = (() => {
     if (me && mapReady) { drawMe(); map.easeTo({ center: me, zoom: Math.max(map.getZoom(), 16.5), duration: reducedMotion() ? 0 : 700 }); }
     return !!me;
   }
-  return { setup, open, close, run, clear, uses, wants, cardFacts, dock, sync, inUse: () => !!res || !($('nb-panel') || { hidden: true }).hidden, dropFile, tableRows, headHTML, hover, pick, locateMe, subRowsHTML, focusRow, toggleGroup, showAreaOf, has: () => !!res, label: () => res ? t('nbTableSrc', { name: res.startLabel, n: res.rows.length }) : '', exportAs };
+  return { howLabel, setup, open, close, run, clear, uses, wants, cardFacts, dock, sync, inUse: () => !!res || !($('nb-panel') || { hidden: true }).hidden, dropFile, tableRows, headHTML, hover, pick, locateMe, subRowsHTML, focusRow, toggleGroup, showAreaOf, has: () => !!res, label: () => res ? t('nbTableSrc', { name: res.startLabel, n: res.rows.length }) : '', exportAs };
 })();
 
 /* ---------- Address / Places: one box for addresses, lots, businesses (by name or NAICS), landmarks,
