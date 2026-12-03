@@ -2,6 +2,14 @@
 
 All changes are in `index.html` unless noted. `data/streets.json` and `scripts/build_data.py` are unchanged since v1.
 
+## v150
+
+- **Pathfinder's intro:** "Learn more about your city, by street, by block, by neighborhood. Find San Francisco businesses, land use, Muni lines, bike lanes, street slope, and more!"
+- **Nearby sits above Copy / Save** in the sidebar.
+- **Closest labels its matches** with their name and organization (from a file), or their name (businesses, schools, …), at the end of each line.
+- **Places with several parts are measured part by part.** A file row with several streets (Glen Park Association's four) was read as one line running through all of them, so the jumps between parts counted as the place, and Closest's line went to the middle of the first part. Now the distance is to the nearest real part, and the line ends there.
+- **Business colors:** food & drink orange, retail blue, services green, everything else violet (red and orange were too alike). Closest's lines to businesses take their kind's color.
+
 ## v149
 
 - **Rows at the same place get a count badge**, like Matcher's: a dark circle with how many, beside the point or at the middle of the line or area, when two or more rows in a file have the same location (Civic Center, Grant Ave in Chinatown). It follows the file's on / off.

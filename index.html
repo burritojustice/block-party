@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build: v149 -->
+<!-- build: v150 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -1104,7 +1104,7 @@ li.seg[tabindex]:focus-visible { outline: 3px solid #1C7ED6; outline-offset: 2px
         <li id="lg-lyr-lands" hidden class="lg-expand"><details><summary><span class="sw"><svg viewBox="0 0 24 12" id="lg-lands-sw"></svg><svg viewBox="0 0 16 16" class="dot"></svg></span><span data-i18n="lgLands">City-owned land</span> <small class="lg-more">▾</small></summary><table class="lg-table" id="lg-lands-table"></table></details></li>
         <li id="lg-lyr-slow" hidden><span class="sw"><svg viewBox="0 0 24 12"><line x1="3" y1="6" x2="21" y2="6" stroke="#2457D6" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="0.1 7"/></svg><svg viewBox="0 0 16 16" class="dot"></svg></span><span data-i18n="lgSlow">Slow Streets</span></li>
         <li id="lg-lyr-trees" hidden class="lg-expand"><details><summary><span class="sw"><svg viewBox="0 0 24 12" id="lg-trees-sw"></svg><svg viewBox="0 0 16 16" class="dot"></svg></span><span data-i18n="lgTrees">Street trees</span> <small class="lg-more">▾</small></summary><table class="lg-table" id="lg-trees-table"></table></details></li>
-        <li id="lg-lyr-businesses" hidden class="lg-expand"><details><summary><span class="sw"><svg viewBox="0 0 24 12"><circle cx="6" cy="6" r="3" fill="#C2255C"/><circle cx="16" cy="6" r="5" fill="#5F3DC4" fill-opacity=".85"/></svg><svg viewBox="0 0 16 16" class="dot"></svg></span><span data-i18n="lgBusinesses">Businesses</span> <small class="lg-more">▾</small></summary><table class="lg-table" id="lg-biz-table"></table><small class="lg-note" data-i18n="bizCatNote">Kinds come from each business’s self-reported NAICS code, which is sometimes wrong.</small></details></li>
+        <li id="lg-lyr-businesses" hidden class="lg-expand"><details><summary><span class="sw"><svg viewBox="0 0 24 12"><circle cx="6" cy="6" r="3" fill="#E8590C"/><circle cx="16" cy="6" r="5" fill="#7950F2" fill-opacity=".85"/></svg><svg viewBox="0 0 16 16" class="dot"></svg></span><span data-i18n="lgBusinesses">Businesses</span> <small class="lg-more">▾</small></summary><table class="lg-table" id="lg-biz-table"></table><small class="lg-note" data-i18n="bizCatNote">Kinds come from each business’s self-reported NAICS code, which is sometimes wrong.</small></details></li>
         <li id="lg-lyr-curbs" hidden><span class="sw"><svg viewBox="0 0 24 12"><path d="M1 9 H15 Q20 9 20 4 V1" fill="none" stroke="#9CA2AD" stroke-width="1.4"/></svg><svg viewBox="0 0 16 16" class="dot"></svg></span><span data-i18n="lgCurbs">Curbs and islands (2016)</span></li>
         <li id="lg-lyr-buildings" hidden><span class="sw"><svg viewBox="0 0 24 12"><rect x="3" y="1" width="8" height="10" fill="#B9B4AC" fill-opacity=".5" stroke="#8A8478" stroke-width=".8"/><rect x="13" y="4" width="8" height="7" fill="#B9B4AC" fill-opacity=".5" stroke="#8A8478" stroke-width=".8"/></svg><svg viewBox="0 0 16 16" class="dot"></svg></span><span data-i18n="lgBuildings">Buildings (2016)</span></li>
         <li id="lg-lyr-schools" hidden><span class="sw"><svg viewBox="0 0 24 12"></svg><svg viewBox="0 0 16 16" class="dot"><rect x="1.5" y="1.5" width="13" height="13" rx="3.5" fill="#8A5A00" stroke="#fff"/><path d="M4.5 8 L8 5 L11.5 8 V11.5 H4.5Z" fill="#fff"/></svg></span><span data-i18n="lgSchools">Schools</span></li>
@@ -1138,6 +1138,10 @@ li.seg[tabindex]:focus-visible { outline: 3px solid #1C7ED6; outline-offset: 2px
         <div id="import-side"></div>
       </details>
       <div class="site-btns-slot" id="site-btns" hidden></div>
+      <details class="sel-panel nb-side" id="nb-side">
+        <summary><span data-i18n="nearbyBtn">◎ Nearby</span> <small class="muted" data-i18n="nbSideHint">What's near your streets or your files</small></summary>
+        <div id="nb-home"><section class="nb-panel nb-docked" id="nb-panel" hidden aria-label="Nearby"></section></div>
+      </details>
       <details class="sel-panel save-panel" id="save-panel">
         <summary><span data-i18n="saveTitle">Copy / Save</span><span class="nosel-note" data-i18n="noSelNote">pick streets first</span></summary>
         <div class="sel-row"><span class="sel-step" data-i18n="copyStep">Copy</span>
@@ -1165,10 +1169,6 @@ li.seg[tabindex]:focus-visible { outline: 3px solid #1C7ED6; outline-offset: 2px
           <button type="button" class="btn small" id="save-sheet-add" data-i18n="saveSheetAdd" title="Add this as a tab in a project sheet you pick">Add to a project…</button>
           <button type="button" class="btn small" id="save-airtable" data-i18n="saveAirtable" hidden>Airtable</button></div>
         <p class="sel-hint" id="save-status" hidden></p>
-      </details>
-      <details class="sel-panel nb-side" id="nb-side">
-        <summary><span data-i18n="nearbyBtn">◎ Nearby</span> <small class="muted" data-i18n="nbSideHint">What's near your streets or your files</small></summary>
-        <div id="nb-home"><section class="nb-panel nb-docked" id="nb-panel" hidden aria-label="Nearby"></section></div>
       </details>
       <details class="sel-panel" id="sel-panel">
         <summary><span data-i18n="selTitle">Select blocks</span><span class="nosel-note" data-i18n="noSelNoteBlocks">pick streets or click blocks</span></summary>
@@ -1466,7 +1466,7 @@ window.GoogleDrive = (() => {
 
 </script>
 <script>
-const _BUILD_VERSION = 'v149';
+const _BUILD_VERSION = 'v150';
 // airmapper-lib (burritojustice/airmapper-lib), shared with Airmapper: how a row picks its shape, CNNs or
 // lat / lon (geometryOf), and the switch from dots to shapes by zoom (autoZoom). Pinned to a commit, with
 // the same commit in vendor/airmapper-lib.js for when jsDelivr can't be reached.
@@ -1561,7 +1561,7 @@ const SITES = {
     bunting: false, flavor: 'white', focus: 'files',   // v143; v144 focus
     strings: {
       grpWater: 'Sea level rise',
-      intro: 'Learn more about your street, your block, your neighborhood and city. Find San Francisco businesses, trees, bike lanes, street slope, land use, parcels and more!',
+      intro: 'Learn more about your city, by street, by block, by neighborhood. Find San Francisco businesses, land use, Muni lines, bike lanes, street slope, and more!',
     },
     files: [
       { url: 'sites/pathfinder/block-party-2026.csv', name: 'Block Parties 2026', button: 'Show Block Parties', title: 'Location', color: '#D91BB5',
@@ -5661,7 +5661,7 @@ const LAYER_ORDER = [
     || /^bp-area-.*-(case|line)$/.test(id)],
   ['streets', id => ['bp-lyr-muni', 'bp-all', 'bp-sweep-soon', 'bp-lyr-osm', 'bp-lyr-osm-steps', 'bp-lyr-osm-hit', 'bp-lyr-bike', 'bp-lyr-bike-dash', 'bp-lyr-slow', 'bp-quiet', 'bp-oneway', 'bp-all-hit'].includes(id)],
   ['points', id => ['bp-lyr-trees', 'bp-lyr-businesses', 'bp-quiet-int', 'bp-quiet-angle-fill', 'bp-quiet-angle', 'bp-quiet-angle-90', ...POI_LAYERS].includes(id)],
-  ['selection', id => ['bp-ride-cur', 'bp-part-off', 'bp-part-off-dash', 'bp-part-cut', 'bp-ride-track-case', 'bp-ride-track', 'bp-ride-mark', 'bp-ride-note', 'bp-ride-me', 'bp-gaps', 'bp-piece-hit', 'bp-piece-gps', 'bp-piece-hand', 'bp-piece-trail', 'bp-piece-id', 'bp-piece-solid', 'bp-piece', 'bp-piece-white', 'bp-piece-case', 'bp-piece-label', 'bp-ride-covered', 'bp-place-lot', 'bp-place-pin', 'bp-place-pin-dot', 'bp-near-line', 'bp-nb-spoke', 'bp-nb-hover', 'bp-nb-pin', 'bp-nb-match', 'bp-nb-start', 'bp-nb-me', 'bp-pick-line', 'bp-card-hl-dot', 'bp-card-hl', 'bp-street', 'bp-preview-cross', 'bp-preview-casing', 'bp-preview', 'bp-context', 'bp-cand', 'bp-sel-casing', 'bp-sel', 'bp-hover', 'bp-corners', 'bp-corners-hit', 'bp-ends', 'bp-pick-outline', 'bp-pick-hover'].includes(id)],
+  ['selection', id => ['bp-ride-cur', 'bp-part-off', 'bp-part-off-dash', 'bp-part-cut', 'bp-ride-track-case', 'bp-ride-track', 'bp-ride-mark', 'bp-ride-note', 'bp-ride-me', 'bp-gaps', 'bp-piece-hit', 'bp-piece-gps', 'bp-piece-hand', 'bp-piece-trail', 'bp-piece-id', 'bp-piece-solid', 'bp-piece', 'bp-piece-white', 'bp-piece-case', 'bp-piece-label', 'bp-ride-covered', 'bp-place-lot', 'bp-place-pin', 'bp-place-pin-dot', 'bp-near-line', 'bp-nb-spoke', 'bp-nb-spoke-end', 'bp-nb-hover', 'bp-nb-pin', 'bp-nb-match', 'bp-nb-start', 'bp-nb-me', 'bp-pick-line', 'bp-card-hl-dot', 'bp-card-hl', 'bp-street', 'bp-preview-cross', 'bp-preview-casing', 'bp-preview', 'bp-context', 'bp-cand', 'bp-sel-casing', 'bp-sel', 'bp-hover', 'bp-corners', 'bp-corners-hit', 'bp-ends', 'bp-pick-outline', 'bp-pick-hover'].includes(id)],
   // your files: above the selection and corners, so they stay clickable close in
   ['files', id => /^bp-feat-hl/.test(id) || /^bp-drop-\d+-(line|pt|sym|dot|stack)$/.test(id)],
   ['3d', id => id === 'bp-lyr-buildings-3d'],
@@ -7010,7 +7010,7 @@ const SEA_SETS = {
 };
 const GENUS_COLORS = ['#1B9E77', '#D95F02', '#7570B3', '#E7298A', '#66A61E', '#E6AB02', '#A6761D', '#1F78B4', '#8DA0CB', '#B15928'];
 const GENUS_OTHER = '#6B8E5A';
-const BIZ_COLOR = { food: '#C2255C', retail: '#E67700', services: '#0C8599', other: '#5F3DC4' };
+const BIZ_COLOR = { food: '#E8590C', retail: '#1C7ED6', services: '#0CA678', other: '#7950F2' };   // v150: orange, blue, green, violet (red and orange were too alike)
 const BIZ_CATS = [['food', 'bizFood'], ['retail', 'bizRetail'], ['services', 'bizServices'], ['other', 'bizOther']];
 // an address's category: sf-blocks' `cat` (food, retail, services, other), or its older `food` flag
 const BIZ_CAT = ['coalesce', ['get', 'cat'], ['case', ['to-boolean', ['get', 'food']], 'food', 'other']];
@@ -8193,7 +8193,7 @@ const Drops = (() => {
       const sh = x._sh, m = [...sh.pts, ...sh.lines.flat(), ...sh.polys.flatMap(p => p[0] || [])];
       const sp = sh.pts.length ? sh.pts[0] : sh.lines.length ? sh.lines[0][Math.floor(sh.lines[0].length / 2)] : [(sh.bb[0] + sh.bb[2]) / 2, (sh.bb[1] + sh.bb[3]) / 2];
       return { id: f.id + ':' + i, i, name: nameOf(f, x.properties) || t('dropUnnamed'), ll: [sp[0] / KX, sp[1] / KY], m: m.length ? m : [sp],
-        polys: sh.polys, props: x.properties, segs: x._segs || null, nodes: x._nodes || null };
+        pts: sh.pts, lines: sh.lines, polys: sh.polys, props: x.properties, segs: x._segs || null, nodes: x._nodes || null };
     });
   }
 
@@ -9172,7 +9172,7 @@ const Drops = (() => {
         'icon-allow-overlap': true, 'icon-ignore-placement': true },
       paint: { 'icon-color': '#FFD43B', 'icon-halo-color': '#1E2340', 'icon-halo-width': 1.5 } });
     wire(popup); for (const f of files) if (!map.getSource('drop-' + f.id)) addLayers(f); }
-  return { add, addURL, addRows: (name, rows, url, src, extra) => { const f = addText('', name, url, rows, src || 'search'); if (f && extra) { Object.assign(f, extra); renderMenu(); } return !!f; },
+  return { who: p => WHO.map(re => Object.keys(p || {}).find(k => re.test(k))).filter(k => k && p[k] != null && !EMPTY_V.test(String(p[k]))).map(k => String(p[k])), add, addURL, addRows: (name, rows, url, src, extra) => { const f = addText('', name, url, rows, src || 'search'); if (f && extra) { Object.assign(f, extra); renderMenu(); } return !!f; },
     removeNow: id => remove(id), relocate, nearSummary: (n, s) => summary(n, s), syncExtent: () => syncExtent(), rule: (it, how, k) => rule(it, how, k), combineWKT, urls, listRows, nearPicker, setNearFrom, showExtent, withAdj: (k, n) => withAdj(k, n), parseCSV, focus, focusedId: () => focusId, items, blocksOut: (s, k) => blocksOut(s, k), ablkOf: (it, r) => ablkOf(it, r), inAblk: (l, set) => inAblk(l, set), areaKey: () => areaKey(), get nearMode() { return nearMode; }, nearOptions, fileColor: fid => (files.find(x => x.id === fid) || {}).color, fileName: fid => { const f = files.find(x => x.id === fid); return f ? shown(f) : ''; }, setupUI, show, cards: FeatCards, picked: s => FeatCards.facts(s), reset: () => { nearMode = { ...NEAR_DEFAULT }; try { localStorage.removeItem(NEAR_KEY); } catch (e) { } renderMenu(); }, facts, text, areaNames, pointIds, onMap: mapReady_, files: () => files };
 })();
 /* ---------- the map key's checkboxes and category highlights ----------
@@ -9568,7 +9568,9 @@ const NearbyView = (() => {
     const all = polys.length ? polys.flatMap(p => p.flat()) : m;
     const bb = all.reduce((b, [x, y]) => [Math.min(b[0], x), Math.min(b[1], y), Math.max(b[2], x), Math.max(b[3], y)], [Infinity, Infinity, -Infinity, -Infinity]);
     const ll = all.filter((_, i) => i % Math.max(1, Math.ceil(all.length / 60)) === 0).map(([x, y]) => [x / KX, y / KY]);
-    const sh = { pts: !polys.length && m.length === 1 ? m : [], lines: !polys.length && m.length > 1 ? [m] : [], polys, bb, ll };
+    // v150: a file row with several parts (Glen Park Association's four streets) keeps them apart, so the gaps between parts don't count as the place
+    const sh = c.lines || c.pts ? { pts: polys.length ? [] : c.pts || [], lines: polys.length ? [] : c.lines || [], polys, bb, ll }
+      : { pts: !polys.length && m.length === 1 ? m : [], lines: !polys.length && m.length > 1 ? [m] : [], polys, bb, ll };
     return (c._c = { sh, segs: c.segs && c.segs.size ? c.segs : null, nodes: c.nodes && c.nodes.size ? c.nodes : null });
   }
   const contactOf = props => Object.entries(props || {}).filter(([k, v]) => CONTACT.test(k) && v != null && v !== '' && typeof v !== 'object').map(([, v]) => String(v)).join(' · ');
@@ -9793,9 +9795,13 @@ const NearbyView = (() => {
     map.addLayer({ id: 'bp-nb-hover', type: 'circle', source: 'nb-hover', paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 12, 9, 17, 16], 'circle-color': 'rgba(255,197,61,0.35)', 'circle-stroke-color': '#1E2340', 'circle-stroke-width': 3 } });
     // v148: Closest draws a line from the starting place to each match, with its distance
     map.addSource('nb-spoke', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
-    map.addLayer({ id: 'bp-nb-spoke', type: 'line', source: 'nb-spoke', layout: { 'line-cap': 'round' },
+    map.addLayer({ id: 'bp-nb-spoke', type: 'line', source: 'nb-spoke', filter: ['==', ['geometry-type'], 'LineString'], layout: { 'line-cap': 'round' },
       paint: { 'line-color': ['get', 'color'], 'line-width': ['interpolate', ['linear'], ['zoom'], 12, 1.5, 17, 3], 'line-dasharray': [2, 1.5], 'line-opacity': 0.9 } });
-    map.addLayer({ id: 'bp-nb-spoke-label', type: 'symbol', source: 'nb-spoke', layout: { 'symbol-placement': 'line-center', 'text-field': ['get', 'dist'], 'text-size': 12,
+    map.addLayer({ id: 'bp-nb-spoke-end', type: 'circle', source: 'nb-spoke', filter: ['==', ['geometry-type'], 'Point'],
+      paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 12, 3.5, 17, 6], 'circle-color': ['get', 'color'], 'circle-stroke-color': '#fff', 'circle-stroke-width': 1.5 } });
+    map.addLayer({ id: 'bp-nb-who', type: 'symbol', source: 'nb-spoke', filter: ['==', ['geometry-type'], 'Point'], layout: { 'text-field': ['get', 'who'], 'text-size': 12, 'text-font': LABEL_FONT,
+      'text-anchor': 'top', 'text-offset': [0, 0.7], 'text-max-width': 12, 'text-optional': true }, paint: { 'text-color': '#1E2340', 'text-halo-color': '#fff', 'text-halo-width': 2 } });
+    map.addLayer({ id: 'bp-nb-spoke-label', type: 'symbol', source: 'nb-spoke', filter: ['==', ['geometry-type'], 'LineString'], layout: { 'symbol-placement': 'line-center', 'text-field': ['get', 'dist'], 'text-size': 12,
       'text-font': LABEL_FONT, 'text-allow-overlap': false, 'text-keep-upright': true }, paint: { 'text-color': '#1E2340', 'text-halo-color': '#fff', 'text-halo-width': 2 } });
     map.addLayer({ id: 'bp-nb-match', type: 'circle', source: 'nb-hl', filter: ['==', ['get', 'role'], 'match'],
       paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 12, 3, 17, 7], 'circle-color': ['get', 'color'], 'circle-stroke-color': '#fff', 'circle-stroke-width': 1.5 } });
@@ -9830,27 +9836,33 @@ const NearbyView = (() => {
     const spokes = [];
     if (res && res.closest) for (const r of res.rows) {
       if (onRow != null && r.pl.id !== onRow && res.rows.length > 1) continue;
-      for (const l of res.lists) for (const x of r.m[l.key]) if (x.pl.ll && x.d != null)
-        spokes.push({ type: 'Feature', properties: { color: l.color, dist: t('nbM', { m: x.d }) }, geometry: { type: 'LineString', coordinates: [nearestOn(r.pl, x.pl.ll), x.pl.ll] } });
+      for (const l of res.lists) for (const x of r.m[l.key]) if (x.pl.ll && x.d != null) {
+        // v150: from the match's nearest part to the starting place, and back; labelled with its name and organization
+        const end = nearestOn(x.pl, r.pl.ll), from = nearestOn(r.pl, end), at = nearestOn(x.pl, from);
+        const col = l.key === 'businesses' ? BIZ_COLOR[(x.pl.props || {}).cat] || l.color : l.color;
+        const who = l.file ? Drops.who(x.pl.props) : [];
+        spokes.push({ type: 'Feature', properties: { color: col, dist: t('nbM', { m: x.d }) }, geometry: { type: 'LineString', coordinates: [from, at] } });
+        spokes.push({ type: 'Feature', properties: { color: col, who: (who.length ? who : [x.pl.name]).join('\n') }, geometry: { type: 'Point', coordinates: at } });
+      }
     }
     map.getSource('nb-spoke').setData({ type: 'FeatureCollection', features: spokes });
     if (res && res.closest && spokes.length && fitted !== res) {
-      fitted = res; const b = new maplibregl.LngLatBounds(); spokes.forEach(f => f.geometry.coordinates.forEach(c => b.extend(c)));
+      fitted = res; const b = new maplibregl.LngLatBounds(); spokes.forEach(f => f.geometry.type === "LineString" && f.geometry.coordinates.forEach(c => b.extend(c)));
       map.fitBounds(b, { padding: 80, maxZoom: 18, duration: reducedMotion() ? 0 : 600 });
     }
   }
   let fitted = null;
   // the point of a place (its line, if it has one) nearest to ll
   function nearestOn(pl, ll) {
-    const P = [ll[0] * KX, ll[1] * KY], m = pl.m || [];
-    if (m.length < 2) return pl.ll;
+    const P = [ll[0] * KX, ll[1] * KY];
+    const lines = pl.lines || pl.pts || pl.polys ? [...(pl.lines || []), ...(pl.pts || []).map(p => [p, p]), ...(pl.polys || []).map(p => p[0] || [])] : [pl.m || []];
     let best = null, bd = Infinity;
-    for (let i = 1; i < m.length; i++) {
+    for (const m of lines) for (let i = 1; i < m.length; i++) {
       const [ax, ay] = m[i - 1], [bx, by] = m[i], dx = bx - ax, dy = by - ay, L = dx * dx + dy * dy;
       const k = L ? Math.max(0, Math.min(1, ((P[0] - ax) * dx + (P[1] - ay) * dy) / L)) : 0, x = ax + k * dx, y = ay + k * dy, d = (x - P[0]) ** 2 + (y - P[1]) ** 2;
       if (d < bd) bd = d, best = [x / KX, y / KY];
     }
-    return best;
+    return best || pl.ll;
   }
   // a place as Drops' extent understands it: on the network for blocks, else the point or line itself
   // a place on the network (a street, a corner) stays one for assessor blocks; anything else is its point
