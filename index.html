@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build: v145 -->
+<!-- build: v146 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -1465,7 +1465,7 @@ window.GoogleDrive = (() => {
 
 </script>
 <script>
-const _BUILD_VERSION = 'v145';
+const _BUILD_VERSION = 'v146';
 // airmapper-lib (burritojustice/airmapper-lib), shared with Airmapper: how a row picks its shape, CNNs or
 // lat / lon (geometryOf), and the switch from dots to shapes by zoom (autoZoom). Pinned to a commit, with
 // the same commit in vendor/airmapper-lib.js for when jsDelivr can't be reached.
@@ -9114,7 +9114,11 @@ const Drops = (() => {
     'address_high', 'address_ranges', 'supervisor_district', 'nhood', 'wkt', 'confidence', 'method', 'notes',
     'polygon_index', 'polygon_name', 'polygon_id', 'shape', 'width_m', 'layer', 'inside_pct', 'near_m', 'status', 'note']);
   const isMatcher = f => f._matcher ??= (f.fields.includes('matched_text') && f.fields.includes('source_row')) || (f.fields.includes('polygon_index') && f.fields.includes('inside_pct'));
+  // v146: a row on a card shows just who it is (name and organization) when the file has them, by their short names
+  const WHO = [/^name$/i, /^(organi[sz]ation|org)(\/company)?$/i], EMPTY_V = /^\s*(n\/?a|none|-+|—)?\s*$/i;
   function detailsFold(f, p, key) {
+    const who = WHO.map(re => f.fields.find(k => re.test(k))).filter(k => k && p[k] != null && !EMPTY_V.test(String(p[k])));
+    if (who.length || WHO.some(re => f.fields.some(k => re.test(k)))) return recRows(who.map(k => [k, String(p[k])]));
     const has = k => p[k] != null && String(p[k]).trim() !== '';
     const tech = k => LAT.test(k) || LON.test(k) || GEO.test(k) || CNN.test(k) || (isMatcher(f) && MATCH_COLS.has(k));
     const main = f.fields.filter(k => has(k) && !tech(k)), more = f.fields.filter(k => has(k) && tech(k));
