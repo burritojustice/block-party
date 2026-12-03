@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build: v146 -->
+<!-- build: v147 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -696,7 +696,7 @@ summary::marker { font-size: 1.15em; }
 .nb-closest { display: inline-flex; gap: 4px; align-items: center; } .nb-closest select { flex: none; width: auto; } .nb-act { flex: none !important; width: 8.4em; margin-left: auto; padding: 0 8px; font-size: 14px; box-shadow: none; text-align: center; border-width: 2px; } .nb-act:active { transform: none; }
 .nb-howrow:has(.nb-act) { align-items: stretch; } .nb-hr { border: 0; border-top: 1px solid var(--line); margin: 10px 0 0; }   /* v145: buttons as tall as the menus, a rule between the rows */ .nb-act[aria-pressed="true"] { background: #1E2340; color: #fff; }   /* v144 */ .nb-howrow select { flex: 1; min-width: 0; } .nb-howrow .btn { flex: none; }
 .nb-look > summary { cursor: pointer; list-style: revert; } .nb-layers { margin-top: 8px; } .nb-layers > summary .nb-grp { display: inline; } .nb-look .nb-picked { font-size: 12.5px; color: #4A5072; font-weight: 400; }
-.site-btns { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; } .site-btn[aria-pressed="true"] { background: #1E2340; color: #fff; border-color: #1E2340; }   /* v133 */
+.site-btns { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; } .site-btn[aria-pressed="true"] { background: #1E2340; color: #fff; border-color: #1E2340; }   /* v133 */ .site-btn { display: inline-flex; align-items: center; gap: 7px; } .site-dot { width: 11px; height: 11px; border-radius: 50%; flex: none; box-shadow: 0 0 0 1.5px #fff; }   /* v147 */
 .near-how { font-size: 12.5px; font-weight: 600; letter-spacing: 0; text-transform: none; margin-right: auto; }   /* v130 */
 .near-pick { display: inline-flex; gap: 6px; align-items: center; font-size: 12.5px; font-weight: 600; letter-spacing: 0; text-transform: none; }
 .focus-offer { position: absolute; left: 50%; bottom: 44px; transform: translateX(-50%); z-index: 50; display: flex; align-items: center; gap: 8px; max-width: min(92%, 520px);
@@ -782,6 +782,7 @@ li.seg.compact .seg-sum { display: flex; flex-wrap: wrap; gap: 4px; justify-cont
 li.seg.compact .seg-between { display: none; }
 li.seg.compact .seg-ft { display: block; font-weight: 700; font-size: 14px; margin-top: 1px; }
 li.seg.compact .seg-ft .seg-addr { color: var(--ink-soft); }
+.seg-pick { display: none; } li.seg.compact .seg-pick { display: block; font-size: 13px; margin-top: 3px; padding-left: 7px; box-shadow: inset 3px 0 0 var(--fc, #FFD43B); line-height: 1.35; }   /* v147 */
 li.seg.compact .seg-cls { display: block; margin-top: 3px; }
 li.seg[tabindex]:focus-visible { outline: 3px solid #1C7ED6; outline-offset: 2px; }
 @media (max-width: 860px) { li.seg.compact .seg-sum .sv:nth-of-type(n+3) { display: none; } .card-view { flex: 1 1 100%; } }
@@ -1132,6 +1133,11 @@ li.seg[tabindex]:focus-visible { outline: 3px solid #1C7ED6; outline-offset: 2px
   <section class="tools no-sel" id="tools" aria-label="Layers, copy and save">
     <div class="actions">
       <button type="button" class="btn primary apply" id="apply" data-i18n="apply">Apply for a Block Party</button>
+      <details class="sel-panel import-panel" id="import-panel">
+        <summary><span data-i18n="importTitle">Import</span> <span class="badge" id="import-n" hidden></span> <small class="muted" data-i18n="importHint">A file, a link, Google Drive</small></summary>
+        <div id="import-side"></div>
+      </details>
+      <div class="site-btns-slot" id="site-btns" hidden></div>
       <details class="sel-panel save-panel" id="save-panel">
         <summary><span data-i18n="saveTitle">Copy / Save</span><span class="nosel-note" data-i18n="noSelNote">pick streets first</span></summary>
         <div class="sel-row"><span class="sel-step" data-i18n="copyStep">Copy</span>
@@ -1159,11 +1165,6 @@ li.seg[tabindex]:focus-visible { outline: 3px solid #1C7ED6; outline-offset: 2px
           <button type="button" class="btn small" id="save-sheet-add" data-i18n="saveSheetAdd" title="Add this as a tab in a project sheet you pick">Add to a project…</button>
           <button type="button" class="btn small" id="save-airtable" data-i18n="saveAirtable" hidden>Airtable</button></div>
         <p class="sel-hint" id="save-status" hidden></p>
-      </details>
-      <div class="site-btns-slot" id="site-btns" hidden></div>
-      <details class="sel-panel import-panel" id="import-panel">
-        <summary><span data-i18n="importTitle">Import</span> <span class="badge" id="import-n" hidden></span> <small class="muted" data-i18n="importHint">A file, a link, Google Drive</small></summary>
-        <div id="import-side"></div>
       </details>
       <details class="sel-panel nb-side" id="nb-side">
         <summary><span data-i18n="nearbyBtn">◎ Nearby</span> <small class="muted" data-i18n="nbSideHint">What's near your streets or your files</small></summary>
@@ -1465,7 +1466,7 @@ window.GoogleDrive = (() => {
 
 </script>
 <script>
-const _BUILD_VERSION = 'v146';
+const _BUILD_VERSION = 'v147';
 // airmapper-lib (burritojustice/airmapper-lib), shared with Airmapper: how a row picks its shape, CNNs or
 // lat / lon (geometryOf), and the switch from dots to shapes by zoom (autoZoom). Pinned to a commit, with
 // the same commit in vendor/airmapper-lib.js for when jsDelivr can't be reached.
@@ -4512,7 +4513,7 @@ function intCardHTML(i) {
     <input type="checkbox" ${on ? 'checked' : ''} aria-label="${esc(intName(i))}">
     <div class="seg-top">
       <div><div class="kind">${esc(t('intKind'))}</div><div class="seg-name">${CardView.orderTag(i)}${esc(intName(i))}</div>
-      ${i.side ? `<div class="seg-between">${esc(t('sideTag', { side: t(i.side) }))}</div>` : ''}</div>
+      ${i.side ? `<div class="seg-between">${esc(t('sideTag', { side: t(i.side) }))}</div>` : ''}${Drops.cards.brief(i)}</div>
       ${CardView.sumHTML(i)}
       <div class="seg-btns">
         <button type="button" class="cnn-chip" data-copy="${i.cnn}" title="Copy CNN"><small>CNN</small>${i.cnn}</button>
@@ -4609,7 +4610,7 @@ function cardHTML(s) {
       <div><div class="seg-name">${CardView.orderTag(s)}${esc(P(s.street))}</div>
       <div class="seg-between"><span class="cls-tag${cls.city ? '' : ' non-city'}" title="${esc(t(cls.city ? 'clsCity' : 'clsNone'))}">${esc(cls.label)}</span> ${esc(betweenText(s))}</div>
       <div class="seg-ft">${addrRange(sides) ? `<span class="seg-addr">${esc(addrRange(sides))}</span> · ` : ''}${esc(betweenText(s))}</div>
-      <div class="seg-cls"><span class="cls-tag${cls.city ? '' : ' non-city'}">${esc(cls.label)}</span></div></div>
+      <div class="seg-cls"><span class="cls-tag${cls.city ? '' : ' non-city'}">${esc(cls.label)}</span></div>${Drops.cards.brief(s)}</div>
       ${CardView.sumHTML(s)}
       <div class="seg-btns">
         <button type="button" class="cnn-chip" data-copy="${s.cnn}" title="Copy CNN"><small>CNN</small>${s.cnn}</button>
@@ -8587,7 +8588,7 @@ const Drops = (() => {
   const swatch = f => `<svg viewBox="0 0 26 16"><line x1="2" y1="12" x2="14" y2="4" stroke="${f.color}" stroke-width="3" stroke-linecap="round"/><circle cx="19" cy="9" r="4.5" fill="${f.color}" stroke="#fff"/></svg>`;
   // Layers menu ("Your files") and the map key
   function renderMenu() {
-    { const sb = $('site-btns'); if (sb) { sb.innerHTML = siteButtons(); sb.hidden = !sb.innerHTML; } }   // v133: always in view, above Import
+    { const sb = $('site-btns'); if (sb) { sb.innerHTML = siteButtons(); sb.hidden = !sb.innerHTML; } }   // v133: always in view, v147: below Import
     try { Table.refresh(); } catch (e) { }   // the table's file list (Table may not exist yet while the page starts)
     const el = $('drop-rows');
     if (el) el.innerHTML = `<p class="areas-cap">${esc(t('grpFiles'))}</p>` + files.map(f => `<div class="lyr-row" data-drop="${f.id}">${swatch(f)}<b>${esc(shown(f))}<small>${esc(t('dropCount', { n: f.feats.length.toLocaleString() }))}${f.skipped ? ' · ' + esc(t('dropSkipped', { n: f.skipped.toLocaleString() })) : ''}</small><small class="drop-src">${esc(t('src_' + (f.src || 'file')))}</small></b>
@@ -8610,7 +8611,7 @@ const Drops = (() => {
   // v133: a site's fixed buttons for its own files ("Show Block Parties"), pressed while the file is shown
   function siteButtons() {
     const bs = SITE.files.filter(x => x.button);
-    return bs.length ? `<div class="site-btns">${bs.map(x => { const f = files.find(y => y.name === x.name); return `<button type="button" class="btn small site-btn" data-site-file="${esc(x.name)}" aria-pressed="${!!(f && f.on)}">${esc(f && f.on ? x.button.replace(/^Show\b/, t('showing')) : x.button)}</button>`; }).join('')}</div>` : '';   // v143: on → "Showing …"
+    return bs.length ? `<div class="site-btns">${bs.map(x => { const f = files.find(y => y.name === x.name); return `<button type="button" class="btn small site-btn" data-site-file="${esc(x.name)}" aria-pressed="${!!(f && f.on)}"><i class="site-dot" style="background:${(f && f.color) || x.color || '#888'}"></i>${esc(f && f.on ? x.button.replace(/^Show\b/, t('showing')) : x.button)}</button>`; }).join('')}</div>` : '';   // v143: on → "Showing …"
   }
   function importControls() {
     return `<div class="drop-box"><div class="drop-btns"><label class="btn small"><input type="file" accept=".csv,.tsv,.txt,.geojson,.json,.gpx" multiple hidden data-drop-pick>${esc(t('dropPick'))}</label>
@@ -9096,13 +9097,24 @@ const Drops = (() => {
       }
       return html;
     }
+    // v147: the same rows on a closed card, one line each: title, then name and organization
+    function brief(s) {
+      let html = '';
+      for (const [k, cnns] of onCards) {
+        if (!cnns.includes(s.cnn)) continue;
+        const o = featOf(k.split(':').map(Number)); if (!o) continue;
+        const p = o.x.properties, who = whoOf(o.f, p).map(c => p[c]);
+        html += `<div class="seg-pick" style="--fc:${o.f.color}"><b>${esc(nameOf(o.f, p) || t('dropUnnamed'))}</b>${who.length ? ' · ' + esc(who.join(' · ')) : ''}</div>`;
+      }
+      return html;
+    }
     // picks whose cards were removed
     function prune(cnns) {
       let n = onCards.size;
       for (const [k, c] of onCards) if (!c.some(x => cnns.has(x))) onCards.delete(k);
       if (onCards.size !== n) highlight();
     }
-    return { toggle, draw, highlight, setup, facts, prune, spot: (fid, i) => { const o = featOf([fid, i]); return o ? spot(o.x) : null; },
+    return { toggle, draw, highlight, setup, facts, brief, prune, spot: (fid, i) => { const o = featOf([fid, i]); return o ? spot(o.x) : null; },
       cardOf: (fid, i) => { const o = featOf([fid, i]); const tg = o ? targets(o.x) : []; return tg && tg[0] ? tg[0].cnn : null; },
       has: (fid, i) => picked.some(([a, b]) => a === fid && b === i) || onCards.has(`${fid}:${i}`),
       countFor: id => picked.filter(([a]) => a === id).length + [...onCards.keys()].filter(k => k.startsWith(id + ':')).length,
@@ -9116,8 +9128,9 @@ const Drops = (() => {
   const isMatcher = f => f._matcher ??= (f.fields.includes('matched_text') && f.fields.includes('source_row')) || (f.fields.includes('polygon_index') && f.fields.includes('inside_pct'));
   // v146: a row on a card shows just who it is (name and organization) when the file has them, by their short names
   const WHO = [/^name$/i, /^(organi[sz]ation|org)(\/company)?$/i], EMPTY_V = /^\s*(n\/?a|none|-+|—)?\s*$/i;
+  const whoOf = (f, p) => WHO.map(re => f.fields.find(k => re.test(k))).filter(k => k && p[k] != null && !EMPTY_V.test(String(p[k])));
   function detailsFold(f, p, key) {
-    const who = WHO.map(re => f.fields.find(k => re.test(k))).filter(k => k && p[k] != null && !EMPTY_V.test(String(p[k])));
+    const who = whoOf(f, p);
     if (who.length || WHO.some(re => f.fields.some(k => re.test(k)))) return recRows(who.map(k => [k, String(p[k])]));
     const has = k => p[k] != null && String(p[k]).trim() !== '';
     const tech = k => LAT.test(k) || LON.test(k) || GEO.test(k) || CNN.test(k) || (isMatcher(f) && MATCH_COLS.has(k));

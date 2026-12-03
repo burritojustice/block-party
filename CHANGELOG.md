@@ -2,6 +2,12 @@
 
 All changes are in `index.html` unless noted. `data/streets.json` and `scripts/build_data.py` are unchanged since v1.
 
+## v147
+
+- **Closed cards show their file rows too:** one line each under the street, with the row's title, then its name and organization, edged in the file's color.
+- **Sidebar order:** Import comes first, then the file buttons (Pathfinder's Show / Showing buttons), then Copy / Save.
+- **File buttons have a dot in their file's color** (magenta, aqua and yellow in Pathfinder).
+
 ## v146
 
 - **A file's row on a card shows just who it is:** its Name and Organization, by their short names (Pathfinder's files map their long form questions to these). Empty answers like "NA" are left out. The other fields stay in the table and in downloads. Files with no name or organization column still show all their fields, folded, as before.
