@@ -2,6 +2,11 @@
 
 All changes are in `index.html` unless noted. `data/streets.json` and `scripts/build_data.py` are unchanged since v1.
 
+## v148
+
+- **Closest draws lines on the map:** a dashed line in the list's color from the nearest point of the starting place to each match, with the distance on it, and the map fits them all. Opening one starting place in the table shows only its lines.
+- **Find nearby turns dark while its results show**, like Closest; whichever made the results on screen is the dark one.
+
 ## v147
 
 - **Closed cards show their file rows too:** one line each under the street, with the row's title, then its name and organization, edged in the file's color.

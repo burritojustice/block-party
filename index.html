@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build: v147 -->
+<!-- build: v148 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -1466,7 +1466,7 @@ window.GoogleDrive = (() => {
 
 </script>
 <script>
-const _BUILD_VERSION = 'v147';
+const _BUILD_VERSION = 'v148';
 // airmapper-lib (burritojustice/airmapper-lib), shared with Airmapper: how a row picks its shape, CNNs or
 // lat / lon (geometryOf), and the switch from dots to shapes by zoom (autoZoom). Pinned to a commit, with
 // the same commit in vendor/airmapper-lib.js for when jsDelivr can't be reached.
@@ -5661,7 +5661,7 @@ const LAYER_ORDER = [
     || /^bp-area-.*-(case|line)$/.test(id)],
   ['streets', id => ['bp-lyr-muni', 'bp-all', 'bp-sweep-soon', 'bp-lyr-osm', 'bp-lyr-osm-steps', 'bp-lyr-osm-hit', 'bp-lyr-bike', 'bp-lyr-bike-dash', 'bp-lyr-slow', 'bp-quiet', 'bp-oneway', 'bp-all-hit'].includes(id)],
   ['points', id => ['bp-lyr-trees', 'bp-lyr-businesses', 'bp-quiet-int', 'bp-quiet-angle-fill', 'bp-quiet-angle', 'bp-quiet-angle-90', ...POI_LAYERS].includes(id)],
-  ['selection', id => ['bp-ride-cur', 'bp-part-off', 'bp-part-off-dash', 'bp-part-cut', 'bp-ride-track-case', 'bp-ride-track', 'bp-ride-mark', 'bp-ride-note', 'bp-ride-me', 'bp-gaps', 'bp-piece-hit', 'bp-piece-gps', 'bp-piece-hand', 'bp-piece-trail', 'bp-piece-id', 'bp-piece-solid', 'bp-piece', 'bp-piece-white', 'bp-piece-case', 'bp-piece-label', 'bp-ride-covered', 'bp-place-lot', 'bp-place-pin', 'bp-place-pin-dot', 'bp-near-line', 'bp-nb-hover', 'bp-nb-pin', 'bp-nb-match', 'bp-nb-start', 'bp-nb-me', 'bp-pick-line', 'bp-card-hl-dot', 'bp-card-hl', 'bp-street', 'bp-preview-cross', 'bp-preview-casing', 'bp-preview', 'bp-context', 'bp-cand', 'bp-sel-casing', 'bp-sel', 'bp-hover', 'bp-corners', 'bp-corners-hit', 'bp-ends', 'bp-pick-outline', 'bp-pick-hover'].includes(id)],
+  ['selection', id => ['bp-ride-cur', 'bp-part-off', 'bp-part-off-dash', 'bp-part-cut', 'bp-ride-track-case', 'bp-ride-track', 'bp-ride-mark', 'bp-ride-note', 'bp-ride-me', 'bp-gaps', 'bp-piece-hit', 'bp-piece-gps', 'bp-piece-hand', 'bp-piece-trail', 'bp-piece-id', 'bp-piece-solid', 'bp-piece', 'bp-piece-white', 'bp-piece-case', 'bp-piece-label', 'bp-ride-covered', 'bp-place-lot', 'bp-place-pin', 'bp-place-pin-dot', 'bp-near-line', 'bp-nb-spoke', 'bp-nb-hover', 'bp-nb-pin', 'bp-nb-match', 'bp-nb-start', 'bp-nb-me', 'bp-pick-line', 'bp-card-hl-dot', 'bp-card-hl', 'bp-street', 'bp-preview-cross', 'bp-preview-casing', 'bp-preview', 'bp-context', 'bp-cand', 'bp-sel-casing', 'bp-sel', 'bp-hover', 'bp-corners', 'bp-corners-hit', 'bp-ends', 'bp-pick-outline', 'bp-pick-hover'].includes(id)],
   // your files: above the selection and corners, so they stay clickable close in
   ['files', id => /^bp-feat-hl/.test(id) || /^bp-drop-\d+-(line|pt|sym|dot)$/.test(id)],
   ['3d', id => id === 'bp-lyr-buildings-3d'],
@@ -9775,6 +9775,12 @@ const NearbyView = (() => {
     // the place picked in the table or the list: a bold ring that stays
     map.addLayer({ id: 'bp-nb-pin', type: 'circle', source: 'nb-pin', paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 12, 11, 17, 20], 'circle-color': 'rgba(255,197,61,0.45)', 'circle-stroke-color': '#FF3D7F', 'circle-stroke-width': 4 } });
     map.addLayer({ id: 'bp-nb-hover', type: 'circle', source: 'nb-hover', paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 12, 9, 17, 16], 'circle-color': 'rgba(255,197,61,0.35)', 'circle-stroke-color': '#1E2340', 'circle-stroke-width': 3 } });
+    // v148: Closest draws a line from the starting place to each match, with its distance
+    map.addSource('nb-spoke', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+    map.addLayer({ id: 'bp-nb-spoke', type: 'line', source: 'nb-spoke', layout: { 'line-cap': 'round' },
+      paint: { 'line-color': ['get', 'color'], 'line-width': ['interpolate', ['linear'], ['zoom'], 12, 1.5, 17, 3], 'line-dasharray': [2, 1.5], 'line-opacity': 0.9 } });
+    map.addLayer({ id: 'bp-nb-spoke-label', type: 'symbol', source: 'nb-spoke', layout: { 'symbol-placement': 'line-center', 'text-field': ['get', 'dist'], 'text-size': 12,
+      'text-font': LABEL_FONT, 'text-allow-overlap': false, 'text-keep-upright': true }, paint: { 'text-color': '#1E2340', 'text-halo-color': '#fff', 'text-halo-width': 2 } });
     map.addLayer({ id: 'bp-nb-match', type: 'circle', source: 'nb-hl', filter: ['==', ['get', 'role'], 'match'],
       paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 12, 3, 17, 7], 'circle-color': ['get', 'color'], 'circle-stroke-color': '#fff', 'circle-stroke-width': 1.5 } });
     // a click on a match: pick it, and show its row in the table (or the list)
@@ -9804,6 +9810,31 @@ const NearbyView = (() => {
         properties: { role: 'match', color: l.color, name: x.pl.name, list: l.label, where: x.where, d: x.d ?? '', contact: x.contact || '', sid: r.pl.id, lkey: l.key, ll: x.pl.ll.join(',') } });
     }
     map.getSource('nb-hl').setData({ type: 'FeatureCollection', features: feats });
+    // v148: Closest: lines from the nearest point of the starting place to each match, and the map fits them once
+    const spokes = [];
+    if (res && res.closest) for (const r of res.rows) {
+      if (onRow != null && r.pl.id !== onRow && res.rows.length > 1) continue;
+      for (const l of res.lists) for (const x of r.m[l.key]) if (x.pl.ll && x.d != null)
+        spokes.push({ type: 'Feature', properties: { color: l.color, dist: t('nbM', { m: x.d }) }, geometry: { type: 'LineString', coordinates: [nearestOn(r.pl, x.pl.ll), x.pl.ll] } });
+    }
+    map.getSource('nb-spoke').setData({ type: 'FeatureCollection', features: spokes });
+    if (res && res.closest && spokes.length && fitted !== res) {
+      fitted = res; const b = new maplibregl.LngLatBounds(); spokes.forEach(f => f.geometry.coordinates.forEach(c => b.extend(c)));
+      map.fitBounds(b, { padding: 80, maxZoom: 18, duration: reducedMotion() ? 0 : 600 });
+    }
+  }
+  let fitted = null;
+  // the point of a place (its line, if it has one) nearest to ll
+  function nearestOn(pl, ll) {
+    const P = [ll[0] * KX, ll[1] * KY], m = pl.m || [];
+    if (m.length < 2) return pl.ll;
+    let best = null, bd = Infinity;
+    for (let i = 1; i < m.length; i++) {
+      const [ax, ay] = m[i - 1], [bx, by] = m[i], dx = bx - ax, dy = by - ay, L = dx * dx + dy * dy;
+      const k = L ? Math.max(0, Math.min(1, ((P[0] - ax) * dx + (P[1] - ay) * dy) / L)) : 0, x = ax + k * dx, y = ay + k * dy, d = (x - P[0]) ** 2 + (y - P[1]) ** 2;
+      if (d < bd) bd = d, best = [x / KX, y / KY];
+    }
+    return best;
   }
   // a place as Drops' extent understands it: on the network for blocks, else the point or line itself
   // a place on the network (a street, a corner) stays one for assessor blocks; anything else is its point
@@ -9835,7 +9866,7 @@ const NearbyView = (() => {
   function howHTML(cur, opts) {
     const dist = opts.filter(([v]) => v.startsWith('radius:')).sort((a, b) => +a[0].slice(7) - +b[0].slice(7)), desc = opts.filter(([v]) => !v.startsWith('radius:'));
     const sel = (id, ph, list) => `<select id="${id}"><option value="" ${closest || !list.some(([v]) => v === cur) ? 'selected' : ''} disabled>${esc(ph)}</option>${list.map(([v, l]) => `<option value="${v}" ${!closest && v === cur ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
-    return `<div class="nb-howrow">${sel('nb-dist', t('nbDist'), dist)}${sel('nb-desc', t('nbDesc'), desc)}<button type="button" class="btn primary nb-act" data-nb-go>${esc(t('nbFind'))}</button></div><hr class="nb-hr">
+    return `<div class="nb-howrow">${sel('nb-dist', t('nbDist'), dist)}${sel('nb-desc', t('nbDesc'), desc)}<button type="button" class="btn primary nb-act" data-nb-go aria-pressed="${!!res && !res.closest}">${esc(t('nbFind'))}</button></div><hr class="nb-hr">
       <div class="nb-howrow nb-howrow2"><span class="nb-closest"><select id="nb-n" aria-label="${esc(t('nbClosest'))}">${CLOSEST_NS[closestBy].map(n => `<option value="${n}" ${n === closestNs[closestBy] ? 'selected' : ''}>${n}</option>`).join('')}</select><select id="nb-by" aria-label="${esc(t('nbClosest'))}">${['mix', 'each'].map(k => `<option value="${k}" ${k === closestBy ? 'selected' : ''}>${esc(t('nbBy_' + k))}</option>`).join('')}</select></span><button type="button" class="btn primary nb-act" data-nb-closest aria-pressed="${!!closest}" title="${esc(t('nbClosestTip'))}">${esc(t('nbClosest'))}</button></div>`;
   }
   const howLabel = () => closest ? t('nbClosestN_' + closestBy, { n: closest }) : Drops.nearOptions().opts.find(([v]) => v === Drops.nearOptions().cur)[1];
@@ -9856,7 +9887,14 @@ const NearbyView = (() => {
         <details class="nb-look nb-layers" id="nb-layers" ${layersOpen ? 'open' : ''}><summary><span class="nb-grp">${esc(t('nbLayers'))}</span> <span class="nb-picked">${esc(pickedText(layers))}</span></summary>${layers.map(box).join('')}</details></details></div>
       <div id="nb-out"></div>`;
   }
+  // v148: Find nearby turns dark while its results show, like Closest
+  function syncActs() {
+    const g = document.querySelector('[data-nb-go]'), c = document.querySelector('[data-nb-closest]');
+    if (g) g.setAttribute('aria-pressed', String(!!res && !res.closest));
+    if (c) c.setAttribute('aria-pressed', String(!!closest));
+  }
   function showOut() {
+    syncActs();
     const out = $('nb-out'); if (!out || !res) return;
     const total = res.rows.reduce((a, r) => a + res.lists.reduce((b, l) => b + r.m[l.key].length, 0), 0);
     // v129: exports live in the table when the results are there; the panel keeps them only for "near you"
@@ -10060,9 +10098,9 @@ const NearbyView = (() => {
   // clear the results: rings, the How near area, the table's Nearby rows (quiet: no toast)
   function clear(quiet) {
     const had = !!res;
-    res = null; onRow = null; openGroups.clear(); pick(null);
+    res = null; onRow = null; openGroups.clear(); pick(null); syncActs();
     if (watch != null) { navigator.geolocation.clearWatch(watch); watch = null; }
-    if (mapReady) for (const k of ['nb-hl', 'nb-me']) if (map.getSource(k)) map.getSource(k).setData({ type: 'FeatureCollection', features: [] });
+    if (mapReady) for (const k of ['nb-hl', 'nb-me', 'nb-spoke']) if (map.getSource(k)) map.getSource(k).setData({ type: 'FeatureCollection', features: [] });
     showArea(null);
     const out = $('nb-out'); if (out) out.innerHTML = '';
     try { Table.refresh(); } catch (e) { }
