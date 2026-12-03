@@ -2,6 +2,15 @@
 
 All changes are in `index.html` unless noted. `data/streets.json` and `scripts/build_data.py` are unchanged since v1.
 
+## v144
+
+- **Your files' points are plain dots when zoomed out**, like lines and areas: stars, triangles and diamonds appear from zoom 13. Format → Show as still picks always shapes or always dots.
+- **Shapes get a white edge**, so they stand out on streets and on each other.
+- **New files take stars, then triangles, then diamonds** (squares come after).
+- **Nearby:** Find nearby and Closest are the same size and color, lined up on the right and about as tall as the menus; Closest's number and a mix / of each kind sit to its left. Closest turns dark while it's on.
+- **Pathfinder starts with Focus on its files** (`focus: 'files'` in its site settings).
+- **With Focus on files, clicking somewhere else** (a street, a corner) brings up "Focus is on all your files, so streets and corners don't respond to clicks" with a Turn off Focus button. It goes away by itself after a few seconds.
+
 ## v143
 
 - **Pathfinder:**
