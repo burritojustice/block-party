@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build: v151 -->
+<!-- build: v152 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -470,6 +470,8 @@ td.tbl-num { text-align: right; font-variant-numeric: tabular-nums; }
 .map-ui .badge#more-badge { position: absolute; top: -6px; right: -6px; margin: 0; }
 /* v84: full screen and 3D sit with the zoom buttons */
 .bp-ctl button { display: grid; place-items: center; }
+.bp-ctl #ctl-nearby svg { width: 20px; height: 20px; } .bp-ctl #ctl-nearby .nbi-l { stroke: #1E2340; stroke-width: 1.8; } .bp-ctl #ctl-nearby .nbi-d { fill: #1E2340; stroke: none; }
+.bp-ctl #ctl-nearby[aria-pressed="true"] { background: #1E2340; } .bp-ctl #ctl-nearby[aria-pressed="true"] .nbi-l { stroke: #fff; } .bp-ctl #ctl-nearby[aria-pressed="true"] .nbi-d { fill: #fff; }   /* v152 */
 .bp-ctl button svg { width: 17px; height: 17px; stroke: #1E2340; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .bp-ctl #ctl-me[aria-pressed="true"] { background: #1E2340; } .bp-ctl #ctl-me[aria-pressed="true"] svg { stroke: #fff; }   /* v151: dark while location is on */
 .bp-ctl #ctl-me.is-busy svg { animation: bp-spin 1s linear infinite; }
@@ -1032,7 +1034,7 @@ li.seg[tabindex]:focus-visible { outline: 3px solid #1C7ED6; outline-offset: 2px
         <button type="button" id="focus-off" class="focus-x" hidden data-i18n-title="focusOffTitle" title="Stop focusing (Esc)" aria-label="Stop focusing">✕</button>
         <div class="flavor-pop focus-pop" id="focus-pop" hidden></div>
       </div>
-      <div class="map-toggle single keep">
+      <div class="map-toggle single">
         <button type="button" id="nearby-btn" aria-pressed="false" data-i18n="nearbyBtn" title="Match one list against others: what's near each place">◎ Nearby</button>
       </div>
       <div class="map-toggle single">
@@ -1467,7 +1469,7 @@ window.GoogleDrive = (() => {
 
 </script>
 <script>
-const _BUILD_VERSION = 'v151';
+const _BUILD_VERSION = 'v152';
 // airmapper-lib (burritojustice/airmapper-lib), shared with Airmapper: how a row picks its shape, CNNs or
 // lat / lon (geometryOf), and the switch from dots to shapes by zoom (autoZoom). Pinned to a commit, with
 // the same commit in vendor/airmapper-lib.js for when jsDelivr can't be reached.
@@ -1727,7 +1729,7 @@ const I18N = {
     dropZone: 'Drop a CSV or GeoJSON to add it as a layer', dropCount: '{n} on the map', dropSkipped: '{n} without a location', dropRemove: 'Remove this file',
     dropAdded: 'Added {name}: {n} on the map', dropAddedSkip: 'Added {name}: {n} on the map, {k} rows without a location', dropBad: "Couldn't read {name}",
     dropNone: 'No locations in {name}: it needs lat/lon columns, WKT, a CNN column, or GeoJSON', dropYours: 'your file', dropUnnamed: '(no name)',
-    nearbyBtn: '◎ Nearby', nbStart: 'Start from', nbLookFor: 'Look for', showing: 'Showing', focusWelcome: 'Focusing on', focusWelcomeHow: 'Click a place for more info, or choose Nearby to see what’s close to you. To look at other streets and places, click Focus at the top.', focusOffer: 'Focus is on {name}, so streets and corners don’t respond to clicks.', focusOfferOff: 'Turn off Focus', nbHow: 'How near', nbFind: 'Find nearby', nbDist: 'Distance…', nbDesc: 'Street or area…', nbClosest: 'Closest', nbClosestTip: 'The closest places from what’s ticked, however far: a mix of kinds, or a few of each', nbClosestN_mix: 'Closest {n}, a mix', nbClosestN_each: 'Closest {n} of each kind', nbBy_mix: 'a mix', nbBy_each: 'of each kind', nbNearest: 'closest', nbLayers: 'City layers',
+    nearbyBtn: '◎ Nearby', nbStart: 'Start from', nearbyTitle: 'Nearby: what’s close to you, your streets or your files', nbLookFor: 'Look for', showing: 'Showing', focusWelcome: 'Focusing on', focusWelcomeHow: 'Click a place for more info, or choose Nearby to see what’s close to you. To look at other streets and places, click Focus at the top.', focusOffer: 'Focus is on {name}, so streets and corners don’t respond to clicks.', focusOfferOff: 'Turn off Focus', nbHow: 'How near', nbFind: 'Find nearby', nbDist: 'Distance…', nbDesc: 'Street or area…', nbClosest: 'Closest', nbClosestTip: 'The closest places from what’s ticked, however far: a mix of kinds, or a few of each', nbClosestN_mix: 'Closest {n}, a mix', nbClosestN_each: 'Closest {n} of each kind', nbBy_mix: 'a mix', nbBy_each: 'of each kind', nbNearest: 'closest', nbLayers: 'City layers',
     nbNearMe: 'Near me (your location)', nbStreetsN: 'Your selected streets ({n})', nbNoFiles: 'Add a file (Layers ▾) to look for your own lists.', nbByHood: 'by neighborhood',
     nbStorefronts: 'storefronts', nbAllRegs: 'all registrations', nbYou: 'You', nbYourStreets: 'Your streets', nbWorking: 'Matching {n} of {total}…',
     nbSum: '{n} places · {m} matches · {how}', nbInTable: 'The table lists them, with Copy and downloads. Open a row to see its matches; the map rings them.', nbChange: 'Change', nbPickedNone: 'nothing ticked', nbPickedN: '{first} and {n} more', nbSideHint: 'What\'s near your streets or your files', nbOpenHere: 'Open in Nearby', nbNearYou: 'Near you · {how}', nbNearOne: 'Near {name} · {how}',
@@ -5264,6 +5266,8 @@ const segFeature = (s, props = {}) => ({
 const LABEL_FONT = ['Noto Sans Medium'];
 
 // Ride's button in the map controls (v115)
+// v152: Nearby, a little Closest map: spokes out to five places from a white dot ringed in blue
+const ICO_NEARBY = '<svg viewBox="0 0 24 24"><path class="nbi-l" d="M12 12L5 6M12 12L19 5M12 12L20 14M12 12L15 20M12 12L4 17"/><circle class="nbi-d" cx="5" cy="6" r="2"/><circle class="nbi-d" cx="19" cy="5" r="2"/><circle class="nbi-d" cx="20" cy="14" r="2"/><circle class="nbi-d" cx="15" cy="20" r="2"/><circle class="nbi-d" cx="4" cy="17" r="2"/><circle cx="12" cy="12" r="3.2" fill="#fff" stroke="#1C7ED6" stroke-width="2"/></svg>';
 const ICO_BIKE = '<svg viewBox="0 0 24 24"><circle cx="5.5" cy="16" r="3.6"/><circle cx="18.5" cy="16" r="3.6"/><path d="M5.5 16 9 9h7l2.5 7M9 9l3.5 7H5.5M12.5 16 16 9M14.5 5.5H17L16 9M7.5 6.5h3"/></svg>';
 function initMap() {
   map = new maplibregl.Map({
@@ -5279,7 +5283,7 @@ function initMap() {
   map.addControl({ onAdd() { const z = $('zoom-read'); z.classList.add('maplibregl-ctrl'); return z; }, onRemove() {} }, 'top-right');
   // full screen and 3D, under the zoom buttons (wired up in setupMapMenus)
   map.addControl({ onAdd() { const d = document.createElement('div'); d.className = 'maplibregl-ctrl maplibregl-ctrl-group bp-ctl';
-    d.innerHTML = `<button type="button" id="ctl-me" aria-pressed="false"></button><button type="button" id="ride-btn" aria-pressed="false"${feat('ride') ? '' : ' hidden'} title="${esc(t('rideTitle'))}" aria-label="${esc(t('rideTitle'))}">${ICO_BIKE}</button><button type="button" id="full-btn" aria-pressed="false"></button><button type="button" id="ctl-3d" aria-pressed="false">3D</button>`; return d; }, onRemove() {} }, 'top-right');
+    d.innerHTML = `<button type="button" id="ctl-me" aria-pressed="false"></button><button type="button" id="ctl-nearby" aria-pressed="false" title="${esc(t('nearbyTitle'))}" aria-label="${esc(t('nearbyTitle'))}">${ICO_NEARBY}</button><button type="button" id="ride-btn" aria-pressed="false"${feat('ride') ? '' : ' hidden'} title="${esc(t('rideTitle'))}" aria-label="${esc(t('rideTitle'))}">${ICO_BIKE}</button><button type="button" id="full-btn" aria-pressed="false"></button><button type="button" id="ctl-3d" aria-pressed="false">3D</button>`; return d; }, onRemove() {} }, 'top-right');
   return new Promise(res => map.on('load', res));
 }
 // Basemap creek fix, ported from Selecter: OSM tags many Bay Area creeks (some of them underground, like
@@ -10029,7 +10033,7 @@ const NearbyView = (() => {
     quiet(true);
     const nt = $('next-toast'); if (nt) nt.hidden = true;
     lastN = checkedSegs().filter(o => !isPiece(o)).length;
-    p.innerHTML = panelHTML(); p.hidden = false; $('nearby-btn').setAttribute('aria-pressed', 'true');
+    p.innerHTML = panelHTML(); p.hidden = false; for (const id of ['nearby-btn', 'ctl-nearby']) if ($(id)) $(id).setAttribute('aria-pressed', 'true');
     const side = $('nb-side'); if (side && !side.open) { side.dataset.byCode = '1'; side.open = true; }
     toTop(true);
     dock();
@@ -10037,7 +10041,7 @@ const NearbyView = (() => {
     if (res) showOut();
     else if (start === 'me' && !me) locate();   // v151: Near me finds you as Nearby opens
   }
-  function close() { $('nb-panel').hidden = true; $('nearby-btn').setAttribute('aria-pressed', 'false'); showArea(null); quiet(false);
+  function close() { $('nb-panel').hidden = true; for (const id of ['nearby-btn', 'ctl-nearby']) if ($(id)) $(id).setAttribute('aria-pressed', 'false'); showArea(null); quiet(false);
     const side = $('nb-side'); if (side && side.open) { side.dataset.byCode = '1'; side.open = false; }
     toTop(false);
     dock(); }
@@ -10096,6 +10100,7 @@ const NearbyView = (() => {
   }
   function setup() {
     $('nearby-btn').addEventListener('click', () => $('nb-panel').hidden ? open() : close());
+    document.addEventListener('click', e => { if (e.target.closest('#ctl-nearby')) $('nb-panel').hidden ? open() : close(); });   // v152: the same from the map buttons
     // the sidebar fold opens and closes Nearby too (not when open() / close() just set it)
     document.addEventListener('toggle', e => { if (e.target.id === 'nb-look') lookOpen = e.target.open; if (e.target.id === 'nb-layers') layersOpen = e.target.open; }, true);
     $('nb-side').addEventListener('toggle', e => { const d = e.target; if (d.dataset.byCode) { delete d.dataset.byCode; return; } d.open ? open() : close(); });
