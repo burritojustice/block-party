@@ -2,6 +2,11 @@
 
 All changes are in `index.html` unless noted. `data/streets.json` and `scripts/build_data.py` are unchanged since v1.
 
+## v152
+
+- **Nearby has a button in the map controls**, under ◎: a little Closest map (spokes out to five dots from a white dot ringed in blue). It turns dark while Nearby is open, like ◎.
+- **On phones, the labeled Nearby button moves into the ☰ menu**, so the toolbar folds down to ☰ alone; the map button is the quick way in. On computers the labeled button stays in the toolbar too.
+
 ## v151
 
 - **Pathfinder opens with a welcome box:** what Focus is on, with each file's dot and how many rows it has, then "Click a place for more info, or choose Nearby to see what's close to you. To look at other streets and places, click Focus at the top." with a Nearby button. It closes itself after 20 seconds.
