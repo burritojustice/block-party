@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build: v152 -->
+<!-- build: v153 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -915,6 +915,14 @@ li.seg[tabindex]:focus-visible { outline: 3px solid #1C7ED6; outline-offset: 2px
 #legend .lg-pick button { font: inherit; font-size: 11px; line-height: 1; padding: 2px 5px; border: 0; background: #fff; color: #222; cursor: pointer; }
 #legend .lg-pick button + button { border-left: 1px solid #222; }
 #legend .lg-pick button[aria-pressed="true"] { background: #222; color: #fff; }
+/* v153: the location picker for an application form (SITES.<id>.picker): search, map, picking, Apply */
+body.site-picker .map-toggle:has(#layers-btn), body.site-picker .map-toggle:has(#areas-btn), body.site-picker .map-toggle:has(#quiet-btn),
+body.site-picker #focus-wrap, body.site-picker .map-toggle:has(#nearby-btn), body.site-picker .map-toggle:has(#table-btn),
+body.site-picker #more-wrap, body.site-picker #import-panel, body.site-picker #save-panel, body.site-picker #sel-panel,
+body.site-picker #ride-btn, body.site-picker #zoom-read, body.site-picker #nb-side, body.site-picker #legend { display: none !important; }
+body.site-picker #tools.no-sel .nosel-note { display: none; }
+body.site-picker #apply { font-size: 16px; padding: 12px 18px; width: 100%; }
+body.site-picker .apply-skip { display: block; margin: 8px 0 2px; font-size: 13px; text-align: center; color: inherit; }
 </style>
 </head>
 <body>
@@ -1469,7 +1477,7 @@ window.GoogleDrive = (() => {
 
 </script>
 <script>
-const _BUILD_VERSION = 'v152';
+const _BUILD_VERSION = 'v153';
 // airmapper-lib (burritojustice/airmapper-lib), shared with Airmapper: how a row picks its shape, CNNs or
 // lat / lon (geometryOf), and the switch from dots to shapes by zoom (autoZoom). Pinned to a commit, with
 // the same commit in vendor/airmapper-lib.js for when jsDelivr can't be reached.
@@ -1546,6 +1554,8 @@ const CONFIG = {
    - features: { <feature>: false } turns one off (see FEATURES); a feature not named stays on
    - files: [{ url, name }] shown when the page opens, unless its link already names files (url=)
    - apply: merged into CONFIG.APPLY
+   - picker: true makes a stripped-down location picker for an application form (v153): the search, the map,
+     clicking streets and corners, and the Apply button; everything else is hidden (body.site-picker)
    ===================================================================== */
 // features that can be turned off for a copy; each one's entry points check feat('<key>')
 const FEATURES = {
@@ -1573,6 +1583,25 @@ const SITES = {
         aliases: { Project: 'Project', Name: 'Name', Organization: 'Organizations (from Project)', Location: ['streets', 'neighborhood (matched)'] } },
       { id: 'cjf_grantees', url: 'sites/pathfinder/cjf-grantees-2026.csv', name: 'CJF Grants 2026', button: 'Show CJF Grants', title: 'Project', color: '#F2B705' },
     ],
+  },
+};
+// v153: the location picker for Civic Joy Fund's 2027 grant application (?site=cjf-apply). It opens the
+// Airtable form with the picked places written into Proposed location(s), and their CNNs in a hidden field; an
+// Airtable automation fills Supervisor District, Planning Neighborhood, ZIP and the geo rows from those CNNs.
+const CJF_FORM = 'https://airtable.com/appflQbdzZCjWpd23/pagS93Z9g4EhfBqRf/form';
+SITES['cjf-apply'] = {
+  ...SITES.pathfinder, files: [], focus: null, picker: true,
+  name: 'Civic Joy Fund', pageTitle: 'Pick your location · Civic Joy Fund grant application',
+  strings: {
+    intro: 'Where will your event happen? Search for a street, then click the blocks or the intersection on the map (click again to take one out). When you’re done, continue to the application: your location will be filled in.',
+    apply: 'Continue to the application →',
+    applyPick: 'Pick a block or an intersection first, or type your location in the application instead.',
+    applySkip: 'Skip the map and type your location',
+  },
+  apply: {
+    show: true, url: CJF_FORM,
+    params: { 'prefill_Proposed location(s)': { field: 'location', sep: '\n' }, 'prefill_Picked CNNs': { field: 'cnn', sep: ';' } },
+    hide: ['Picked CNNs'],
   },
 };
 const SITE = (() => {
@@ -1614,7 +1643,7 @@ const I18N = {
     searchAll: 'Include retired, freeway, and paper streets',
     startOver: 'Start over', options: 'Options',
     includeMinor: 'Include pedestrian paths and streets the city doesn’t maintain',
-    apply: 'Apply for a Block Party', applySoon: 'Applications open soon. For now, copy the details below.', copyLabel: 'Copy:',
+    apply: 'Apply for a Block Party', applyPick: 'Pick a block or an intersection first.', applySkip: 'Skip the map', applySoon: 'Applications open soon. For now, copy the details below.', copyLabel: 'Copy:',
     copyCsvShort: 'CSV', copyJsonShort: 'JSON', copyLinkShort: 'Link',
     lgContours: '{n} ft contours',
     clearSel: 'Clear selections',
@@ -2822,7 +2851,8 @@ function setupForm() {
   });
   $('apply').addEventListener('click', () => {
     const segs = checkedSegs();
-    if (!CONFIG.APPLY.url || !segs.length) { toast(t('applySoon')); return; }
+    if (!CONFIG.APPLY.url) { toast(t('applySoon')); return; }
+    if (!segs.length) { if (SITE.picker) { toast(t('applyPick')); return; } toast(t('applySoon')); return; }
     window.open(applyUrl(segs), '_blank', 'noopener');
   });
   $('search-all').addEventListener('change', e => {
@@ -4958,14 +4988,24 @@ function toCSV(segs) {
   return [cols.join(','), ...rows.map(r => cols.map(c => cell(r[c])).join(','))].join('\n');
 }
 // the application form's address with the checked blocks' details (CONFIG.APPLY.params) added
+// A param's field is a record() column, 'link' (one link to all of them) or 'location' (each place in words:
+// "Valencia St: 16th St – 17th St", "Valencia St & 17th St"), or { field, sep } to join with something other
+// than ", ". CONFIG.APPLY.hide lists form fields to hide (hide_<Field>=true), even when nothing is picked.
+const placeWords = s => isInt(s) ? (s.streets || []).slice(0, 2).map(niceStreet).join(' & ')
+  : isPiece(s) ? (s.name || '') : `${niceStreet(s.street)}${s.f || s.t ? `: ${niceStreet(s.f)} – ${niceStreet(s.t)}` : ''}`;
+function niceStreet(x) {
+  return String(x || '').toLowerCase().replace(/\b0+(\d)/g, '$1').replace(/\b([a-z])/g, c => c.toUpperCase()).replace(/(\d)(St|Nd|Rd|Th)\b/g, (m, d, y) => d + y.toLowerCase());
+}
 function applyUrl(segs) {
   const rows = segs.map(record);
   const u = new URL(CONFIG.APPLY.url, location.href);
-  for (const [param, field] of Object.entries(CONFIG.APPLY.params || {})) {
-    const value = field === 'link' ? linkFor(segs)
-      : [...new Set(rows.map(r => r[field]).filter(v => v !== '' && v != null).map(String))].join(', ');
+  for (const [param, spec] of Object.entries(CONFIG.APPLY.params || {})) {
+    const field = typeof spec === 'object' ? spec.field : spec, sep = typeof spec === 'object' && spec.sep || ', ';
+    const vals = field === 'location' ? segs.map(placeWords) : rows.map(r => r[field]);
+    const value = field === 'link' ? linkFor(segs) : [...new Set(vals.filter(v => v !== '' && v != null).map(String))].join(sep);
     if (value) u.searchParams.set(param, value);
   }
+  for (const f of CONFIG.APPLY.hide || []) u.searchParams.set('hide_' + f, 'true');
   return u.href;
 }
 const baseUrl = () => location.origin + location.pathname;
@@ -12539,6 +12579,13 @@ function drawBunting() {
   LANG = (h.lang && I18N[h.lang]) ? h.lang : (I18N[nav] ? nav : 'en');
   applyI18n();
   if (SITE.bunting === false) { const b = $('bunting'); if (b) b.remove(); } else drawBunting();
+  if (SITE.picker) {   // v153: a location picker for an application form; the rest of the page is hidden by CSS
+    document.body.classList.add('site-picker');
+    const skip = document.createElement('a');
+    skip.className = 'apply-skip'; skip.target = '_blank'; skip.rel = 'noopener'; skip.textContent = t('applySkip');
+    skip.href = applyUrl([]);
+    $('apply').after(skip);
+  }
   if (window.innerWidth <= 860) $('legend').open = false;
   {   // v124: the street search folds like Copy / Save; remember it
     const pp = $('pick-panel');
