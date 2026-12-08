@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build: v154 -->
+<!-- build: v155 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -924,6 +924,20 @@ body.site-picker #map-ui, body.site-picker #ctl-me, body.site-picker #ctl-nearby
 body.site-picker #opt-toggle, body.site-picker #opt-panel, body.site-picker #card-view, body.site-picker #route-wrap,
 body.site-picker #src-wrap, body.site-picker #gap-bar, body.site-picker #feat-list { display: none !important; }
 body.site-picker #tools.no-sel .nosel-note { display: none; }
+/* v155: smaller search, bare cards (name and cross streets), Continue stays in view at the top */
+body.site-picker .pick-panel { font-size: 13px; }
+body.site-picker .pick-panel .step-label { font-size: 14px; }
+body.site-picker .pick-panel .field { font-size: 15px; padding-top: 9px; padding-bottom: 9px; }
+body.site-picker .pick-panel .modes button { font-size: 13px; }
+body.site-picker .pick-panel .hint { font-size: 12px; }
+body.site-picker #seg-list .facts, body.site-picker #seg-list .profile, body.site-picker #seg-list .seg-sum,
+body.site-picker #seg-list .cnn-chip, body.site-picker #seg-list .copy-card, body.site-picker #seg-list .seg-cls,
+body.site-picker #seg-list .seg-between .cls-tag, body.site-picker #seg-list .kind ~ .cls-tag, body.site-picker #jump-bar, body.site-picker #clear-sel-bottom { display: none !important; }
+body.site-picker #seg-list .seg-between { display: block !important; }
+body.site-picker #seg-list .seg-ft { display: none !important; }
+body.site-picker #tools:not(.no-sel) { position: sticky; top: 0; z-index: 7; background: var(--paper); padding-top: 10px; padding-bottom: 6px; align-self: start; }
+body.site-picker .app:has(#tools:not(.no-sel)) { grid-template-rows: auto auto auto 1fr; grid-template-areas: "head map" "tools map" "lookup map" "results map"; }
+@media (max-width: 860px) { body.site-picker .app:has(#tools:not(.no-sel)) { grid-template-areas: "head" "tools" "lookup" "map" "results"; } }
 body.site-picker #apply { font-size: 16px; padding: 12px 18px; width: 100%; }
 body.site-picker .apply-skip { display: block; margin: 8px 0 2px; font-size: 13px; text-align: center; color: inherit; }
 </style>
@@ -1480,7 +1494,7 @@ window.GoogleDrive = (() => {
 
 </script>
 <script>
-const _BUILD_VERSION = 'v154';
+const _BUILD_VERSION = 'v155';
 // airmapper-lib (burritojustice/airmapper-lib), shared with Airmapper: how a row picks its shape, CNNs or
 // lat / lon (geometryOf), and the switch from dots to shapes by zoom (autoZoom). Pinned to a commit, with
 // the same commit in vendor/airmapper-lib.js for when jsDelivr can't be reached.
@@ -1615,6 +1629,8 @@ const SITE = (() => {
   return { id, features: {}, files: [], ...SITES[id] };
 })();
 const feat = k => SITE.features[k] !== false;
+// v155: a picker (SITE.picker) keeps CNNs out of popups, labels and toasts; the form gets them anyway
+const cnnTag = (c, pre = ' (CNN ', post = ')') => SITE.picker ? '' : `${pre}${c}${post}`;
 if (SITE.apply) Object.assign(CONFIG.APPLY, SITE.apply);
 
 /* =====================================================================
@@ -5516,7 +5532,7 @@ function addMapLayers() {
     map.getCanvas().style.cursor = 'pointer';
     map.getSource('hover').setData(EMPTY);
     map.getSource('preview-int').setData(fc([pointFeature(i)]));
-    popup.setLngLat([i.x, i.y]).setHTML(`<b>${esc(intName(i))}</b><br>${esc(t('intKind'))}, CNN ${i.cnn}`).addTo(map); popOwner = 'corner';
+    popup.setLngLat([i.x, i.y]).setHTML(SITE.picker ? `<b>${esc(intName(i))}</b>` : `<b>${esc(intName(i))}</b><br>${esc(t('intKind'))}, CNN ${i.cnn}`).addTo(map); popOwner = 'corner';
     hoverCardFromMap(i.cnn);
   });
   map.on('mouseleave', 'bp-corners-hit', () => {
@@ -5553,7 +5569,7 @@ function addMapLayers() {
     map.getSource('hover').setData(fc([segFeature(s)]));
     const ranges = addrRanges(s);
     const extra = [slopeHover(s), ...overlayInfo(e, s)].filter(Boolean).map(x => `<br><span class="pop-lyr">${esc(x)}</span>`).join('');
-    popup.setLngLat(e.lngLat).setHTML(`<b>${esc(P(s.street))}</b><br>${esc(betweenText(s))}<br>CNN ${s.cnn}${ranges ? `<br>${esc(ranges)}` : ''}${extra}`).addTo(map); popOwner = 'street';
+    popup.setLngLat(e.lngLat).setHTML(SITE.picker ? `<b>${esc(P(s.street))}</b><br>${esc(betweenText(s))}` : `<b>${esc(P(s.street))}</b><br>${esc(betweenText(s))}<br>CNN ${s.cnn}${ranges ? `<br>${esc(ranges)}` : ''}${extra}`).addTo(map); popOwner = 'street';
     hoverCardFromMap(s.cnn);
   });
   map.on('mouseleave', 'bp-all-hit', () => {
@@ -12397,13 +12413,13 @@ function toggleFromMap(s) {
     if (!state.title) state.title = t('linkedBlocks');
     state.checked.add(s.cnn); viaMap.add(s.cnn); lastCardCnn = s.cnn;
     CardView.setOpen(s.cnn, false);
-    toast(t('added', { name: `${itemName(s)} (CNN ${s.cnn})` }));
+    toast(t('added', { name: `${itemName(s)}${cnnTag(s.cnn)}` }));
   } else if (state.checked.has(s.cnn)) {   // v126: a second click takes the card away, not just its check
-    toast(t('removed', { name: `${itemName(s)} (CNN ${s.cnn})` }));
+    toast(t('removed', { name: `${itemName(s)}${cnnTag(s.cnn)}` }));
     removeCard(s.cnn); return;
   } else {
     state.checked.add(s.cnn); viaMap.add(s.cnn);
-    toast(t('added', { name: `${itemName(s)} (CNN ${s.cnn})` }));
+    toast(t('added', { name: `${itemName(s)}${cnnTag(s.cnn)}` }));
   }
   render(); writeHash();
   jumpToCard(s.cnn);
@@ -12421,6 +12437,7 @@ function hoverCardFromMap(cnn) {
   const li = document.querySelector(`.seg[data-cnn="${cnn}"]`);
   if (!li) return;
   li.classList.add('is-hover');
+  if (SITE.picker) return;   // v155: the picker keeps Continue in view rather than following the cards
   mapHoverTimer = setTimeout(() => {
     const r = li.getBoundingClientRect();
     if (r.top < 0 || r.bottom > window.innerHeight)
@@ -12487,7 +12504,7 @@ function drawResults() {
   Pieces.draw();
   map.getSource('ints').setData(fc(ints.map(i => ({ type: 'Feature', id: i.cnn,
     geometry: { type: 'Point', coordinates: [i.x, i.y] },
-    properties: { cnn: i.cnn, on: state.checked.has(i.cnn), label: `${intName(i)}${i.side ? ` (${t(i.side)})` : ''}\nCNN ${i.cnn}` } }))));
+    properties: { cnn: i.cnn, on: state.checked.has(i.cnn), label: `${intName(i)}${i.side ? ` (${t(i.side)})` : ''}${cnnTag(i.cnn, '\nCNN ', '')}` } }))));
   if (state.results.length) drawStreet([]);
   else if (state.street) drawStreet(Logic.streetSegs(state.street));
   else drawStreet([]);
@@ -12495,7 +12512,7 @@ function drawResults() {
   const props = s => ({
     on: state.checked.has(s.cnn), src: SrcStyle.srcOf(s),
     // once something is checked, only checked blocks get the big stacked label
-    label: anyChecked && !state.checked.has(s.cnn) ? '' : `${addrSpan(s)}${P(s.street)}${s.partners.length ? ` (${t(s.dividedSide)})` : ''}\nCNN ${s.cnn}`,
+    label: anyChecked && !state.checked.has(s.cnn) ? '' : `${addrSpan(s)}${P(s.street)}${s.partners.length ? ` (${t(s.dividedSide)})` : ''}${cnnTag(s.cnn, '\nCNN ', '')}`,
     angle: labelAngle(s),
   });
   map.getSource('results').setData(fc(segs.map(s => segFeature(s, props(s)))));
