@@ -2,6 +2,10 @@
 
 All changes are in `index.html` unless noted. `data/streets.json` and `scripts/build_data.py` are unchanged since v1.
 
+## v154
+
+- **The Civic Joy Fund picker is barer:** it shows no files (not Pathfinder's, not a link's `url=`), no map key, toolbar, Nearby, ◎, 2D / 3D or full-screen buttons, and no Options, card view, route or source controls. The map is flat with no terrain (without changing Pathfinder's own 3D setting), and the street search is always open.
+
 ## v153
 
 - A location picker for Civic Joy Fund's 2027 grant application: `?site=cjf-apply` (on Pathfinder, https://civic-joy-fund.github.io/pathfinder/?site=cjf-apply). It shows only the search, the map and picking, and "Continue to the application" opens the Airtable form with the picked blocks and corners written into Proposed location(s) and their CNNs in a hidden field. "Skip the map and type your location" opens the form with that field still hidden.

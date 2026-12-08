@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build: v153 -->
+<!-- build: v154 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -919,7 +919,10 @@ li.seg[tabindex]:focus-visible { outline: 3px solid #1C7ED6; outline-offset: 2px
 body.site-picker .map-toggle:has(#layers-btn), body.site-picker .map-toggle:has(#areas-btn), body.site-picker .map-toggle:has(#quiet-btn),
 body.site-picker #focus-wrap, body.site-picker .map-toggle:has(#nearby-btn), body.site-picker .map-toggle:has(#table-btn),
 body.site-picker #more-wrap, body.site-picker #import-panel, body.site-picker #save-panel, body.site-picker #sel-panel,
-body.site-picker #ride-btn, body.site-picker #zoom-read, body.site-picker #nb-side, body.site-picker #legend { display: none !important; }
+body.site-picker #ride-btn, body.site-picker #zoom-read, body.site-picker #nb-side, body.site-picker #legend,
+body.site-picker #map-ui, body.site-picker #ctl-me, body.site-picker #ctl-nearby, body.site-picker #full-btn, body.site-picker #ctl-3d,
+body.site-picker #opt-toggle, body.site-picker #opt-panel, body.site-picker #card-view, body.site-picker #route-wrap,
+body.site-picker #src-wrap, body.site-picker #gap-bar, body.site-picker #feat-list { display: none !important; }
 body.site-picker #tools.no-sel .nosel-note { display: none; }
 body.site-picker #apply { font-size: 16px; padding: 12px 18px; width: 100%; }
 body.site-picker .apply-skip { display: block; margin: 8px 0 2px; font-size: 13px; text-align: center; color: inherit; }
@@ -1477,7 +1480,7 @@ window.GoogleDrive = (() => {
 
 </script>
 <script>
-const _BUILD_VERSION = 'v153';
+const _BUILD_VERSION = 'v154';
 // airmapper-lib (burritojustice/airmapper-lib), shared with Airmapper: how a row picks its shape, CNNs or
 // lat / lon (geometryOf), and the switch from dots to shapes by zoom (autoZoom). Pinned to a commit, with
 // the same commit in vendor/airmapper-lib.js for when jsDelivr can't be reached.
@@ -1555,7 +1558,8 @@ const CONFIG = {
    - files: [{ url, name }] shown when the page opens, unless its link already names files (url=)
    - apply: merged into CONFIG.APPLY
    - picker: true makes a stripped-down location picker for an application form (v153): the search, the map,
-     clicking streets and corners, and the Apply button; everything else is hidden (body.site-picker)
+     clicking streets and corners, and the Apply button; everything else is hidden (body.site-picker): no files, map
+     key, toolbar, Nearby, 2D / 3D or full screen; a flat map with no terrain; the street search always open (v154)
    ===================================================================== */
 // features that can be turned off for a copy; each one's entry points check feat('<key>')
 const FEATURES = {
@@ -5203,7 +5207,7 @@ function applyHash() {
   for (const k of AREA_GROUP_KEYS) if (h.areas[k]) setArea(k, h.areas[k], false);
   for (const [k, v] of Object.entries(h.areas)) if (!AREA_GROUP_KEYS.includes(k)) setArea(k, v, false);
   if (h.lands) setLandCats(h.lands.split(','), false);
-  for (const u of h.urls) Drops.addURL(u, true);
+  if (!SITE.picker) for (const u of h.urls) Drops.addURL(u, true);
   if (h.pick) SelAreas.restore(h.pick);
   state.route = h.route;
   if (h.minor !== Logic.db.includeMinor) { $('include-minor').checked = h.minor; Logic.setIncludeMinor(h.minor); refreshMapFilter(); }
@@ -5984,7 +5988,7 @@ async function setFlavor(v) {
   document.documentElement.dataset.mapFlavor = v;   // not data-flavor: the menus look for buttons with that (v113)
 }
 const FLAT_KEY = 'bp-flat';
-let flatMap = (() => { try { return localStorage.getItem(FLAT_KEY) === '1'; } catch (e) { return false; } })();
+let flatMap = SITE.picker || (() => { try { return localStorage.getItem(FLAT_KEY) === '1'; } catch (e) { return false; } })();
 function applyTerrain() {
   if (!map || !map.getSource('dem-terrain')) return;
   if (flatMap) { if (map.getPitch() > 0) map.jumpTo({ pitch: 0 }); map.setMaxPitch(0); } else map.setMaxPitch(60);
@@ -5993,7 +5997,7 @@ function applyTerrain() {
 }
 function setFlat(on) {
   flatMap = on;
-  try { localStorage.setItem(FLAT_KEY, on ? '1' : '0'); } catch (e) { }
+  if (!SITE.picker) try { localStorage.setItem(FLAT_KEY, on ? '1' : '0'); } catch (e) { }
   applyTerrain(); sync3dButton(); Tiles.tilt();
 }
 // the toolbar button: 3D (tilt) normally; Contours on a flat map
@@ -12589,7 +12593,7 @@ function drawBunting() {
   if (window.innerWidth <= 860) $('legend').open = false;
   {   // v124: the street search folds like Copy / Save; remember it
     const pp = $('pick-panel');
-    try { if (localStorage.getItem('bp-pick-open') === '0') pp.open = false; } catch (e) { }
+    try { if (!SITE.picker && localStorage.getItem('bp-pick-open') === '0') pp.open = false; } catch (e) { }
     pp.addEventListener('toggle', () => { try { localStorage.setItem('bp-pick-open', pp.open ? '1' : '0'); } catch (e) { } });
   }
   const appName = SITE.name || 'Block Party';
