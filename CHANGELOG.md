@@ -2,6 +2,11 @@
 
 All changes are in `index.html` unless noted. `data/streets.json` and `scripts/build_data.py` are unchanged since v1.
 
+## v153
+
+- A location picker for Civic Joy Fund's 2027 grant application: `?site=cjf-apply` (on Pathfinder, https://civic-joy-fund.github.io/pathfinder/?site=cjf-apply). It shows only the search, the map and picking, and "Continue to the application" opens the Airtable form with the picked blocks and corners written into Proposed location(s) and their CNNs in a hidden field. "Skip the map and type your location" opens the form with that field still hidden.
+- The Apply button can send each place in words (`location`), join values with something other than ", ", and hide form fields (`hide`). A site with `picker: true` hides everything but what picking needs.
+
 ## v152
 
 - **Nearby has a button in the map controls**, under ◎: a little Closest map (spokes out to five dots from a white dot ringed in blue). It turns dark while Nearby is open, like ◎.

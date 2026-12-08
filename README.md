@@ -59,6 +59,13 @@ Each set is Off, Borders or Shade (Shade tints only the area your checked blocks
 - `show`: whether the button appears. Off here; a block party fund's copy turns it on. `?apply=1` (or `?apply=0`) in the page's address overrides it, for testing.
 - `url`: the application form. The button opens it in a new tab with the checked blocks' details added to the address. With no URL, it says applications open soon.
 - `params`: which details the form gets, as parameter → CSV export field (`cnn`, `streetname`, `from_street`, `to_street`, `supervisor_district`, `zip_code`, `analysis_neighborhood`, `link`, or any other export column). Several blocks are joined with ", ". Airtable forms fill a field from `prefill_<Field name>` and can hide it with `hide_<Field name>=true`, so match the names to the form's fields.
+- A param can also name `location` (each place in words: "Valencia St: 20th St – Liberty St", "Valencia St & 18th St") or `{ field, sep }` to join with something other than ", " (a newline, or ";" for CNNs). `hide` lists form fields to hide with `hide_<Field>=true`.
+
+### Location pickers for application forms
+
+A site with `picker: true` is a stripped-down page for applicants: the street search, the map, clicking blocks and corners, and a big Continue button that opens the form with the location filled in, plus a "Skip the map and type your location" link (the same form, with the hidden fields still hidden). Layers, Areas, Nearby, the table, the map key and Copy / Save are hidden.
+
+**Civic Joy Fund 2027 grant application:** https://civic-joy-fund.github.io/pathfinder/?site=cjf-apply. Continue opens the 2027 Grant Application form with Proposed location(s) filled in (one place per line, which the applicant sees and can edit) and Picked CNNs filled in and hidden. An Airtable automation fills Supervisor District, Planning Neighborhood, ZIP and the geo rows from Picked CNNs. Share this link, not the form's own, so the hidden field stays hidden.
 
 ## Data sources
 
