@@ -2,6 +2,10 @@
 
 All changes are in `index.html` unless noted. `data/streets.json` and `scripts/build_data.py` are unchanged since v1.
 
+## v155
+
+- **The Civic Joy Fund picker is simpler still:** the street search is in smaller type; cards show only the street and its cross streets (or the intersection), with ×; popups and labels on the map show names without CNNs; and once something is picked, "Continue to the application" moves above the search and stays at the top of the screen as you scroll. Hovering the map no longer scrolls the list.
+
 ## v154
 
 - **The Civic Joy Fund picker is barer:** it shows no files (not Pathfinder's, not a link's `url=`), no map key, toolbar, Nearby, ◎, 2D / 3D or full-screen buttons, and no Options, card view, route or source controls. The map is flat with no terrain (without changing Pathfinder's own 3D setting), and the street search is always open.
