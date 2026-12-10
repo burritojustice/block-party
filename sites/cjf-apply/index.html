@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Civic Joy Fund 2027 Grant Application</title>
+<!--
+  The Civic Joy Fund grant application with the location map built in. The questions come from form.json (made from
+  the Airtable form); the map is Pathfinder's picker (../../index.html?site=cjf-apply&embed=1) in an iframe, which
+  posts the picked blocks and corners back here. Submitting sends everything to the cjf-apply Cloudflare Worker
+  (workers/cjf-apply/), which keeps the Airtable token and writes the record and its files.
+  In another site (Squarespace), embed this page in an iframe: it posts { type: 'cjf-height', height } so the
+  parent can size the iframe (see README.md, "Location pickers for application forms").
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root { --ink: #1E2340; --soft: #545B7F; --line: #D6DCF0; --paper: #F4F7FF; --card: #fff; --pink: #FF3D7F; --sun: #FFC53D; --err: #C21D4B; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 16px/1.5 Figtree, "Avenir Next", "Segoe UI", system-ui, sans-serif; color: var(--ink); background: var(--paper); }
+main { max-width: 760px; margin: 0 auto; padding: 28px 20px 60px; }
+h1 { font-size: 30px; line-height: 1.15; margin: 0 0 16px; }
+.intro { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 4px 20px; margin-bottom: 24px; }
+.intro a, .desc a { color: inherit; }
+.q { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px 20px 18px; margin: 0 0 14px; }
+.q > label, .q > .lbl { display: block; font-weight: 700; margin-bottom: 4px; }
+.q .req { color: var(--pink); margin-left: 3px; }
+.desc { color: var(--soft); font-size: 14px; margin: 0 0 8px; }
+.desc p { margin: 0 0 6px; }
+input[type=text], input[type=email], input[type=tel], input[type=number], input[type=date], textarea {
+  width: 100%; font: inherit; color: inherit; padding: 9px 12px; border: 1.5px solid var(--line); border-radius: 10px; background: #fff; }
+textarea { min-height: 96px; resize: vertical; }
+input:focus, textarea:focus { outline: 2px solid #6D4AF5; outline-offset: 1px; border-color: transparent; }
+.money { position: relative; }
+.money::before { content: '$'; position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--soft); }
+.money input { padding-left: 26px; }
+.q.bad { border-color: var(--err); }
+.q .msg { color: var(--err); font-size: 14px; margin-top: 6px; }
+.files ul { list-style: none; padding: 0; margin: 8px 0 0; font-size: 14px; }
+.files li { display: flex; gap: 8px; align-items: center; padding: 3px 0; }
+.files li button { border: 0; background: none; color: var(--soft); cursor: pointer; font-size: 16px; }
+.q.loc { max-width: none; }
+@media (min-width: 1000px) { .q.loc { margin-inline: calc((760px - min(1100px, 100vw - 40px)) / 2); } }
+.mapframe { width: 100%; height: 600px; border: 1.5px solid var(--line); border-radius: 12px; display: block; margin: 6px 0 10px; background: #eef1f8; }
+.picks { font-size: 14px; color: var(--soft); margin: 0 0 6px; }
+.picks b { color: var(--ink); }
+.refill { font: inherit; font-size: 14px; border: 0; background: none; text-decoration: underline; color: var(--soft); cursor: pointer; padding: 0; }
+.hp { position: absolute; left: -5000px; }
+.actions { margin-top: 22px; }
+button.submit { font: inherit; font-weight: 700; font-size: 18px; padding: 14px 26px; border-radius: 14px; border: 2px solid var(--ink);
+  background: var(--sun); color: var(--ink); cursor: pointer; box-shadow: 0 3px 0 var(--ink); }
+button.submit[disabled] { opacity: .6; cursor: progress; }
+.status { margin-top: 12px; }
+.status.err { color: var(--err); }
+.done { background: var(--card); border: 2px solid var(--pink); border-radius: 14px; padding: 20px; font-size: 18px; }
+.saved { font-size: 13px; color: var(--soft); margin-top: 8px; }
+.ts { margin: 18px 0 0; min-height: 65px; }
+</style>
+</head>
+<body>
+<main>
+  <h1 id="title">Civic Joy Fund 2027 Grant Application</h1>
+  <div class="intro" id="intro"></div>
+  <form id="app" novalidate>
+    <div id="questions"></div>
+    <div class="hp" aria-hidden="true"><label>Leave this empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+    <div class="ts" id="turnstile"></div>
+    <div class="actions"><button class="submit" type="submit" id="submit">Submit application</button></div>
+    <div class="status" id="status" role="status"></div>
+    <div class="saved">Your answers are saved in this browser as you type (not your files), so you can come back to them.</div>
+  </form>
+</main>
+<script>
+const WORKER = new URLSearchParams(location.search).get('worker') || 'https://cjf-apply.hubgit-534.workers.dev';
+const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+// Cloudflare Turnstile: the real site key, or Cloudflare's always-pass test key when testing locally
+const TURNSTILE_KEY = LOCAL ? '1x00000000000000000000AA' : '0x4AAAAAAGpyicLQxO-Q7Kk1';
+const PICKER = new URL('../../index.html?site=cjf-apply&embed=1', location.href).href;
+const DRAFT = 'cjf-apply-2027-draft';
+const MAX_FILE = 5 * 1024 * 1024, MAX_FILES = 5;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+// a little Markdown: paragraphs, "- " lists, **bold**, [links](url)
+function md(text) {
+  const inline = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
+    .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+  return String(text || '').trim().split(/\n\s*\n/).map(block => {
+    const lines = block.split('\n');
+    if (lines.every(l => /^\s*-\s+/.test(l))) return '<ul>' + lines.map(l => '<li>' + inline(l.replace(/^\s*-\s+/, '')) + '</li>').join('') + '</ul>';
+    const head = lines.filter(l => !/^\s*-\s+/.test(l)), items = lines.filter(l => /^\s*-\s+/.test(l));
+    return '<p>' + head.map(inline).join('<br>') + '</p>' + (items.length ? '<ul>' + items.map(l => '<li>' + inline(l.replace(/^\s*-\s+/, '')) + '</li>').join('') + '</ul>' : '');
+  }).join('');
+}
+
+let SPEC = null;
+const files = {};            // field id -> [File]
+const pick = { cnns: [], places: [], auto: '' };
+let draft = {};
+try { draft = JSON.parse(localStorage.getItem(DRAFT) || '{}'); } catch (e) { draft = {}; }
+const saveDraft = () => { try { localStorage.setItem(DRAFT, JSON.stringify(draft)); } catch (e) { } };
+
+function inputFor(f) {
+  const v = esc(draft[f.id] ?? '');
+  const req = f.required ? ' required' : '';
+  switch (f.type) {
+    case 'long': return `<textarea id="${f.id}" name="${f.id}"${req}>${v}</textarea>`;
+    case 'email': return `<input type="email" id="${f.id}" name="${f.id}" value="${v}" autocomplete="email"${req}>`;
+    case 'phone': return `<input type="tel" id="${f.id}" name="${f.id}" value="${v}" autocomplete="tel"${req}>`;
+    case 'currency': return `<div class="money"><input type="number" min="0" step="0.01" inputmode="decimal" id="${f.id}" name="${f.id}" value="${v}"${req}></div>`;
+    case 'integer': return `<input type="number" min="0" step="1" inputmode="numeric" id="${f.id}" name="${f.id}" value="${v}"${req}>`;
+    case 'date': return `<input type="date" id="${f.id}" name="${f.id}" value="${v}"${req}>`;
+    case 'files': return `<div class="files"><input type="file" id="${f.id}" multiple><ul id="${f.id}-list"></ul></div>`;
+    case 'location': {
+      const at = (draft._cnns || []).length ? '#cnn=' + draft._cnns.join(',') : '';
+      return `<iframe class="mapframe" id="mapframe" title="Map: pick the streets and intersections" src="${esc(PICKER + at)}"></iframe>
+        <p class="picks" id="picks">Nothing picked on the map yet.</p>
+        <textarea id="${f.id}" name="${f.id}"${req} placeholder="Picked places show here. You can also type your location, or add the address or venue.">${v}</textarea>
+        <button type="button" class="refill" id="refill" hidden>Use the places picked on the map</button>`;
+    }
+    default: return `<input type="text" id="${f.id}" name="${f.id}" value="${v}"${req}>`;
+  }
+}
+
+function build() {
+  $('title').textContent = SPEC.title; document.title = SPEC.title;
+  $('intro').innerHTML = md(SPEC.intro);
+  $('submit').textContent = SPEC.submit || 'Submit';
+  $('questions').innerHTML = SPEC.fields.map(f => {
+    const tag = f.type === 'files' || f.type === 'location' ? 'div class="lbl"' : `label for="${f.id}"`;
+    const close = tag.startsWith('div') ? 'div' : 'label';
+    return `<div class="q${f.type === 'location' ? ' loc' : ''}" data-q="${f.id}">
+      <${tag}>${esc(f.label || f.name)}${f.required ? '<span class="req" aria-hidden="true">*</span>' : ''}</${close}>
+      ${f.description ? `<div class="desc">${md(f.description)}</div>` : ''}
+      ${inputFor(f)}<div class="msg" hidden></div></div>`;
+  }).join('');
+  for (const f of SPEC.fields) {
+    const el = $(f.id);
+    if (f.type === 'files') { el.addEventListener('change', () => addFiles(f, el)); files[f.id] = []; continue; }
+    el.addEventListener('input', () => { draft[f.id] = el.value; saveDraft(); clearBad(f.id); if (f.type === 'location') syncRefill(); });
+  }
+  const loc = SPEC.fields.find(f => f.type === 'location');
+  if (loc) {
+    pick.auto = draft._auto || '';
+    $('refill').addEventListener('click', () => { const el = $(loc.id); el.value = pick.auto = placesText(); draft[loc.id] = el.value; draft._auto = pick.auto; saveDraft(); syncRefill(); });
+  }
+}
+
+const placesText = () => pick.places.join('\n');
+function syncRefill() {
+  const loc = SPEC.fields.find(f => f.type === 'location'); if (!loc) return;
+  const v = $(loc.id).value.trim();
+  $('refill').hidden = !pick.places.length || v === placesText().trim() || v.includes(placesText().trim());
+}
+
+// messages from the map
+addEventListener('message', e => {
+  if (e.source !== ($('mapframe') || {}).contentWindow) return;
+  const d = e.data || {};
+  if (d.type === 'bp-pick') {
+    pick.cnns = (d.cnns || []).map(Number).filter(Boolean);
+    pick.places = d.places || [];
+    draft._cnns = pick.cnns; saveDraft();
+    $('picks').innerHTML = pick.places.length ? `Picked on the map: <b>${pick.places.map(esc).join('</b>; <b>')}</b>` : 'Nothing picked on the map yet.';
+    const loc = SPEC.fields.find(f => f.type === 'location'), el = $(loc.id);
+    // fill the box from the map until the applicant writes in it themselves
+    if (!el.value.trim() || el.value.trim() === (pick.auto || '').trim()) {
+      el.value = pick.auto = placesText(); draft[loc.id] = el.value; draft._auto = pick.auto; saveDraft();
+      if (el.value) clearBad(loc.id);
+    }
+    syncRefill();
+  } else if (d.type === 'bp-height') {
+    const fr = $('mapframe');
+    fr.style.height = d.wide ? '600px' : Math.max(520, Math.min(1400, d.height)) + 'px';
+  }
+});
+
+function addFiles(f, el) {
+  const list = files[f.id];
+  for (const file of el.files) {
+    if (file.size > MAX_FILE) { bad(f.id, `${file.name} is over 5 MB. Please make it smaller, or email it to info@civicjoyfund.org.`); continue; }
+    if (list.length >= MAX_FILES) { bad(f.id, `Up to ${MAX_FILES} files here.`); break; }
+    if (!list.some(x => x.name === file.name && x.size === file.size)) list.push(file);
+  }
+  el.value = '';
+  drawFiles(f.id);
+  if (list.length) clearBad(f.id, true);
+}
+function drawFiles(id) {
+  $(id + '-list').innerHTML = files[id].map((x, i) => `<li>📎 ${esc(x.name)} <span class="desc">(${Math.ceil(x.size / 1024)} KB)</span><button type="button" data-rm="${id}:${i}" aria-label="Remove ${esc(x.name)}">×</button></li>`).join('');
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-rm]'); if (!b) return;
+  const [id, i] = b.dataset.rm.split(':'); files[id].splice(+i, 1); drawFiles(id);
+});
+
+function bad(id, msg) { const q = document.querySelector(`[data-q="${id}"]`); q.classList.add('bad'); const m = q.querySelector('.msg'); m.textContent = msg; m.hidden = false; }
+function clearBad(id, files) { const q = document.querySelector(`[data-q="${id}"]`); if (!q) return; if (files && q.querySelector('.msg').textContent.includes('MB')) return; q.classList.remove('bad'); q.querySelector('.msg').hidden = true; }
+
+function collect() {
+  const out = {}, problems = [];
+  for (const f of SPEC.fields) {
+    clearBad(f.id);
+    if (f.type === 'files') { if (f.required && !files[f.id].length) problems.push([f.id, 'Please add a file.']); continue; }
+    const v = $(f.id).value.trim();
+    if (!v) { if (f.required) problems.push([f.id, 'Please fill this in.']); continue; }
+    if (f.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) problems.push([f.id, 'Please check the email address.']);
+    else if ((f.type === 'currency' || f.type === 'integer') && !(Number(v) >= 0)) problems.push([f.id, 'Please enter a number.']);
+    else out[f.id] = f.type === 'currency' ? Number(v) : f.type === 'integer' ? Math.round(Number(v)) : v;
+  }
+  if (pick.cnns.length && SPEC.picked) out[SPEC.picked] = pick.cnns.join(';');
+  return { out, problems };
+}
+
+let tsWidget = null;
+function loadTurnstile() {
+  const s = document.createElement('script');
+  s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=cjfTs'; s.async = true;
+  window.cjfTs = () => { tsWidget = turnstile.render('#turnstile', { sitekey: TURNSTILE_KEY, appearance: 'interaction-only' }); };
+  document.head.appendChild(s);
+}
+
+$('app').addEventListener('submit', async e => {
+  e.preventDefault();
+  const st = $('status'); st.className = 'status'; st.textContent = '';
+  const { out, problems } = collect();
+  if (problems.length) {
+    problems.forEach(([id, m]) => bad(id, m));
+    document.querySelector(`[data-q="${problems[0][0]}"]`).scrollIntoView({ behavior: 'smooth', block: 'center' });
+    st.className = 'status err'; st.textContent = problems.length === 1 ? 'One answer needs a look.' : `${problems.length} answers need a look.`;
+    return;
+  }
+  const body = new FormData();
+  body.append('fields', JSON.stringify(out));
+  body.append('website', document.querySelector('[name=website]').value);
+  let token = ''; try { token = window.turnstile && tsWidget != null ? turnstile.getResponse(tsWidget) : ''; } catch (err) { }
+  body.append('turnstile', token || '');
+  for (const [id, list] of Object.entries(files)) for (const file of list) body.append('file:' + id, file, file.name);
+  const btn = $('submit'); btn.disabled = true; btn.textContent = 'Sending…';
+  try {
+    const r = await fetch(WORKER + '/submit', { method: 'POST', body });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.ok) throw new Error(j.error || `The server said ${r.status}.`);
+    try { localStorage.removeItem(DRAFT); } catch (err) { }
+    $('app').hidden = true; $('intro').hidden = true;
+    const done = document.createElement('div'); done.className = 'done'; done.textContent = SPEC.thanks;
+    if (j.warning) { const w = document.createElement('p'); w.className = 'desc'; w.textContent = j.warning; done.appendChild(w); }
+    $('title').after(done); scrollTo(0, 0);
+  } catch (err) {
+    st.className = 'status err';
+    st.textContent = `Sorry, that didn’t go through: ${err.message} Your answers are still here; please try again, or email info@civicjoyfund.org.`;
+    try { if (window.turnstile && tsWidget != null) turnstile.reset(tsWidget); } catch (e2) { }
+  } finally { btn.disabled = false; btn.textContent = SPEC.submit || 'Submit'; }
+});
+
+// tell a parent page (Squarespace) how tall this page is
+let lastH = 0;
+const postHeight = () => { if (window.parent === window) return; const h = document.documentElement.scrollHeight; if (Math.abs(h - lastH) > 4) { lastH = h; window.parent.postMessage({ type: 'cjf-height', height: h }, '*'); } };
+if ('ResizeObserver' in window) new ResizeObserver(postHeight).observe(document.body);
+
+fetch('form.json', { cache: 'no-cache' }).then(r => r.json()).then(s => { SPEC = s; build(); loadTurnstile(); postHeight(); })
+  .catch(() => { $('intro').textContent = 'Sorry, the application didn’t load. Please reload the page, or email info@civicjoyfund.org.'; });
+</script>
+</body>
+</html>
