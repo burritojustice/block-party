@@ -2,6 +2,10 @@
 
 All changes are in `index.html` unless noted. `data/streets.json` and `scripts/build_data.py` are unchanged since v1.
 
+## v156
+
+- **A setting for what a click on the map does** (Options → "A click on the map replaces the selection"), off by default so it can be tried first, in Pathfinder especially (#155). With it on, a click on a street or corner shows that one alone, with Undo in the message; Ctrl-click (⌘-click on a Mac) adds or takes off, as plain clicks do now. Routes and rides keep adding. Saved in this browser.
+
 ## v155
 
 - **The Civic Joy Fund picker is simpler still:** the street search is in smaller type; cards show only the street and its cross streets (or the intersection), with ×; popups and labels on the map show names without CNNs; and once something is picked, "Continue to the application" moves above the search and stays at the top of the screen as you scroll. Hovering the map no longer scrolls the list.
