@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build: v155 -->
+<!-- build: v156 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -934,6 +934,15 @@ body.site-picker #seg-list .facts, body.site-picker #seg-list .profile, body.sit
 body.site-picker #seg-list .cnn-chip, body.site-picker #seg-list .copy-card, body.site-picker #seg-list .seg-cls,
 body.site-picker #seg-list .seg-between .cls-tag, body.site-picker #seg-list .kind ~ .cls-tag, body.site-picker #jump-bar, body.site-picker #clear-sel-bottom { display: none !important; }
 body.site-picker #seg-list .seg-between { display: block !important; }
+/* v156: inside an application page's iframe: no header, intro or Continue; on narrow screens a shorter map */
+body.picker-embed .head, body.picker-embed #tools, body.picker-embed #bunting, body.picker-embed .site-foot, body.picker-embed footer { display: none !important; }
+body.picker-embed .app, body.picker-embed .app:has(#tools:not(.no-sel)) { grid-template-rows: auto 1fr; grid-template-areas: "lookup map" "results map"; grid-template-columns: minmax(280px, 340px) 1fr; }
+body.picker-embed .lookup, body.picker-embed .results { padding-inline: 16px; }
+body.picker-embed .lookup { padding-top: 12px; }
+@media (max-width: 860px) {
+  body.picker-embed .app, body.picker-embed .app:has(#tools:not(.no-sel)) { grid-template-columns: 1fr; grid-template-areas: "lookup" "map" "results"; min-height: 0; }
+  body.picker-embed .map-wrap { height: 360px; }
+}
 body.site-picker #seg-list .seg-ft { display: none !important; }
 body.site-picker #tools:not(.no-sel) { position: sticky; top: 0; z-index: 7; background: var(--paper); padding-top: 10px; padding-bottom: 6px; align-self: start; }
 body.site-picker .app:has(#tools:not(.no-sel)) { grid-template-rows: auto auto auto 1fr; grid-template-areas: "head map" "tools map" "lookup map" "results map"; }
@@ -1494,7 +1503,7 @@ window.GoogleDrive = (() => {
 
 </script>
 <script>
-const _BUILD_VERSION = 'v155';
+const _BUILD_VERSION = 'v156';
 // airmapper-lib (burritojustice/airmapper-lib), shared with Airmapper: how a row picks its shape, CNNs or
 // lat / lon (geometryOf), and the switch from dots to shapes by zoom (autoZoom). Pinned to a commit, with
 // the same commit in vendor/airmapper-lib.js for when jsDelivr can't be reached.
@@ -1629,6 +1638,28 @@ const SITE = (() => {
   return { id, features: {}, files: [], ...SITES[id] };
 })();
 const feat = k => SITE.features[k] !== false;
+// v156: a picker inside another page's iframe (?site=cjf-apply&embed=1): no header or Continue button; each change
+// posts { type: 'bp-pick', cnns, places } to the parent page, and the page's height as { type: 'bp-height' }
+SITE.embed = !!SITE.picker && (() => { try { return new URLSearchParams(location.search).get('embed') === '1' && window.parent !== window; } catch (e) { return false; } })();
+const Embed = (() => {
+  let last = '', lastH = 0;
+  const send = msg => { try { window.parent.postMessage(msg, '*'); } catch (e) { } };
+  return {
+    post() {
+      if (!SITE.embed) return;
+      const segs = checkedSegs();
+      const msg = { type: 'bp-pick', cnns: segs.filter(s => !isPiece(s)).map(s => s.cnn), places: [...new Set(segs.map(placeWords).filter(Boolean))], link: linkFor(segs) };
+      const k = JSON.stringify(msg);
+      if (k !== last) { last = k; send(msg); }
+      this.height();
+    },
+    height() {
+      if (!SITE.embed) return;
+      const wide = window.innerWidth > 860, h = Math.ceil(document.documentElement.scrollHeight);
+      if (wide || Math.abs(h - lastH) > 4) { lastH = h; send({ type: 'bp-height', height: h, wide }); }
+    },
+  };
+})();
 // v155: a picker (SITE.picker) keeps CNNs out of popups, labels and toasts; the form gets them anyway
 const cnnTag = (c, pre = ' (CNN ', post = ')') => SITE.picker ? '' : `${pre}${c}${post}`;
 if (SITE.apply) Object.assign(CONFIG.APPLY, SITE.apply);
@@ -3766,6 +3797,7 @@ function render() {
   drawResults();
   Table.refresh();
   try { Drops.syncExtent(); NearbyView.sync(); } catch (e) { }   // v131: Nearby's start menu follows your streets
+  if (SITE.embed) Embed.post();
   document.dispatchEvent(new Event('bp-rendered'));
 }
 // checked streets in words: "Valencia St, 24th St to 14th St · Market St, Guerrero St to Dolores St"
@@ -12606,6 +12638,12 @@ function drawBunting() {
     skip.className = 'apply-skip'; skip.target = '_blank'; skip.rel = 'noopener'; skip.textContent = t('applySkip');
     skip.href = applyUrl([]);
     $('apply').after(skip);
+    if (SITE.embed) {
+      document.body.classList.add('picker-embed');
+      addEventListener('resize', () => Embed.height());
+      if ('ResizeObserver' in window) new ResizeObserver(() => Embed.height()).observe(document.body);
+      setTimeout(() => Embed.post(), 0);
+    }
   }
   if (window.innerWidth <= 860) $('legend').open = false;
   {   // v124: the street search folds like Copy / Save; remember it

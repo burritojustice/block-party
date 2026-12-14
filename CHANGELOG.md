@@ -2,6 +2,11 @@
 
 All changes are in `index.html` unless noted. `data/streets.json` and `scripts/build_data.py` are unchanged since v1.
 
+## v156
+
+- **The Civic Joy Fund application with the map built in:** `sites/cjf-apply/` is the whole 2027 grant application on one page, with Pathfinder's picker inside the Proposed location(s) question, so applicants can change their location any time before they submit. Answers are kept in the browser until then. Submitting goes to a new Cloudflare Worker (`workers/cjf-apply/`), which checks for spam (Turnstile), checks the answers and writes the record and its files to Airtable. It can sit in a Squarespace page in an iframe that sizes itself. See the README.
+- **The picker can be embedded** (`?site=cjf-apply&embed=1`): no header or Continue button, and it tells the page around it what's picked.
+
 ## v155
 
 - **The Civic Joy Fund picker is simpler still:** the street search is in smaller type; cards show only the street and its cross streets (or the intersection), with ×; popups and labels on the map show names without CNNs; and once something is picked, "Continue to the application" moves above the search and stays at the top of the screen as you scroll. Hovering the map no longer scrolls the list.
