@@ -2,6 +2,21 @@
 
 All changes are in `index.html` unless noted. `data/streets.json` and `scripts/build_data.py` are unchanged since v1.
 
+## v163
+
+- **Finer steps at the low end of values,** where Prop 13's long-held places are: assessed value now starts under $50K, then $50–100K, $100–150K, $150–250K. 18% of lots are assessed under $250K and 7.6% under $100K. Land and building values get the same treatment.
+- **Counts in the key:** each row says how many lots are in it, for the lots in view (Parcels → Assessor) or your streets' lots (a card's lots), in both the Lots key and the map key.
+- **Filtering works for condo buildings:** a condo building's outline is in the tiles once per unit, so its see-through fill stacked up and stayed visible when filtered out. Hidden rows now draw nothing, and shown ones are nearly solid.
+- **Outlines that fit the color:** dark around the light end of a palette, light around the dark end. The palest end of each palette was dropped, so the lightest step still shows.
+- **The key moved** from under the Lots button to the lower right of the map, and into the foot of a pinned record when one is pinned. It folds with ▴ and has a title.
+- **Zoom-in hint:** a message says to zoom in when Assessor colors are on but the map is out past zoom 14.
+- **Pinned record:**
+  - narrower (260 px);
+  - **◎ Back to the lot** when you've panned it out of view;
+  - **⛶** for full screen.
+- **The record's chart has a y axis** ($0, the middle, and a round top). Until you point at it, it reads out the first year on record rather than repeating this year's numbers. The Assessed / Land / Building table has room for its labels.
+- "1 unit · 1 story", not "1 units · 1 stories".
+
 ## v162
 
 - **Click the key to filter lots:** the Assessor's keys (under the Lots button, and in the map key with Parcels → Assessor) work like the map key's categories. The first click shows only that row's lots, the same row again shows all but it, other rows toggle.
