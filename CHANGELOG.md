@@ -2,6 +2,16 @@
 
 All changes are in `index.html` unless noted. `data/streets.json` and `scripts/build_data.py` are unchanged since v1.
 
+## v162
+
+- **Click the key to filter lots:** the Assessor's keys (under the Lots button, and in the map key with Parcels → Assessor) work like the map key's categories. The first click shows only that row's lots, the same row again shows all but it, other rows toggle.
+- **Year built in finer steps before 1906:** before 1880, the 1880s, the 1890s, 1900 on its own, then 1901–1905. Only about 1,700 lots are older than 1900, mostly listed on round years (1880, 1885, 1890), so decades are as fine as the data goes. 1900 alone is 12,850 lots, often the Assessor's stand-in for "old".
+- **More steps for condos:** 2, 3, 4, 5–9, 10–24, 25–49, 50–99, 100–199, 200–499 and 500 or more units on one lot.
+- **Assessor colors from zoom 14,** both Parcels → Assessor and a card's lots (the tiles hold every lot from 14).
+- **The hover gives years their own rows:** Built and Last sale.
+- **The pinned record is narrower** (300 px).
+- **The key under the Lots button folds** (▴), and gets out of the way while a lot's record is open over it.
+
 ## v161
 
 - **The lot you click is outlined in yellow** while its record is open or pinned.
