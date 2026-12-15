@@ -2,6 +2,19 @@
 
 All changes are in `index.html` unless noted. `data/streets.json` and `scripts/build_data.py` are unchanged since v1.
 
+## v159
+
+- **Lots for all your streets:** opening a card's Land use or Zoning section colors the lots of every checked street, not just that card's, and checking another street adds its lots. It stays on while any of those sections is open; ✕ on the new **Lots** button turns it off.
+- **Lots ▾ menu** (at the top of the map while lots are colored): color them by Planning's land use or zoning, or by the Assessor's roll: assessed value, land value, building value, land value per sq ft, year built, last sale, units, stories, building size, condos on the lot, kind of property, or use. The key under the button shows the steps.
+- **Hovering a lot** shows a short table: address, what it is, assessed value, land and building, plus whatever the lots are colored by.
+- **The lot record is tidier:**
+  - assessed, land and building in a table;
+  - the value chart also draws land, and marks sales (orange) and building work (green: stories, units or size changed);
+  - moving along the chart reads out that year's values;
+  - a table lists the sales and building changes. The roll has no sale prices, so the table gives the next year's assessed value, which a sale resets to about the price paid.
+  - The Prop 13 notes moved into **About**, next to the source.
+- **Fix:** a street's highlighted trees or businesses now go away when you uncheck that street, not only the last one checked.
+
 ## v158
 
 - **A card's lots on the map** (#157): opening a card's **Land use / parcels** or **Zoning** section colors the lots it counted, by land use or by zoning, even with the Parcels layer off. Hovering a row in the open section (one land use, one zoning code) fades the other lots. One card at a time; closing the section clears it.
