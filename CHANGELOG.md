@@ -5,6 +5,7 @@ All changes are in `index.html` unless noted. `data/streets.json` and `scripts/b
 ## v157
 
 - **A setting for what a click on the map does** (Options → "A click on the map replaces the selection"), off by default so it can be tried first, in Pathfinder especially (#155). With it on, a click on a street or corner shows that one alone, with Undo in the message; Ctrl-click (⌘-click on a Mac) adds or takes off, as plain clicks do now. Routes and rides keep adding. Saved in this browser.
+- **Hints for it:** turning it on says what changed; the message after a click says "Ctrl-click (⌘ on a Mac) to select several" the first three times, and has **Add to the others** next to Undo, which is the way to select several on a phone. While it's on, hovering a street or corner says "Ctrl-click to add".
 
 ## v156
 
