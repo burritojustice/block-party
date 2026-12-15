@@ -2,6 +2,11 @@
 
 All changes are in `index.html` unless noted. `data/streets.json` and `scripts/build_data.py` are unchanged since v1.
 
+## v158
+
+- **A card's lots on the map** (#157): opening a card's **Land use / parcels** or **Zoning** section colors the lots it counted, by land use or by zoning, even with the Parcels layer off. Hovering a row in the open section (one land use, one zoning code) fades the other lots. One card at a time; closing the section clears it.
+- **A lot's record:** a click on one of those lots opens what the Assessor's roll says about it (sf-blocks #233): what it is, when it was built, units, stories, building and lot size, assessed value with a line from 2007, and the sales recorded. A condo building adds its units up and lists them. Read from sf-blocks' files on Cloudflare, one small file per block, only when you click. Homeowner's exemptions are never shown per lot.
+
 ## v157
 
 - **A setting for what a click on the map does** (Options → "A click on the map replaces the selection"), off by default so it can be tried first, in Pathfinder especially (#155). With it on, a click on a street or corner shows that one alone, with Undo in the message; Ctrl-click (⌘-click on a Mac) adds or takes off, as plain clicks do now. Routes and rides keep adding. Saved in this browser.
