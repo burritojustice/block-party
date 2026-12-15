@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build: v164 -->
+<!-- build: v165 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -881,7 +881,8 @@ li.seg[tabindex]:focus-visible { outline: 3px solid #1C7ED6; outline-offset: 2px
 #lot-pin .pin-ico { font-size: 13px; cursor: help; } #lot-pin-title { flex: 1; min-width: 0; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #lot-pin .lot-addr { display: none; } #lot-pin-go { display: block; margin: 2px 0 6px; }
 #legend.lots-only > ul > li:not(#lg-lots) { display: none !important; }
-.lg-lots { display: block !important; } .lg-lots .lots-key-head { display: flex; gap: 6px; align-items: center; margin-bottom: 4px; }
+.lg-lots { display: block !important; } .lg-lots[hidden] { display: none !important; }
+#legend { overflow: auto; overscroll-behavior: contain; } #legend > summary { position: sticky; top: -8px; background: rgba(255,255,255,.97); z-index: 1; } .lg-lots .lots-key-head { display: flex; gap: 6px; align-items: center; margin-bottom: 4px; }
 .lg-lots select { flex: 1; min-width: 0; font: inherit; font-weight: 600; border: 1px solid #D5D2CA; border-radius: 8px; padding: 2px 4px; background: #fff; }
 .lots-only-btn { border: 1px solid #D5D2CA; background: #fff; border-radius: 999px; font: inherit; font-size: 11.5px; padding: 1px 8px; cursor: pointer; white-space: nowrap; }
 #legend:not(.lots-only) .lg-lots { border-bottom: 1px solid rgba(30,35,64,.12); padding-bottom: 6px; margin-bottom: 4px; }
@@ -1574,7 +1575,7 @@ window.GoogleDrive = (() => {
 
 </script>
 <script>
-const _BUILD_VERSION = 'v164';
+const _BUILD_VERSION = 'v165';
 // airmapper-lib (burritojustice/airmapper-lib), shared with Airmapper: how a row picks its shape, CNNs or
 // lat / lon (geometryOf), and the switch from dots to shapes by zoom (autoZoom). Pinned to a commit, with
 // the same commit in vendor/airmapper-lib.js for when jsDelivr can't be reached.
@@ -1865,7 +1866,7 @@ const I18N = {
     lotHox: 'Whether owners live there (the homeowner\'s exemption) is only shown as a share for whole blocks and areas, never for one place.',
     lotsBtn: 'Lots', lotsOffTitle: 'Stop coloring lots', lotsGrpLu: 'Planning, 2023', lotsGrpA: 'Assessor\'s roll', lotsLegendLu: 'Colors as in the card\'s Land use and Zoning lists.',
     lotsUnder: 'under {v}', lotsOver: '{v} and up', lotsBefore: 'before {v}', lotsSince: '{v} on', lotPin: 'Pin', lotPinTitle: 'Keep this record at the side; a click on another lot shows it there', lotPinHint: 'Pinned. A click on another lot shows it here.', lotUnpin: 'Unpin',
-    lotsKeyShow: 'Key', lotsColorBy: 'Color lots by', lotsShowOnly: 'Only lots', lotsShowAll: 'Everything', lotCopyData: 'Copy data', lotCsv: 'CSV', lotCopied: 'Copied {n} rows (a lot and year each)', lotUnit1: '1 unit', lotStory1: '1 story', lotsZoomIn: 'Zoom in to see lots colored by the Assessor\'s roll (zoom 14 and closer)', lotsCountView: 'Counts: lots in view', lotsCountCards: 'Counts: your streets\' lots', lotPinGo: '◎ Back to the lot', lotPinFull: 'Full screen', lotsKeyHide: 'Hide the key', lotTipBuilt: 'Built', lotTipSold: 'Last sale', lotTipNoSale: 'none on record', lotsYb1900: '1900 (often for "old")',
+    lotsKeyShow: 'Key', lotCopyUrl: 'Copy URL', lotUrlCopied: 'Link to this lot copied', lotsCondoShort: 'units', lotsColorBy: 'Color lots by', lotsShowOnly: 'Only lots', lotsShowAll: 'Everything', lotCopyData: 'Copy data', lotCsv: 'CSV', lotCopied: 'Copied {n} rows (a lot and year each)', lotUnit1: '1 unit', lotStory1: '1 story', lotsZoomIn: 'Zoom in to see lots colored by the Assessor\'s roll (zoom 14 and closer)', lotsCountView: 'Counts: lots in view', lotsCountCards: 'Counts: your streets\' lots', lotPinGo: '◎ Back to the lot', lotPinFull: 'Full screen', lotsKeyHide: 'Hide the key', lotTipBuilt: 'Built', lotTipSold: 'Last sale', lotTipNoSale: 'none on record', lotsYb1900: '1900 (often for "old")',
     lotsNoData: 'no data', lotsNoSale: 'no sale on record', lotsOther: 'other',
     lp_landuse: 'Land use', lp_zoning: 'Zoning', lp_value: 'Assessed value', lp_land: 'Land value', lp_impr: 'Building value', lp_lpsf: 'Land value per sq ft', lp_yb: 'Year built',
     lp_sold: 'Last sale', lp_units: 'Units', lp_stories: 'Stories', lp_bldg: 'Building sq ft', lp_n: 'Condos on the lot', lp_cls: 'Kind of property', lp_use: 'Use',
@@ -5866,7 +5867,7 @@ const LAYER_ORDER = [
     || /^bp-area-.*-(case|line)$/.test(id)],
   ['streets', id => ['bp-lyr-muni', 'bp-all', 'bp-sweep-soon', 'bp-lyr-osm', 'bp-lyr-osm-steps', 'bp-lyr-osm-hit', 'bp-lyr-bike', 'bp-lyr-bike-dash', 'bp-lyr-slow', 'bp-quiet', 'bp-oneway', 'bp-all-hit'].includes(id)],
   ['points', id => ['bp-lyr-trees', 'bp-lyr-businesses', 'bp-quiet-int', 'bp-quiet-angle-fill', 'bp-quiet-angle', 'bp-quiet-angle-90', ...POI_LAYERS].includes(id)],
-  ['selection', id => ['bp-lot-sel-case', 'bp-lot-sel', 'bp-ride-cur', 'bp-part-off', 'bp-part-off-dash', 'bp-part-cut', 'bp-ride-track-case', 'bp-ride-track', 'bp-ride-mark', 'bp-ride-note', 'bp-ride-me', 'bp-gaps', 'bp-piece-hit', 'bp-piece-gps', 'bp-piece-hand', 'bp-piece-trail', 'bp-piece-id', 'bp-piece-solid', 'bp-piece', 'bp-piece-white', 'bp-piece-case', 'bp-piece-label', 'bp-ride-covered', 'bp-place-lot', 'bp-place-pin', 'bp-place-pin-dot', 'bp-near-line', 'bp-nb-spoke', 'bp-nb-spoke-end', 'bp-nb-hover', 'bp-nb-pin', 'bp-nb-match', 'bp-nb-start', 'bp-nb-me', 'bp-pick-line', 'bp-card-hl-dot', 'bp-card-hl', 'bp-street', 'bp-preview-cross', 'bp-preview-casing', 'bp-preview', 'bp-context', 'bp-cand', 'bp-sel-casing', 'bp-sel', 'bp-hover', 'bp-corners', 'bp-corners-hit', 'bp-ends', 'bp-pick-outline', 'bp-pick-hover'].includes(id)],
+  ['selection', id => ['bp-lot-condo', 'bp-lot-sel-case', 'bp-lot-sel', 'bp-lot-label', 'bp-ride-cur', 'bp-part-off', 'bp-part-off-dash', 'bp-part-cut', 'bp-ride-track-case', 'bp-ride-track', 'bp-ride-mark', 'bp-ride-note', 'bp-ride-me', 'bp-gaps', 'bp-piece-hit', 'bp-piece-gps', 'bp-piece-hand', 'bp-piece-trail', 'bp-piece-id', 'bp-piece-solid', 'bp-piece', 'bp-piece-white', 'bp-piece-case', 'bp-piece-label', 'bp-ride-covered', 'bp-place-lot', 'bp-place-pin', 'bp-place-pin-dot', 'bp-near-line', 'bp-nb-spoke', 'bp-nb-spoke-end', 'bp-nb-hover', 'bp-nb-pin', 'bp-nb-match', 'bp-nb-start', 'bp-nb-me', 'bp-pick-line', 'bp-card-hl-dot', 'bp-card-hl', 'bp-street', 'bp-preview-cross', 'bp-preview-casing', 'bp-preview', 'bp-context', 'bp-cand', 'bp-sel-casing', 'bp-sel', 'bp-hover', 'bp-corners', 'bp-corners-hit', 'bp-ends', 'bp-pick-outline', 'bp-pick-hover'].includes(id)],
   // your files: above the selection and corners, so they stay clickable close in
   ['files', id => /^bp-feat-hl/.test(id) || /^bp-drop-\d+-(line|pt|sym|dot|stack)$/.test(id)],
   ['3d', id => id === 'bp-lyr-buildings-3d'],
@@ -6185,7 +6186,7 @@ function applyBasemap() {
     const sl = l['source-layer'];
     // the basemap's house numbers are symbols in its buildings layer
     const addr = sl === 'buildings' && l.type === 'symbol';
-    const hide = (quiet && QUIET_BASE(l)) || (basemapHide.pois && sl === 'pois') || (basemapHide.buildings && sl === 'buildings' && !addr) || (basemapHide.addresses && addr);
+    const hide = (quiet && QUIET_BASE(l)) || (basemapHide.pois && sl === 'pois') || (basemapHide.buildings && sl === 'buildings' && !addr) || ((basemapHide.addresses || CardLots.labelsOn()) && addr);
     if (QUIET_BASE(l) || sl === 'pois' || sl === 'buildings') map.setLayoutProperty(l.id, 'visibility', hide ? 'none' : 'visible');
     // highway shields: hidden unless the box is checked (Selecter and Joiner hide them too)
     if (/shield/.test(l.id)) map.setLayoutProperty(l.id, 'visibility', basemapHide.shields !== false ? 'none' : 'visible');
@@ -6474,6 +6475,16 @@ function addOverlayLayers(popup) {
     // v160: Layers → Parcels → Assessor: every lot, colored by the Lots ▾ menu's field (CardLots.color)
     if (map.getSource('lyr-assessor')) map.addLayer({ id: 'bp-lyr-assessor-fill', type: 'fill', source: 'lyr-assessor', 'source-layer': 'lots', minzoom: 14,
       layout: { visibility: 'none' }, paint: { 'fill-color': '#D8D5CE', 'fill-opacity': 0 } }, landBelow);
+    // v165: condo buildings get an inner ring (z14+), and at z18 each lot shows its value for the field it's colored by,
+    // with the condo count under it; the basemap's house numbers step aside then
+    if (map.getSource('lyr-assessor')) {
+      map.addLayer({ id: 'bp-lot-condo', type: 'line', source: 'lyr-assessor', 'source-layer': 'lots', minzoom: 14, layout: { visibility: 'none' },
+        filter: ['>', ['get', 'n'], 1], paint: { 'line-color': '#FFFFFF', 'line-width': ['interpolate', ['linear'], ['zoom'], 14, 1, 17, 1.8, 19, 2.4],
+          'line-offset': ['interpolate', ['linear'], ['zoom'], 14, 1.2, 17, 2.4, 19, 3.6] } });
+      map.addLayer({ id: 'bp-lot-label', type: 'symbol', source: 'lyr-assessor', 'source-layer': 'lots', minzoom: 18, layout: { visibility: 'none',
+        'text-field': '', 'text-font': LABEL_FONT, 'text-size': 12, 'text-allow-overlap': false, 'text-padding': 1, 'text-max-width': 6 },
+        paint: { 'text-color': '#1E2340', 'text-halo-color': 'rgba(255,255,255,0.92)', 'text-halo-width': 1.6 } });
+    }
     if (map.getSource('lyr-assessor')) map.addLayer({ id: 'bp-card-lots-afill', type: 'fill', source: 'lyr-assessor', 'source-layer': 'lots', minzoom: 14,
       filter: ['in', ['get', 'mapblklot'], ['literal', []]], layout: { visibility: 'none' }, paint: { 'fill-color': '#D8D5CE', 'fill-opacity': 0 } }, 'bp-all');
     // v161: the lot whose record is open or pinned
@@ -7079,7 +7090,7 @@ const KeyAuto = (() => {
   let byUs = false, kept = false, wired = false;
   function wire() {
     const k = $('legend'); if (!k || wired) return; wired = true;
-    k.addEventListener('toggle', () => { if (byUs) { byUs = false; return; } if (k.open) kept = true; });
+    k.addEventListener('toggle', () => { fit(); if (byUs) { byUs = false; return; } if (k.open) kept = true; });
   }
   function fold() {
     wire(); const k = $('legend');
@@ -7087,7 +7098,15 @@ const KeyAuto = (() => {
     byUs = true; k.open = false;
   }
   function quiet(f) { wire(); byUs = true; f(); }
-  return { fold, wire, quiet };
+  // v165: the key never reaches up past the map's toolbar (it scrolls inside instead)
+  function fit() {
+    const k = $('legend'), ui = $('map-ui'), wrap = k && k.offsetParent; if (!k || !ui || !wrap) return;
+    const room = wrap.getBoundingClientRect().bottom - ui.getBoundingClientRect().bottom - 34 - 10;
+    k.style.maxHeight = Math.max(120, room) + 'px';
+  }
+  addEventListener('resize', () => fit());
+  return { fold, wire, quiet, fit };
+
 })();
 const ASSESSOR_BASE = 'https://sf-blocks-files.hubgit-534.workers.dev/assessor/build/latest/';
 // v161: three families of colors, so a map of money never reads like a map of age or size
@@ -7202,7 +7221,7 @@ const CardLots = (() => {
   const countOf = i => counts[i] ? counts[i].toLocaleString() : '';
   const rowOff = (k, i) => !!picks[k] && !picks[k].has(i);
   // v163: the key sits at the lower right of the map, or at the foot of a pinned record; ▴ folds it
-  let pinned = false, wasOn = false;
+  let pinned = false, wasOn = false, fromHashFn = null;
   // v164: the key is a Lots section at the top of the map key: a menu to pick the field (handy once a filter leaves
   // one color), the rows with counts, and "Only lots" / "Everything" (the map key's in-between view)
   function legendHTML(p) {
@@ -7237,7 +7256,7 @@ const CardLots = (() => {
     // lots just came on: open the map key to just their key (unless it's been opened to everything by hand)
     if (on && !wasOn && lg) { if (!lg.open) { KeyAuto.quiet(() => { lg.open = true; }); lg.classList.add('lots-only'); } }
     if (!on && lg) lg.classList.remove('lots-only');
-    wasOn = on;
+    wasOn = on; KeyAuto.fit();
     const pop = $('lots-pop');
     if (!pop.hidden) pop.querySelectorAll('input[name="lots-by"]').forEach(i => { i.checked = i.value === shownBy(); });
   }
@@ -7250,6 +7269,7 @@ const CardLots = (() => {
     if (lu) map.setPaintProperty(FILL, 'fill-color', by === 'zoning' ? zoningColor : landuseColor);
     map.setPaintProperty(FILL, 'fill-opacity', lu ? 0.6 : 0);          // stays drawn, see-through, for the hover's address
     if (map.getLayer(AFILL)) { if (!lu) { map.setPaintProperty(AFILL, 'fill-color', color(p)); map.setPaintProperty(AFILL, 'fill-outline-color', outline(p)); } map.setPaintProperty(AFILL, 'fill-opacity', lu ? 0 : opacity(by, 0.88)); }
+    rings();
     // every lot, when Layers → Parcels is Assessor (drawn see-through otherwise, so it never covers land use)
     if (map.getLayer('bp-lyr-assessor-fill')) {
       map.setPaintProperty('bp-lyr-assessor-fill', 'fill-color', color(prop(aBy)));
@@ -7257,6 +7277,36 @@ const CardLots = (() => {
       map.setPaintProperty('bp-lyr-assessor-fill', 'fill-opacity', asr() && !parcelLinesOnly() ? opacity(aBy, 0.85) : 0);
     }
   }
+  // the lots being colored: all of them with Parcels → Assessor, else the checked streets' (a card's lots)
+  const scope = () => asr() ? true : ['in', ['get', 'mapblklot'], ['literal', active ? ids : []]];
+  // a value as short as it goes, for labels at z18: $1.2M, $640K, $334, 1925, 3
+  function shortExpr(p) {
+    const v = valueOf(p), one = { 'min-fraction-digits': 1, 'max-fraction-digits': 1 }, none = { 'max-fraction-digits': 0 };
+    if (p.cats) return ['to-string', ['coalesce', ['get', p.k], '']];
+    const txt = p.money
+      ? ['case', ['>=', v, 1e6], ['concat', '$', ['number-format', ['/', v, 1e6], one], 'M'], ['>=', v, 1e3], ['concat', '$', ['number-format', ['/', v, 1e3], none], 'K'], ['concat', '$', ['number-format', v, none]]]
+      : p.k === 'bldg' ? ['case', ['>=', v, 1e3], ['concat', ['number-format', ['/', v, 1e3], one], 'K'], ['number-format', v, none]] : ['to-string', v];
+    return ['case', missing(p), '', txt];
+  }
+  function rings() {
+    if (!has() || !map.getLayer('bp-lot-condo')) return;
+    const on = active || asr(), k = shownBy(), p = prop(k), lu = p.grp === 'lu';
+    for (const id of ['bp-lot-condo', 'bp-lot-label']) map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none');
+    if (!on) { if (lastLab) { lastLab = false; applyBasemap(); } return; }
+    map.setFilter('bp-lot-condo', ['all', ['>', ['get', 'n'], 1], scope()]);
+    map.setPaintProperty('bp-lot-condo', 'line-color', lu ? '#FFFFFF' : outline(p));
+    map.setPaintProperty('bp-lot-condo', 'line-opacity', lu ? 1 : opacity(k, 1));
+    map.setFilter('bp-lot-label', scope());
+    const condo = ['case', ['>', ['get', 'n'], 1], ['concat', ['to-string', ['get', 'n']], ' ', t('lotsCondoShort')], ''];
+    const main = lu ? '' : shortExpr(p);
+    map.setLayoutProperty('bp-lot-label', 'text-field', k === 'n' || lu ? ['format', lu ? condo : main, {}] : ['format', main, {}, '\n', {}, condo, { 'font-scale': 0.82 }]);
+    map.setPaintProperty('bp-lot-label', 'text-opacity', lu ? 1 : opacity(k, 1));
+    // the clicked lot's outline: blue-green on the red-yellow money palette, amber on the others
+    for (const id of ['bp-lot-sel']) if (map.getLayer(id)) map.setPaintProperty(id, 'line-color', p.pal === 'money' ? '#12B5B0' : '#FFC53D');
+    if (labelsOn() !== lastLab) { lastLab = labelsOn(); applyBasemap(); }
+  }
+  let lastLab = false;
+  const labelsOn = () => (active || asr()) && mapReady && map.getZoom() >= 18;
   // which cards have a Land use or Zoning fold open, from the list as drawn
   function readOpen() {
     opened = new Set([...document.querySelectorAll('#seg-list details.fold[data-fold="landuse"][open], #seg-list details.fold[data-fold="zoning"][open]')]
@@ -7370,11 +7420,30 @@ const CardLots = (() => {
       if (el.dataset.lotCsv) saveText(rowsCSV(rows), `assessor-${lot}-${fileDate()}.csv`);
       else copyText(rows.map(r => r.join('\t')).join('\n'), t('lotCopied', { n: rows.length - 1 }));
     }
-    for (const el of [pinEl, map.getContainer()]) el.addEventListener('click', e => { const b = e.target.closest('[data-lot-copy], [data-lot-csv]'); if (b) { e.stopPropagation(); exportLot(b); } });
+    for (const el of [pinEl, map.getContainer()]) el.addEventListener('click', e => {
+      const u = e.target.closest('[data-lot-url]');
+      if (u) { e.stopPropagation(); if (!pinLL) return;
+        const url = new URL(location.href), h = new URLSearchParams(url.hash.slice(1));
+        h.set('lot', `${u.dataset.lotUrl},${pinLL.lng.toFixed(6)},${pinLL.lat.toFixed(6)}`); h.set('lots', shownBy());
+        url.hash = h.toString().replace(/%2C/g, ','); copyText(url.href, t('lotUrlCopied')); return; }
+      const b = e.target.closest('[data-lot-copy], [data-lot-csv]'); if (b) { e.stopPropagation(); exportLot(b); }
+    });
+    // a link with lot=<id>,<lng>,<lat>: go there and pin its record
+    fromHashFn = h => {
+      const m = /^([0-9A-Z]+),(-?[\d.]+),(-?[\d.]+)$/.exec(h.lot || ''); if (h.lots && prop(h.lots)) setBy(h.lots);
+      if (!m) return;
+      const ll = new maplibregl.LngLat(+m[2], +m[3]);
+      setTimeout(() => {
+        map.jumpTo({ center: ll, zoom: Math.max(map.getZoom(), 17) });
+        map.once('idle', () => { pinned = true; pinEl.hidden = false; openLot(m[1], {}, ll); syncMenu(); });
+      }, 900);
+    };
     // counts follow the view; too far out, the tiles leave lots out, so say so once
     let zoomSaid = false;
     map.on('idle', () => { if (on()) recount(); });
+    let wasClose = false;
     map.on('zoomend', () => {
+      const close = labelsOn(); if (close !== wasClose) { wasClose = close; applyBasemap(); }
       if (!on()) return;
       if (map.getZoom() < 14 && !zoomSaid) { zoomSaid = true; toast(t('lotsZoomIn')); }
       if (map.getZoom() >= 14) zoomSaid = false;
@@ -7411,7 +7480,7 @@ const CardLots = (() => {
     $('lg-landuse-table').addEventListener('click', e => { const tr = e.target.closest('[data-lots-i]'); if (tr && asr()) pick(+tr.dataset.lotsI); });
     document.addEventListener('click', e => { if (!mp.hidden && !e.target.closest('#lots-wrap')) { mp.hidden = true; btn.setAttribute('aria-expanded', 'false'); } });
   }
-  return { toggle, sync, refresh, wire, off, setBy, legendRows, pick, rowOff, countOf, recount, get active() { return active; }, get by() { return by; }, get aBy() { return aBy; }, get ids() { return ids; } };
+  return { toggle, sync, refresh, wire, off, setBy, legendRows, pick, rowOff, countOf, recount, labelsOn, fromHash: h => fromHashFn && fromHashFn(h), get active() { return active; }, get by() { return by; }, get aBy() { return aBy; }, get ids() { return ids; } };
 })();
 const LotRec = (() => {
   const files = new Map();
@@ -7462,8 +7531,8 @@ const LotRec = (() => {
     const b = blockOf(lot), j = b && await load(b);
     // the source and About on one line; About opens its notes below it
     const tail = `<details class="lot-about"><summary><small class="muted">${esc(t('lotSource'))} <a href="https://data.sf.gov/d/wv5m-vpq2" target="_blank" rel="noopener">DataSF</a> ·</small> <span class="ab">${esc(t('lotAbout'))}</span></summary><p>${esc(t('lotProp13'))}</p><p>${esc(t('lotJumps'))}</p><p>${esc(t('lotNoPrices'))}</p><p>${esc(t('lotHox'))}</p></details>`;
-    const tools = `<div class="lot-tools"><button type="button" class="lot-tool" data-lot-copy="${esc(lot)}">${esc(t('lotCopyData'))}</button><button type="button" class="lot-tool" data-lot-csv="${esc(lot)}">${esc(t('lotCsv'))}</button></div>`;
-    const lotLine = `<span class="pop-lyr">${esc(t('parcelLot', { lot }))} <button type="button" class="linkish" data-copy="${esc(lot)}">${esc(t('copy'))}</button></span><button type="button" class="lot-pin-btn" data-lot-pin title="${esc(t('lotPinTitle'))}">📌 ${esc(t('lotPin'))}</button>`;
+    const tools = `<div class="lot-tools"><button type="button" class="lot-tool" data-lot-copy="${esc(lot)}">${esc(t('lotCopyData'))}</button><button type="button" class="lot-tool" data-lot-csv="${esc(lot)}">${esc(t('lotCsv'))}</button><button type="button" class="lot-tool" data-lot-url="${esc(lot)}">${esc(t('lotCopyUrl'))}</button></div>`;
+    const lotLine = `<span class="pop-lyr">${esc(t('parcelLot', { lot }))}</span><button type="button" class="lot-pin-btn" data-lot-pin title="${esc(t('lotPinTitle'))}">📌 ${esc(t('lotPin'))}</button>`;
     const none = `<div class="rec lotrec"><div class="lot-addr"><b>${esc(parcelAddress(props) || t('parcelLot', { lot }))}</b></div>${lotLine}<br><span class="muted">${esc(t('lotNoRoll'))}</span>${tail}</div>`;
     if (!j) return none;
     const last = j.years[1];
@@ -13345,6 +13414,7 @@ function drawBunting() {
   await Promise.race([AMLib.ready, new Promise(r => setTimeout(r, 3000))]);
   factsP.then(() => render());
   applyHash();
+  try { const q = new URLSearchParams(location.hash.slice(1)); CardLots.fromHash({ lot: q.get('lot'), lots: q.get('lots') }); } catch (e) { console.warn('[block-party] lot link', e); }
   try { Ride.restoreTrace(); } catch (e) { console.warn('[block-party] trace', e); }
   // a copy's own files (SITES), unless the link already says which files to show
   if (SITE.files.length && (h.sources || !h.urls.length)) {

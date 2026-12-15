@@ -2,6 +2,14 @@
 
 All changes are in `index.html` unless noted. `data/streets.json` and `scripts/build_data.py` are unchanged since v1.
 
+## v165
+
+- **Condo buildings stand out:** from zoom 14, lots with more than one unit get an inner ring (dark on pale colors, white on dark ones), hidden along with them when filtered out.
+- **Values on the map at zoom 18:** each lot shows its value for the field it's colored by ($1.2M, 1925, 3…), with "12 units" under condo buildings. The basemap's house numbers step aside meanwhile.
+- **The clicked lot's outline stands off the palette:** blue-green on the red-yellow money colors, amber on the others.
+- **Copy URL** (next to CSV) copies a link that opens on this lot with its record pinned, colored by the same field. The Copy next to the lot number is gone.
+- **The map key stays below the map's buttons,** scrolling inside when it's long, and its Lots section only shows while lots are colored.
+
 ## v164
 
 - **Pinned record, tidier:** the address moves up into the bar, beside a 📌 (its tooltip has the hint) and the ⛶ and × buttons. The "Pinned…" line is gone, and so is the key at its foot.
