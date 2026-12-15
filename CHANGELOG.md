@@ -2,6 +2,18 @@
 
 All changes are in `index.html` unless noted. `data/streets.json` and `scripts/build_data.py` are unchanged since v1.
 
+## v161
+
+- **The lot you click is outlined in yellow** while its record is open or pinned.
+- **Pin a record:** 📌 Pin in a lot's record keeps it in a panel at the lower right of the map (the bottom of the screen on phones). While it's pinned, a click on another lot shows that one there, without a popup. × unpins.
+- **Buckets that fit the data:** the steps come from the spread of the 2025 roll's 153,000 lots, with round numbers and meaningful years.
+  - **Year built:** before 1900, 1900–1905, 1906–1914 (after the 1906 earthquake), 1915–1929, 1930s, 1940s, 1950–1964, 1965–1989, 1990–2009, 2010 on. 1900 alone is 9% of lots, often the Assessor's stand-in for "old".
+  - **Last sale:** 5-year steps from 1990, the last few years on their own; "no sale on record" for the 35% with none.
+  - **Values:** nine steps, e.g. under $250K up to $5M and over for assessed value.
+  - **Units and stories:** 1, 2, 3–4 and so on, since 71% of lots have one unit and 85% one or two stories.
+- **A palette for each kind of field:** money (values, land value per sq ft) runs yellow to red; time (year built, last sale) yellow-green to blue, oldest buildings and most recent sales darkest; size (units, stories, building area, condos) pale to deep purple.
+- **The hover table lines up:** amounts in one right-aligned column, shares in their own.
+
 ## v160
 
 - **Layers → Parcels → Assessor:** every lot on the map colored by a field of the Assessor's roll, from zoom 15 like the other Parcels modes. The **Lots ▾** button picks the field (assessed value to start), with its key under the button and in the map key.
