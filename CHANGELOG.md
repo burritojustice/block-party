@@ -2,6 +2,20 @@
 
 All changes are in `index.html` unless noted. `data/streets.json` and `scripts/build_data.py` are unchanged since v1.
 
+## v164
+
+- **Pinned record, tidier:** the address moves up into the bar, beside a 📌 (its tooltip has the hint) and the ⛶ and × buttons. The "Pinned…" line is gone, and so is the key at its foot.
+- **This year and the chart's year side by side:** the Assessed / Land / Building table has a column for this year and one for the year under the chart's pointer (the first year on record until you point). The readout line below the chart is gone.
+- **Numbers:** right-aligned in the table and the sales list; millions with one decimal ($4.0M, not $4M); the exact figure on hover.
+- **Copy data / CSV** on a lot's record: its numbers for every year (one row per lot and year; a condo building's units each get their own rows).
+- **Source and About on one line;** About opens its notes below.
+- **The Lots key is in the map key now,** at the top:
+  - a menu to pick the field, which helps once a filter leaves everything one color;
+  - the rows with counts;
+  - **Only lots / Everything**, the map key's in-between view.
+
+  When lots come on, the map key opens to just their key. The key no longer floats at the lower right, and it stays open when you open a record.
+
 ## v163
 
 - **Finer steps at the low end of values,** where Prop 13's long-held places are: assessed value now starts under $50K, then $50–100K, $100–150K, $150–250K. 18% of lots are assessed under $250K and 7.6% under $100K. Land and building values get the same treatment.
