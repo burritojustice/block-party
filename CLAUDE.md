@@ -92,6 +92,7 @@ A San Francisco street-block (CNN) lookup for block party organizers. Live at ht
 - **Focus and next steps:** `Drops.focus(fid)` hides `bp-all-hit` / `bp-corners-hit`, fades `FADE` layers, limits `pointIds` / `fillIds` to that file, shows a toast and the `#focus-wrap` button in map-ui (click or Esc ends it). Selecting parcels turns on Parcels and remembers it (`autoParcels`) so leaving parcels turns it off. A second click on Map opens `#flavor-pop`. `nextSteps(f)` fills `#next-toast` after a file loads.
 - **3D buildings:** `Tiles.tilt()` on every pitch change: the extrusion layer shows while tilted, at `BLDG_STEPS` heights up to `BLDG_FULL_PITCH`.
 - **Buttons:** black when on or open, white when off; yellow only for what's picked on the map.
+- **Branch previews (Cloudflare):** `wrangler.jsonc` serves the repo as static files (`.assetsignore` leaves out `.git` and the like), and Workers Builds runs `npx wrangler preview` for each branch, posting a check on its PR. GitHub Pages is still the live site. A preview's address isn't burritojustice.github.io, so the Protomaps key, Google Drive and anything else tied to that origin may need it added.
 - **Basemap key:** Protomaps `071e272e8d5e13b7` (allowed origin burritojustice.github.io; localhost works with any key). `SFBlocks.basemapKey()` picks another origin's key from `region.json`.
 
 ## Related repos

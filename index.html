@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build: v156 -->
+<!-- build: v157 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -821,6 +821,7 @@ li.seg[tabindex]:focus-visible { outline: 3px solid #1C7ED6; outline-offset: 2px
 .src-seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; width: 100%; } .src-seg button { white-space: normal; line-height: 1.15; padding: 6px 4px; font-size: 12.5px; }
 .osm-ids { display: inline-flex; flex-wrap: wrap; gap: 4px; align-items: center; } .osm-ids a { text-decoration: none; } .osm-pop .osm-ids { margin: 4px 0 2px; }
 .lg-src-li:has(> ul[hidden]) { display: none; } .lg-src { list-style: none; margin: 2px 0 4px; padding: 0 0 0 4px; border-left: 2px solid var(--line); }
+#toast .toast-undo { margin-left: 6px; background: none; border: 1px solid rgba(255,255,255,.6); color: #fff; border-radius: 6px; padding: 1px 8px; font: inherit; cursor: pointer; }
 #toast.working { display: flex; align-items: center; gap: 10px; } #toast .spin { width: 16px; height: 16px; border-radius: 50%; border: 3px solid rgba(255,255,255,.35); border-top-color: #fff; animation: bp-spin .8s linear infinite; flex: none; }
 @keyframes bp-spin { to { transform: rotate(360deg); } }
 .gap-connect small { display: block; font-weight: 600; font-size: 10.5px; opacity: .9; margin-top: 2px; }
@@ -1034,6 +1035,7 @@ body.site-picker .apply-skip { display: block; margin: 8px 0 2px; font-size: 13p
       <div class="opt-panel" id="opt-panel" hidden>
         <label class="check"><input autocomplete="off" type="checkbox" id="include-minor" checked><span data-i18n="includeMinor">Include pedestrian paths and streets the city doesn’t maintain</span></label>
         <label class="check"><input autocomplete="off" type="checkbox" id="search-all"><span data-i18n="searchAll">Include retired, freeway, and paper streets</span></label>
+        <label class="check"><input autocomplete="off" type="checkbox" id="click-replace"><span data-i18n="clickReplace">A click on the map replaces the selection (Ctrl-click or ⌘-click adds)</span></label>
         <div class="opt-reset"><button type="button" class="btn small" id="reset-map" data-i18n="resetMap">Reset the map</button><small data-i18n="resetMapHint">Layers, areas, borders, basemap, 3D, Filter and How near back to how they start. Your files and picks stay.</small></div>
         <p class="opt-what"><b data-i18n="clearSel">Clear selections</b>: <span data-i18n="clearSelTitle"></span><br><b data-i18n="startOver">Start over</b>: <span data-i18n="startOverTitle"></span></p>
       </div>
@@ -1503,7 +1505,7 @@ window.GoogleDrive = (() => {
 
 </script>
 <script>
-const _BUILD_VERSION = 'v156';
+const _BUILD_VERSION = 'v157';
 // airmapper-lib (burritojustice/airmapper-lib), shared with Airmapper: how a row picks its shape, CNNs or
 // lat / lon (geometryOf), and the switch from dots to shapes by zoom (autoZoom). Pinned to a commit, with
 // the same commit in vendor/airmapper-lib.js for when jsDelivr can't be reached.
@@ -1739,6 +1741,8 @@ const I18N = {
     layer_PAPER: 'Paper street', layer_PAPER_FWYS: 'Paper freeway', layer_PAPER_WATER: 'Paper street (water)',
     layer_UPROW: 'Unaccepted right-of-way', layer_PSEUDO: 'Pseudo street', layer_PRIVATE_PARKING: 'Private parking',
     added: 'Added {name}', removed: 'Took off {name}',
+    clickReplace: 'A click on the map replaces the selection (Ctrl-click or ⌘-click adds)', replaced: 'Showing {name}', undo: 'Undo', addToSel: 'Add to the others',
+    replacedHint: '{key}-click to select several', replacedHintTouch: 'Tap “Add to the others” to keep several', hoverAddHint: '{key}-click to add · click to show only this', clickReplaceOn: 'A click now shows one street alone. {key}-click to select several.',
     deadEnd: 'Dead end', deadEndLower: 'dead end', deadEndDir: 'Dead end ({dir})', midBlock: 'Mid-block', deadEndTag: 'Dead end',
     onewayDir: 'One-way {arrow} {dir}, {a} → {b}',
     bound_north: 'northbound', bound_south: 'southbound', bound_east: 'eastbound', bound_west: 'westbound',
@@ -5564,7 +5568,7 @@ function addMapLayers() {
     map.getCanvas().style.cursor = 'pointer';
     map.getSource('hover').setData(EMPTY);
     map.getSource('preview-int').setData(fc([pointFeature(i)]));
-    popup.setLngLat([i.x, i.y]).setHTML(SITE.picker ? `<b>${esc(intName(i))}</b>` : `<b>${esc(intName(i))}</b><br>${esc(t('intKind'))}, CNN ${i.cnn}`).addTo(map); popOwner = 'corner';
+    popup.setLngLat([i.x, i.y]).setHTML((SITE.picker ? `<b>${esc(intName(i))}</b>` : `<b>${esc(intName(i))}</b><br>${esc(t('intKind'))}, CNN ${i.cnn}`) + addHintHTML(i.cnn)).addTo(map); popOwner = 'corner';
     hoverCardFromMap(i.cnn);
   });
   map.on('mouseleave', 'bp-corners-hit', () => {
@@ -5573,6 +5577,7 @@ function addMapLayers() {
   });
   const clickInt = e => {
     const f = e.features[0]; if (!f || SelAreas.picking() || Drops.near(e.point)) return;
+    mapClickEv = e.originalEvent;
     const i = state.results.find(r => r.cnn === f.properties.cnn) || Logic.intItem(f.properties.cnn);
     toggleFromMap(i);
   };
@@ -5601,7 +5606,7 @@ function addMapLayers() {
     map.getSource('hover').setData(fc([segFeature(s)]));
     const ranges = addrRanges(s);
     const extra = [slopeHover(s), ...overlayInfo(e, s)].filter(Boolean).map(x => `<br><span class="pop-lyr">${esc(x)}</span>`).join('');
-    popup.setLngLat(e.lngLat).setHTML(SITE.picker ? `<b>${esc(P(s.street))}</b><br>${esc(betweenText(s))}` : `<b>${esc(P(s.street))}</b><br>${esc(betweenText(s))}<br>CNN ${s.cnn}${ranges ? `<br>${esc(ranges)}` : ''}${extra}`).addTo(map); popOwner = 'street';
+    popup.setLngLat(e.lngLat).setHTML((SITE.picker ? `<b>${esc(P(s.street))}</b><br>${esc(betweenText(s))}` : `<b>${esc(P(s.street))}</b><br>${esc(betweenText(s))}<br>CNN ${s.cnn}${ranges ? `<br>${esc(ranges)}` : ''}${extra}`) + addHintHTML(s.cnn)).addTo(map); popOwner = 'street';
     hoverCardFromMap(s.cnn);
   });
   map.on('mouseleave', 'bp-all-hit', () => {
@@ -5611,6 +5616,7 @@ function addMapLayers() {
   map.on('click', 'bp-all-hit', e => {
     if (SelAreas.picking() || onCorner(e) || hoverHit(e, ['bp-lyr-trees', 'bp-lyr-businesses']) || Drops.near(e.point)) return;   // v151: a file's line near the click wins
     const f = e.features[0]; if (!f) return;
+    mapClickEv = e.originalEvent;
     toggleFromMap(Logic.db.byCnn.get(f.properties.cnn));
   });
 
@@ -12277,6 +12283,8 @@ function setupMapMenus() {
   LgKey.setup();
   $('layers-reset').addEventListener('click', resetMap);
   $('reset-map').addEventListener('click', resetMap);
+  $('click-replace').checked = clickReplace;
+  $('click-replace').addEventListener('change', e => { clickReplace = e.target.checked; try { localStorage.setItem('bp-click-replace', clickReplace ? '1' : '0'); } catch (x) { } if (clickReplace) { replaceHinted = 0; toast(t(TOUCH_ONLY ? 'replacedHintTouch' : 'clickReplaceOn', { key: ADD_KEY })); } });
   function resetMap() {
     clearQuiet(); Focus.set(null);
     for (const k of BORDER_STYLE_KEYS) areaMode[k] = AREA_DEFAULT[k];
@@ -12438,8 +12446,48 @@ function applyQuiet() {
   }
   writeHash();
 }
+// v157: what a plain click on a street or corner does. Off (the default): it adds, as before. On (Options →
+// "A click on the map replaces the selection"; localStorage bp-click-replace): it shows that one alone, and
+// Ctrl-click (⌘ on a Mac) adds or takes off. Routes and rides keep adding. Testing in Pathfinder (#155).
+let clickReplace = false;
+try { clickReplace = localStorage.getItem('bp-click-replace') === '1'; } catch (e) { }
+let mapClickEv = null, replaceHinted = 0;
+// the key to hold for adding: ⌘ on a Mac, Ctrl elsewhere; touch screens have neither, so they get the toast's button
+const ADD_KEY = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent) ? '⌘' : 'Ctrl';
+const TOUCH_ONLY = matchMedia('(hover: none)').matches;
+function toastUndo(msg, undo, add) {
+  const el = $('toast'); el.classList.remove('working');
+  el.innerHTML = `<span>${esc(msg)}</span> <button type="button" class="toast-undo" data-a="undo">${esc(t('undo'))}</button>` + (add ? ` <button type="button" class="toast-undo" data-a="add">${esc(t('addToSel'))}</button>` : '');
+  el.querySelectorAll('.toast-undo').forEach(b => b.onclick = () => { (b.dataset.a === 'add' ? add : undo)(); el.classList.remove('show'); });
+  el.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), TOUCH_ONLY ? 7000 : 5000);
+}
+// a line for the hover popup while a click would replace the selection
+const addHintHTML = (cnn) => clickReplace && !state.route && state.results.some(r => r.cnn !== cnn && state.checked.has(r.cnn)) && !TOUCH_ONLY
+  ? `<br><span class="pop-lyr pop-hint">${esc(t('hoverAddHint', { key: ADD_KEY }))}</span>` : '';
 function toggleFromMap(s) {
   if (!s) return;
+  const ev = mapClickEv; mapClickEv = null;
+  const adding = ev && (ev.ctrlKey || ev.metaKey);
+  if (clickReplace && !adding && !state.route) {   // a route (and so a ride) keeps adding
+    const others = state.results.filter(r => r.cnn !== s.cnn && state.checked.has(r.cnn));
+    if (others.length) {
+      const before = { results: state.results, checked: new Set(state.checked), via: new Set(viaMap), title: state.title };
+      for (const r of others) { viaMap.delete(r.cnn); state.checked.delete(r.cnn); clearHover(r.cnn); }
+      state.results = state.results.filter(r => !others.includes(r));
+      if (!state.results.some(r => r.cnn === s.cnn)) state.results = [...state.results, s];
+      if (!state.title) state.title = t('linkedBlocks');
+      state.checked.add(s.cnn); viaMap.add(s.cnn); lastCardCnn = s.cnn; CardView.setOpen(s.cnn, false);
+      render(); writeHash(); jumpToCard(s.cnn);
+      const restore = () => { state.results = before.results; state.checked = before.checked; viaMap.clear(); before.via.forEach(c => viaMap.add(c)); state.title = before.title; };
+      // the hint every time on touch screens (no key to hold), the first three times elsewhere
+      const hint = TOUCH_ONLY ? t('replacedHintTouch') : replaceHinted < 3 ? t('replacedHint', { key: ADD_KEY }) : '';
+      toastUndo(t('replaced', { name: `${itemName(s)} (CNN ${s.cnn})` }) + (hint ? ' · ' + hint : ''),
+        () => { restore(); render(); writeHash(); },
+        () => { restore(); mapClickEv = { ctrlKey: true }; toggleFromMap(s); });
+      replaceHinted++;
+      return;
+    }
+  }
   if (!state.results.some(r => r.cnn === s.cnn)) {
     state.results = [...state.results, s];
     if (!state.title) state.title = t('linkedBlocks');
