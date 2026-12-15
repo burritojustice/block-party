@@ -1,0 +1,183 @@
+{
+ "title": "Civic Joy Fund 2027 Grant Application",
+ "note": "Made from the Airtable form pagS93Z9g4EhfBqRf (base appflQbdzZCjWpd23, table tblN8ks8N7vuoacTC) on 2026-12-10. Field ids are what the Worker writes; change labels and descriptions here.",
+ "intro": "We welcome proposals from community groups, nonprofits, artists, and individuals who share our belief that joy is an essential part of civic health.\n\nApplicants must be located in San Francisco.\n\nProposals must:\n- Be open to the public.\n- Be free of charge for event attendees.\n- Take place in an outdoor public space.\n- Be submitted at least 30 days before the event, or before the first event in a series.\n\nProposals will not be considered if they do not meet this criteria.\n\nOur team reviews proposals on a rolling basis and aims to respond within 2-4 weeks.\nTogether, we can bring more joy to the streets of San Francisco.\n\nWe encourage applicants to refrain from using AI for their proposals. If you have questions or require technical assistance, please reach out to info@civicjoyfund.org.\n\nPlease note: There is a separate application for the Block Party Fund. If you are hoping to host a neighborhood block party, you can learn more and apply [here](https://civicjoyfund.org/projects/theblockpartyfund).",
+ "base": "appflQbdzZCjWpd23",
+ "table": "tblN8ks8N7vuoacTC",
+ "picked": "fldUgFiDKn6TVK0ET",
+ "submit": "Submit application",
+ "thanks": "Thank you! Your application is in. Our team reviews proposals on a rolling basis and aims to respond within 2-4 weeks.",
+ "fields": [
+  {
+   "id": "fldrTaUasdPQ38EpN",
+   "name": "Name",
+   "type": "text",
+   "required": true
+  },
+  {
+   "id": "fldUDrUWmeD7dzjpI",
+   "name": "Organization/Company",
+   "type": "text",
+   "required": true
+  },
+  {
+   "id": "fldS26N9m9BGk8hDs",
+   "name": "Your Title",
+   "type": "text",
+   "required": true
+  },
+  {
+   "id": "fldFPF20l1MXL2dLC",
+   "name": "Email",
+   "type": "email",
+   "required": true
+  },
+  {
+   "id": "fldPDeL8OANSosOT5",
+   "name": "Phone Number",
+   "type": "phone",
+   "required": true
+  },
+  {
+   "id": "fld5dF2aRAkRx5PW8",
+   "name": "Project Title",
+   "type": "text",
+   "required": true
+  },
+  {
+   "id": "fldJc0cHPjGrUDKfs",
+   "name": "Project Description",
+   "type": "long",
+   "required": true,
+   "description": "Please give a brief summary of the proposed project."
+  },
+  {
+   "id": "fldcoF7un5hc5QfbV",
+   "name": "Total Funding Requested",
+   "type": "currency",
+   "required": true,
+   "label": "Total funding request"
+  },
+  {
+   "id": "fld7pLiMpYyyyR2Xl",
+   "name": "Budget",
+   "type": "files",
+   "required": true,
+   "description": "Please note: We ask that grantees do not use AI-generated imagery or graphics to promote their events. A big part of why we give out grants is to support real people doing creative work in San Francisco. We encourage applicants to budget for a graphic designer."
+  },
+  {
+   "id": "fldSmmvqAzBp0BI7J",
+   "name": "Budget Narrative",
+   "type": "long",
+   "required": true,
+   "description": "Please provide a brief budget narrative explaining how grant funds will be used and how the proposed expenses support the project."
+  },
+  {
+   "id": "fldsgN5qW8luxghSQ",
+   "name": "Proposed date",
+   "type": "date",
+   "required": true
+  },
+  {
+   "id": "fldMz0BNiiLnuHpyx",
+   "name": "Additional dates",
+   "type": "text",
+   "required": false
+  },
+  {
+   "id": "fldJ0RpKya2LS6Q3C",
+   "name": "Proposed Timeline",
+   "type": "long",
+   "required": true,
+   "description": "Please describe the proposed plan and timeline needed execute your event, including any permits, permissions, and/or any other planning milestones."
+  },
+  {
+   "id": "fld2Z33sQZMkJx1gk",
+   "name": "Proposed location(s)",
+   "type": "location",
+   "required": true,
+   "description": "Pick the streets and intersections on the map, or type them. Add the specific address and/or site/venue if known."
+  },
+  {
+   "id": "fldKARP2h4jWloHdN",
+   "name": "Site Map",
+   "type": "files",
+   "required": true,
+   "description": "Please provide a simple map or sketch of your event location showing key elements of the event area. This can be hand-drawn or a labeled photo/satellite image."
+  },
+  {
+   "id": "fldc3G5MDnMKjfxE4",
+   "name": "Purpose and impact",
+   "type": "long",
+   "required": true,
+   "label": "Describe the purpose and impact",
+   "description": "What need or opportunity does this project address?"
+  },
+  {
+   "id": "fldc6HIJdbn5G9beD",
+   "name": "Goals and Anticipated Outcomes",
+   "type": "long",
+   "required": true,
+   "label": "What are the goals and anticipated outcomes?"
+  },
+  {
+   "id": "fldHF5pZqYzul6Mpn",
+   "name": "New or existing event",
+   "type": "text",
+   "required": true,
+   "label": "Has this event happened before, or is this a new event?"
+  },
+  {
+   "id": "fldcZb1LnTvamNyBc",
+   "name": "Past event outcomes or event experience",
+   "type": "long",
+   "required": true,
+   "label": "If this event has happened before, please describe its outcomes and overall success, including any lessons learned. If this is a new event, have you or your organization executed an event of this scale?"
+  },
+  {
+   "id": "fldEZPsHfE1dl1Oxj",
+   "name": "Proposed partners",
+   "type": "long",
+   "required": true,
+   "label": "Please list any partners, community organizations, or vendors you intend to work with."
+  },
+  {
+   "id": "fldOCoY8fCqR88YZq",
+   "name": "Projected attendance count",
+   "type": "integer",
+   "required": true,
+   "label": "What is your projected attendance count?",
+   "description": "This can be based on a previous attendance count, or your targeted attendance if this is a new event."
+  },
+  {
+   "id": "fldAF2Ky1bFp9mUhz",
+   "name": "Previous CJF Funding?",
+   "type": "text",
+   "required": true,
+   "label": "Have you received funding from Civic Joy Fund before?",
+   "description": "If so, what was the funding for?"
+  },
+  {
+   "id": "fldlAtys9SBuxA3MZ",
+   "name": "Other revenue or funding sources",
+   "type": "long",
+   "required": true,
+   "label": "Please list any other revenue or funding sources supporting this project or event, including stall fees. Please list the amount and whether the funding is confirmed or pending.",
+   "description": "If none, write N/A."
+  },
+  {
+   "id": "fld2ki1u36V39kCub",
+   "name": "Additional information",
+   "type": "long",
+   "required": false,
+   "label": "Is there anything else you’d like us to know?"
+  },
+  {
+   "id": "fldOLwKKG6j3Sq7en",
+   "name": "Supporting documents",
+   "type": "files",
+   "required": false,
+   "label": "If you already have an existing proposal, project brief, or any other supporting document, you may upload it here."
+  }
+ ]
+}

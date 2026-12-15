@@ -67,6 +67,22 @@ A site with `picker: true` is a stripped-down page for applicants: the street se
 
 **Civic Joy Fund 2027 grant application:** https://civic-joy-fund.github.io/pathfinder/?site=cjf-apply. Continue opens the 2027 Grant Application form with Proposed location(s) filled in (one place per line, which the applicant sees and can edit) and Picked CNNs filled in and hidden. An Airtable automation fills Supervisor District, Planning Neighborhood, ZIP and the geo rows from Picked CNNs. Share this link, not the form's own, so the hidden field stays hidden.
 
+**The application with the map built in (v156):** `sites/cjf-apply/` is the whole 2027 application on one page: https://civic-joy-fund.github.io/pathfinder/sites/cjf-apply/. Applicants pick their location on the map inside the Proposed location(s) question and can change it any time before they submit.
+
+- **Questions:** `sites/cjf-apply/form.json`, made from the Airtable form on 2026-12-10: each field's Airtable id, name, type (`text`, `long`, `email`, `phone`, `currency`, `integer`, `date`, `files`, `location`), required, and the label and description shown. Change wording there; a new question needs its Airtable field id and a Worker redeploy.
+- **The map:** the picker in an iframe, `index.html?site=cjf-apply&embed=1` (`SITE.embed`): no header or Continue button, and `Embed.post()` (from `render()`) sends `{ type: 'bp-pick', cnns, places, link }` and `{ type: 'bp-height' }` to the page. The page fills Proposed location(s) with the places (one per line) until the applicant edits it, and sends the CNNs as Picked CNNs.
+- **Drafts:** answers (not files) are kept in the browser's localStorage (`cjf-apply-2027-draft`), picks included, and cleared on submit.
+- **Sending:** the page posts the answers and files to the `cjf-apply` Cloudflare Worker (`workers/cjf-apply/`, at https://cjf-apply.hubgit-534.workers.dev), which checks Cloudflare Turnstile and a hidden honeypot box, checks every answer against the form spec, creates the record and uploads each file (5 MB at most, 5 per question) with Airtable's upload endpoint. Files that fail are listed in the record's Notes and the applicant is told to email them. The "Fill in location details" automation then fills the districts, Planning neighborhoods, ZIP and geo rows as before.
+- **Worker secrets:** `AIRTABLE_TOKEN` (a personal access token with `data.records:write` on the CJF Grants base) and `TURNSTILE_SECRET`; optional `ALLOWED_ORIGINS` for more sites that may post to it. To redeploy: `node workers/cjf-apply/build.mjs` (puts the form spec into `dist/worker.js`), then `wrangler deploy --no-bundle dist/worker.js --name cjf-apply --compatibility-date 2026-12-01` or the API with `keep_bindings: ['secret_text']`, so the secrets stay.
+- **In Squarespace (or any site):** an Embed or Code block with
+
+  ```html
+  <iframe id="cjf-apply" src="https://civic-joy-fund.github.io/pathfinder/sites/cjf-apply/" style="width:100%;height:2400px;border:0" title="Civic Joy Fund grant application"></iframe>
+  <script>addEventListener('message', e => { if (e.origin === 'https://civic-joy-fund.github.io' && e.data && e.data.type === 'cjf-height') document.getElementById('cjf-apply').style.height = e.data.height + 'px'; });</script>
+  ```
+
+  The page sends its height as `{ type: 'cjf-height', height }`, so the iframe grows with it and has no scroll bar of its own.
+
 ## Data sources
 
 From DataSF:
