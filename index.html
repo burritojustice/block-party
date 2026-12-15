@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build: v159 -->
+<!-- build: v160 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -856,6 +856,7 @@ li.seg[tabindex]:focus-visible { outline: 3px solid #1C7ED6; outline-offset: 2px
 .lotrec > div { margin-top: 3px; }
 .lotrec table { border-collapse: collapse; margin-top: 6px; font-size: 12.5px; }
 .lotrec .lot-sum td, .lot-tip td { padding: 1px 0; } .lotrec .lot-sum td:last-child, .lot-tip td:last-child { text-align: right; padding-left: 14px; font-variant-numeric: tabular-nums; font-weight: 600; }
+.lotrec .lot-sum td.pc { font-weight: 400; color: #6B6F80; padding-left: 8px; font-size: 11.5px; } .lot-tip .pc { color: #6B6F80; font-weight: 400; font-size: 11px; margin-left: 3px; }
 .lot-spark { display: block; margin: 8px 0 0; overflow: visible; touch-action: none; cursor: crosshair; }
 .lot-spark .ln-tot { fill: none; stroke: #3B6FB6; stroke-width: 2; } .lot-spark .ln-land { fill: none; stroke: #9DBCE3; stroke-width: 1.4; stroke-dasharray: 3 2; }
 .lot-spark .mk-sale { fill: #E8590C; stroke: #fff; stroke-width: 1.2; } .lot-spark .mk-bldg { fill: #2B8A3E; stroke: #fff; stroke-width: 1; }
@@ -1536,7 +1537,7 @@ window.GoogleDrive = (() => {
 
 </script>
 <script>
-const _BUILD_VERSION = 'v159';
+const _BUILD_VERSION = 'v160';
 // airmapper-lib (burritojustice/airmapper-lib), shared with Airmapper: how a row picks its shape, CNNs or
 // lat / lon (geometryOf), and the switch from dots to shapes by zoom (autoZoom). Pinned to a commit, with
 // the same commit in vendor/airmapper-lib.js for when jsDelivr can't be reached.
@@ -1795,7 +1796,7 @@ const I18N = {
     layersHint: '“Close up” shows a layer once you zoom in to a few blocks.',
     lyr_lands: 'City-owned land', lgLands: 'City-owned land',
     lyr_landuse: 'Parcels', lyr_landuseHint: 'SF Planning 2023, from zoom 15', lgLanduse: 'Land use (2023)', lgZoning: 'Zoning',
-    lyrLanduse: 'Land use', lyrZoning: 'Zoning', lyrBorders: 'Borders',
+    lyrLanduse: 'Land use', lyrZoning: 'Zoning', lyrBorders: 'Borders', lyrAssessor: 'Assessor', lgAssessor: 'Parcels: {p}',
     lyr_trees: 'Street trees', lyr_treesHint: 'DPW tree inventory', lyr_businesses: 'Businesses', lyr_businessesHint: 'Active business registrations',
     lyr_curbs: 'Curbs and islands', lyr_curbsHint: '2016, from zoom 15', lyr_buildings: 'Buildings', lyr_buildingsHint: '2016, heights from 2010 LiDAR; tilt to stand them up',
     lgTrees: 'Street trees', lgBusinesses: 'Businesses', lgCurbs: 'Curbs and islands (2016)', lgBuildings: 'Buildings (2016)',
@@ -1817,7 +1818,7 @@ const I18N = {
     copy: 'Copy', lotNoRoll: 'Not on the Assessor\'s roll (streets, parks and some city land aren\'t).', lotNoRollShort: 'Not on the Assessor\'s roll', lotBuilt: 'built {y}', lotUnits: '{n} units', lotUnitsCondo: '{n} condos or units', lotStories: '{n} stories',
     lotBldg: '{n} sq ft of building', lotArea: '{n} sq ft lot', lotNonTax: 'Not taxed (government or exempt)', lotNoSales: 'No sales recorded since 2007.', lotUnitList: 'The {n} units',
     lotTipValue: 'Assessed', lotTipLand: 'Land', lotTipBldg: 'Building', lotPerSqft: '/sq ft',
-    lotRead: '{y}: {v} (land {land}, building {impr})', lotKeyTotal: 'assessed', lotKeyLand: 'land', lotKeySale: 'sale', lotKeyBldg: 'building changed',
+    lotRead: '{y}: {v} (land {land}, {lp}% · building {impr}, {ip}%)', lotKeyTotal: 'assessed', lotKeyLand: 'land', lotKeySale: 'sale', lotKeyBldg: 'building changed',
     lotEvDate: 'When', lotEvAfter: 'Assessed after', lotEvAfterTitle: 'The next year\'s assessed value: a sale resets it to about the price paid', lotEvSale: 'Sold', lotEvMore: '{n} more',
     lotChStories: 'stories {a} → {b}', lotChUnits: 'units {a} → {b}', lotChBldg: '{a} → {b} sq ft',
     lotAbout: 'About', lotSource: 'Assessor-Recorder\'s secured roll, 2007 on,',
@@ -2943,6 +2944,7 @@ function setupForm() {
     try { localStorage.setItem(MUNI_NUMS_KEY, showMuniNums ? '1' : '0'); } catch (err) { }
     updateOverlays();
   });
+  KeyAuto.wire();
   $('legend').addEventListener('change', e => { if (e.target.dataset.lgBm) setBasemapHide(e.target.dataset.lgBm, !e.target.checked); });   // v126
   $('lg-oneway-on').addEventListener('change', e => {
     showOneway = e.target.checked; onewayForced = showOneway && histOn();
@@ -5820,7 +5822,7 @@ let basemapLabelIds = [], satOn = false;
 //   3D           buildings, when tilted
 //   labels       all of them, the basemap's (street and place names) included, so nothing above covers a name
 const LAYER_ORDER = [
-  ['shading', id => id === 'bp-place-lot-fill' || id === 'bp-pick-fill' || id === 'bp-near-fill' || id === 'bp-pick-hover-fill' || /^bp-drop-\d+-fill$/.test(id) || /^bp-area-.*-fill$/.test(id) || /^bp-water-over-/.test(id) || /^bp-lyr-slr\d+-fill$/.test(id) || ['bp-chart', 'bp-lyr-water1850', ...MARSH_LAYERS, 'bp-lyr-landuse-fill', 'bp-lyr-lands-fill', 'bp-lyr-buildings-fill', 'bp-card-lots-fill', 'bp-card-lots-afill'].includes(id)],
+  ['shading', id => id === 'bp-place-lot-fill' || id === 'bp-pick-fill' || id === 'bp-near-fill' || id === 'bp-pick-hover-fill' || /^bp-drop-\d+-fill$/.test(id) || /^bp-area-.*-fill$/.test(id) || /^bp-water-over-/.test(id) || /^bp-lyr-slr\d+-fill$/.test(id) || ['bp-chart', 'bp-lyr-water1850', ...MARSH_LAYERS, 'bp-lyr-landuse-fill', 'bp-lyr-lands-fill', 'bp-lyr-buildings-fill', 'bp-card-lots-fill', 'bp-card-lots-afill', 'bp-lyr-assessor-fill'].includes(id)],
   ['edges', id => id === CONTOUR_LINE || /^bp-lyr-slr\d+-line$/.test(id) || ['bp-lyr-shoreline', 'bp-lyr-curbs', 'bp-lyr-landuse-line', 'bp-adj-lots-casing', 'bp-adj-lots', 'bp-card-lots-line', 'bp-lyr-lands-line', 'bp-lyr-lands-park', 'bp-lyr-buildings-line'].includes(id)
     || /^bp-area-.*-(case|line)$/.test(id)],
   ['streets', id => ['bp-lyr-muni', 'bp-all', 'bp-sweep-soon', 'bp-lyr-osm', 'bp-lyr-osm-steps', 'bp-lyr-osm-hit', 'bp-lyr-bike', 'bp-lyr-bike-dash', 'bp-lyr-slow', 'bp-quiet', 'bp-oneway', 'bp-all-hit'].includes(id)],
@@ -6014,8 +6016,8 @@ const OVERLAYS = {
   slow:     { url: 'slow.geojson',     layers: ['bp-lyr-slow', 'bp-lyr-slow-label'] },
   // vector tiles straight from a .pmtiles file (no GeoJSON to load); On / Off, from zoom 15
   landuse:  { pmtiles: 'data/Land_Use_with_Active_Parcel_Information.pmtiles', minzoom: 15,
-              modes: [['off', 'lyrOff'], ['borders', 'lyrBorders'], ['landuse', 'lyrLanduse'], ['zoning', 'lyrZoning']],
-              layers: ['bp-lyr-landuse-fill', 'bp-lyr-landuse-line', 'bp-lyr-landuse-label'] },
+              modes: [['off', 'lyrOff'], ['borders', 'lyrBorders'], ['landuse', 'lyrLanduse'], ['zoning', 'lyrZoning'], ['assessor', 'lyrAssessor']],
+              layers: ['bp-lyr-landuse-fill', 'bp-lyr-landuse-line', 'bp-lyr-landuse-label', 'bp-lyr-assessor-fill'] },
   // OpenStreetMap paths that run along no city street (sf-blocks data/osm): Paths (foot, bike, alleys, service
   // roads and the rest) or All (with sidewalks and crosswalks); click one to add it to the selection
   osm:      { pmtiles: 'data/osm/ways.pmtiles', minzoom: 15,
@@ -6424,13 +6426,16 @@ function addOverlayLayers(popup) {
       filter: ['in', ['get', 'mapblklot'], ['literal', []]],
       paint: { 'line-color': '#FFFFFF', 'line-width': ['interpolate', ['linear'], ['zoom'], 15, 1.2, 18, 2.5] } }, 'bp-all');
     // v158: the lots of the card whose Land use or Zoning fold is open, in that fold's colors (CardLots)
-    map.addLayer({ id: 'bp-card-lots-fill', type: 'fill', source: 'lyr-landuse', 'source-layer': 'parcels', minzoom: 13,
+    map.addLayer({ id: 'bp-card-lots-fill', type: 'fill', source: 'lyr-landuse', 'source-layer': 'parcels', minzoom: 15,
       filter: ['in', ['get', 'mapblklot'], ['literal', []]], layout: { visibility: 'none' },
       paint: { 'fill-color': landuseColor, 'fill-opacity': 0.6 } }, 'bp-all');
-    map.addLayer({ id: 'bp-card-lots-line', type: 'line', source: 'lyr-landuse', 'source-layer': 'parcels', minzoom: 13,
+    map.addLayer({ id: 'bp-card-lots-line', type: 'line', source: 'lyr-landuse', 'source-layer': 'parcels', minzoom: 15,
       filter: ['in', ['get', 'mapblklot'], ['literal', []]], layout: { visibility: 'none' },
       paint: { 'line-color': '#1E2340', 'line-opacity': 0.75, 'line-width': ['interpolate', ['linear'], ['zoom'], 14, 0.5, 18, 1.6] } }, 'bp-all');
-    if (map.getSource('lyr-assessor')) map.addLayer({ id: 'bp-card-lots-afill', type: 'fill', source: 'lyr-assessor', 'source-layer': 'lots', minzoom: 13,
+    // v160: Layers → Parcels → Assessor: every lot, colored by the Lots ▾ menu's field (CardLots.color)
+    if (map.getSource('lyr-assessor')) map.addLayer({ id: 'bp-lyr-assessor-fill', type: 'fill', source: 'lyr-assessor', 'source-layer': 'lots', minzoom: 15,
+      layout: { visibility: 'none' }, paint: { 'fill-color': '#D8D5CE', 'fill-opacity': 0 } }, landBelow);
+    if (map.getSource('lyr-assessor')) map.addLayer({ id: 'bp-card-lots-afill', type: 'fill', source: 'lyr-assessor', 'source-layer': 'lots', minzoom: 15,
       filter: ['in', ['get', 'mapblklot'], ['literal', []]], layout: { visibility: 'none' }, paint: { 'fill-color': '#D8D5CE', 'fill-opacity': 0 } }, 'bp-all');
     CardLots.wire();
   }
@@ -6540,7 +6545,7 @@ function addOverlayLayers(popup) {
     overHover = !!busy;
     if (busy) { areaPopup = false; return; }   // a point or building above has the popup
     // v159: the colored lots of the checked streets have their own table
-    if (CardLots.active && map.queryRenderedFeatures(e.point, { layers: ['bp-card-lots-fill', 'bp-card-lots-afill'].filter(id => map.getLayer(id)) }).length) {
+    if ((CardLots.active || overlayMode.landuse === 'assessor') && map.queryRenderedFeatures(e.point, { layers: ['bp-card-lots-fill', 'bp-card-lots-afill', 'bp-lyr-assessor-fill'].filter(id => map.getLayer(id)) }).length) {
       if (areaPopup && popOwner === 'area') { popup.remove(); popOwner = null; } areaPopup = false; return;
     }
     const hits = !ids.length ? [] : map.queryRenderedFeatures(e.point, { layers: ids });
@@ -6653,6 +6658,7 @@ function applyOverlay(k) {
   }
   if (k === 'landuse' && map.getLayer('bp-lyr-landuse-fill')) {
     map.setPaintProperty('bp-lyr-landuse-fill', 'fill-color', overlayMode.landuse === 'zoning' ? zoningColor : landuseColor);
+    CardLots.refresh();   // v160: Assessor colors every lot from the Lots ▾ menu
     updateParcelLabels(); updateAdjLots(); applyParcelStyle();
   }
   for (const id of OVERLAYS[k].layers) {
@@ -6957,7 +6963,7 @@ const updateParcelLabelsSoon = () => { clearTimeout(parcelLabelTimer); parcelLab
 function updateParcelLabels() {
   if (!map || !map.getSource('parcel-labels') || !map.getSource('lyr-landuse')) return;
   const mode = overlayMode.landuse;
-  if (mode === 'off' || map.getZoom() < 16) { map.getSource('parcel-labels').setData(EMPTY); return; }
+  if (mode === 'off' || mode === 'assessor' || map.getZoom() < 16) { map.getSource('parcel-labels').setData(EMPTY); return; }
   const b = map.getBounds(), seen = new Set(), groups = new Map();
   // rendered features (querySourceFeatures comes back empty for this source with terrain on)
   for (const f of map.queryRenderedFeatures({ layers: ['bp-lyr-landuse-fill'] })) {
@@ -6983,7 +6989,7 @@ const parcelLinesOnly = () => overlayMode.landuse === 'borders' || (overlayMode.
 function applyParcelStyle() {
   if (!mapReady || !map.getLayer('bp-lyr-landuse-fill')) return;
   const lines = parcelLinesOnly();
-  map.setPaintProperty('bp-lyr-landuse-fill', 'fill-opacity', lines ? 0 : 0.32);
+  map.setPaintProperty('bp-lyr-landuse-fill', 'fill-opacity', lines || overlayMode.landuse === 'assessor' ? 0 : 0.32);
   map.setPaintProperty('bp-lyr-landuse-line', 'line-color', lines ? '#3F4350' : '#8A8478');
   map.setPaintProperty('bp-lyr-landuse-line', 'line-opacity', lines ? 0.55 : 0.35);
   map.setPaintProperty('bp-lyr-landuse-line', 'line-width', ['interpolate', ['linear'], ['zoom'], 15, lines ? 0.35 : 0.2, 18, lines ? 1.2 : 0.8]);
@@ -6993,10 +6999,10 @@ function applyParcelStyle() {
 }
 function updateLanduseLegend() {
   const li = $('lg-lyr-landuse'); if (!li) return;
-  const zoning = overlayMode.landuse === 'zoning';
-  $('lg-landuse-title').textContent = t(parcelLinesOnly() ? 'lgParcelLines' : zoning ? 'lgZoning' : 'lgLanduse');
+  const zoning = overlayMode.landuse === 'zoning', asr = overlayMode.landuse === 'assessor' && !parcelLinesOnly();
+  $('lg-landuse-title').textContent = asr ? t('lgAssessor', { p: t('lp_' + CardLots.aBy) }) : t(parcelLinesOnly() ? 'lgParcelLines' : zoning ? 'lgZoning' : 'lgLanduse');
   li.querySelector('.lg-more').hidden = parcelLinesOnly();
-  const rows = parcelLinesOnly() ? [] : zoning ? ZONE_GROUPS.map(([g, c]) => [c, t(g)]) : LANDUSE.map(([k, c]) => [c, landuseName(k)]);
+  const rows = parcelLinesOnly() ? [] : asr ? CardLots.legendRows(CardLots.aBy) : zoning ? ZONE_GROUPS.map(([g, c]) => [c, t(g)]) : LANDUSE.map(([k, c]) => [c, landuseName(k)]);
   $('lg-landuse-table').innerHTML = rows.map(([c, n]) => `<tr data-hl="${c}"><td><i style="background:${c}"></i></td><td>${esc(n)}</td></tr>`).join('');
 }
 // outline the lots counted on the checked blocks' cards
@@ -7019,6 +7025,21 @@ function updateAdjLots() {
    sf-blocks-files Worker), and ✕ turns it off. Hovering a lot shows a short table; a click opens its record, every
    year since 2007, from the block's file on the same Worker. Condo units on one outline are added up.
    Homeowner's exemptions aren't in those files and are never shown per lot. */
+// v160: the map key folds itself away the first time you start working on the map (adding a street from the map,
+// opening a lot's record), since it gets long. Open it again by hand and it stays open for the rest of the visit.
+const KeyAuto = (() => {
+  let byUs = false, kept = false, wired = false;
+  function wire() {
+    const k = $('legend'); if (!k || wired) return; wired = true;
+    k.addEventListener('toggle', () => { if (byUs) { byUs = false; return; } if (k.open) kept = true; });
+  }
+  function fold() {
+    wire(); const k = $('legend');
+    if (!k || kept || !k.open) return;
+    byUs = true; k.open = false;
+  }
+  return { fold, wire };
+})();
 const ASSESSOR_BASE = 'https://sf-blocks-files.hubgit-534.workers.dev/assessor/build/latest/';
 const LOT_SEQ = ['#FDE7A9', '#F9B66B', '#EE7E4F', '#D04B5A', '#9C2D6B', '#5B1F6E'];
 const LOT_CAT = ['#4E79A7', '#F28E2B', '#E15759', '#76B7B2', '#59A14F', '#EDC948', '#B07AA1', '#FF9DA7', '#9C755F', '#BAB0AC'];
@@ -7045,7 +7066,9 @@ const lotUse = c => c && t('ause_' + c) !== 'ause_' + c ? t('ause_' + c) : (c ||
 const lotStreet = a => (a || '').replace(/(\d)(St|Nd|Rd|Th)\b/g, (_, d, x) => d + x.toLowerCase());   // "20Th St" → "20th St"
 const CardLots = (() => {
   const FILL = 'bp-card-lots-fill', AFILL = 'bp-card-lots-afill', LINE = 'bp-card-lots-line';
-  let opened = new Set(), by = 'landuse', ids = [], active = false, waiting = false;
+  let opened = new Set(), by = 'landuse', aBy = 'value', ids = [], active = false, waiting = false;
+  const asr = () => typeof overlayMode !== 'undefined' && overlayMode.landuse === 'assessor';   // Layers → Parcels → Assessor
+  const shownBy = () => active ? by : aBy;
   const prop = k => LOT_PROPS.find(p => p.k === k);
   const has = () => mapReady && map.getLayer(FILL);
   const isNum = k => ['==', ['typeof', ['get', k]], 'number'];
@@ -7059,8 +7082,10 @@ const CardLots = (() => {
   const fmt = (p, v) => p.money ? lotMoney(v) : p.year ? String(v) : (+v).toLocaleString();
   function legendHTML(p) {
     if (!p || p.grp === 'lu') return `<div class="lots-note">${esc(t('lotsLegendLu'))}</div>`;
-    const sw = c => `<i style="background:${c}"></i>`;
-    let rows;
+    return `<div class="lots-legend">${legendRows(p.k).map(([c, l]) => `<span><i style="background:${c}"></i>${esc(l)}</span>`).join('')}</div>`;
+  }
+  function legendRows(k) {
+    const p = prop(k); let rows;
     if (p.cats) rows = p.cats.map((c, i) => [LOT_CAT[i], p.k === 'cls' ? lotClass(c) : lotUse(c)]).concat([[LOT_CAT[LOT_CAT.length - 1], t('lotsOther')]]);
     else {
       const b = p.breaks, col = i => LOT_SEQ[Math.round(i * (LOT_SEQ.length - 1) / b.length)];
@@ -7069,15 +7094,15 @@ const CardLots = (() => {
       rows.push([col(b.length), p.year ? t('lotsSince', { v: b[b.length - 1] }) : t('lotsOver', { v: fmt(p, b[b.length - 1]) })]);
     }
     rows.push([LOT_NONE, t('lotsNoData')]);
-    return `<div class="lots-legend">${rows.map(([c, l]) => `<span>${sw(c)}${esc(l)}</span>`).join('')}</div>`;
+    return rows;
   }
   function syncMenu() {
     const w = $('lots-wrap'); if (!w) return;
-    w.hidden = !active;
-    $('lots-name').textContent = t('lp_' + by);
-    $('lots-legend').innerHTML = active ? legendHTML(prop(by)) : '';
+    w.hidden = !active && !asr();
+    $('lots-name').textContent = t('lp_' + shownBy());
+    $('lots-legend').innerHTML = active || asr() ? legendHTML(prop(shownBy())) : '';
     const pop = $('lots-pop');
-    if (!pop.hidden) pop.querySelectorAll('input[name="lots-by"]').forEach(i => { i.checked = i.value === by; });
+    if (!pop.hidden) pop.querySelectorAll('input[name="lots-by"]').forEach(i => { i.checked = i.value === shownBy(); });
   }
   function draw() {
     syncMenu();
@@ -7088,6 +7113,11 @@ const CardLots = (() => {
     if (lu) map.setPaintProperty(FILL, 'fill-color', by === 'zoning' ? zoningColor : landuseColor);
     map.setPaintProperty(FILL, 'fill-opacity', lu ? 0.6 : 0);          // stays drawn, see-through, for the hover's address
     if (map.getLayer(AFILL)) { if (!lu) map.setPaintProperty(AFILL, 'fill-color', color(p)); map.setPaintProperty(AFILL, 'fill-opacity', lu ? 0 : 0.72); }
+    // every lot, when Layers → Parcels is Assessor (drawn see-through otherwise, so it never covers land use)
+    if (map.getLayer('bp-lyr-assessor-fill')) {
+      map.setPaintProperty('bp-lyr-assessor-fill', 'fill-color', color(prop(aBy)));
+      map.setPaintProperty('bp-lyr-assessor-fill', 'fill-opacity', asr() && !parcelLinesOnly() ? 0.6 : 0);
+    }
   }
   // which cards have a Land use or Zoning fold open, from the list as drawn
   function readOpen() {
@@ -7112,10 +7142,17 @@ const CardLots = (() => {
   }
   function sync() { readOpen(); refresh(); }
   function off() {
+    if (asr()) setOverlay('landuse', 'off');
     document.querySelectorAll('#seg-list details.fold[data-fold="landuse"][open], #seg-list details.fold[data-fold="zoning"][open]').forEach(d => { d.open = false; });
     opened.clear(); refresh(); $('lots-pop').hidden = true; $('lots-btn').setAttribute('aria-expanded', 'false');
   }
-  function setBy(k) { if (prop(k)) { by = k; refresh(); } }
+  function setBy(k) {
+    const p = prop(k); if (!p) return;
+    if (p.grp === 'a') aBy = k;
+    if (active) by = k;
+    else if (p.grp === 'lu' && asr()) setOverlay('landuse', k);   // only the Parcels layer showing: Land use / Zoning are its own modes
+    refresh(); updateLanduseLegend();
+  }
   // a row of an open Land use or Zoning fold under the pointer: its lots stay, the rest fade
   function lit(v) {
     if (!has() || !active || prop(by).grp !== 'lu') return;
@@ -7127,31 +7164,36 @@ const CardLots = (() => {
     const num = k => typeof A[k] === 'number' ? A[k] : null;
     const val = (num('land') || 0) + (num('impr') || 0);
     const kind = [lotClass(A.cls) || (P.landuse ? landuseName(P.landuse) : ''), num('yb') ? t('lotBuilt', { y: A.yb }) : '', num('n') > 1 ? t('lotUnitsCondo', { n: A.n }) : num('units') > 1 ? t('lotUnits', { n: A.units }) : ''].filter(Boolean).join(' · ');
-    const rows = [[t('lotTipValue'), val ? lotMoney(val) : '—'], [t('lotTipLand'), num('land') ? lotMoney(A.land) : '—'], [t('lotTipBldg'), num('impr') ? lotMoney(A.impr) : '—']];
-    const p = prop(by);
-    if (p.grp === 'a' && !['value', 'land', 'impr'].includes(by)) rows.push([t('lp_' + by), A[by] == null || A[by] === '' ? '—' : p.cats ? (by === 'cls' ? lotClass(A[by]) : lotUse(A[by])) : by === 'lpsf' ? lotMoney(A[by]) + t('lotPerSqft') : fmt(p, A[by])]);
+    const pc = x => val && x ? ` <span class="pc">${Math.round(x / val * 100)}%</span>` : '';
+    const rows = [[t('lotTipValue'), val ? esc(lotMoney(val)) : '—'], [t('lotTipLand'), num('land') ? esc(lotMoney(A.land)) + pc(A.land) : '—'], [t('lotTipBldg'), num('impr') ? esc(lotMoney(A.impr)) + pc(A.impr) : '—']];
+    const k = shownBy(), p = prop(k);
+    if (p.grp === 'a' && !['value', 'land', 'impr'].includes(k)) rows.push([t('lp_' + k), esc(A[k] == null || A[k] === '' ? '—' : p.cats ? (k === 'cls' ? lotClass(A[k]) : lotUse(A[k])) : k === 'lpsf' ? lotMoney(A[k]) + t('lotPerSqft') : fmt(p, A[k]))]);
     const lot = P.mapblklot || A.mapblklot || '';
     return `<div class="lot-tip"><b>${esc(parcelAddress(P) || t('parcelLot', { lot }))}</b>${kind ? `<div class="muted">${esc(kind)}</div>` : ''}
-      <table>${rows.map(([k, v]) => `<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join('')}</table>${a ? '' : `<div class="muted">${esc(t('lotNoRollShort'))}</div>`}</div>`;
+      <table>${rows.map(([k, v]) => `<tr><td>${esc(k)}</td><td>${v}</td></tr>`).join('')}</table>${a ? '' : `<div class="muted">${esc(t('lotNoRollShort'))}</div>`}</div>`;
   }
   function wire() {
-    const pop = new maplibregl.Popup({ closeButton: true, closeOnClick: true, maxWidth: '380px', className: 'bp-rec', offset: 8 });
+    // the record stays open on map clicks: a click on another lot swaps it in at once; anywhere else closes it
+    const pop = new maplibregl.Popup({ closeButton: true, closeOnClick: false, maxWidth: '380px', className: 'bp-rec', offset: 8 });
     const tip = new maplibregl.Popup({ closeButton: false, closeOnClick: false, className: 'bp-lot-hover', offset: 12, maxWidth: '260px' });
-    const layers = () => [FILL, AFILL].filter(l => map.getLayer(l));
+    const on = () => active || asr();
+    const layers = () => [FILL, AFILL, ...(asr() ? ['bp-lyr-assessor-fill', 'bp-lyr-landuse-fill'] : [])].filter(l => map.getLayer(l));
+    const luOf = hit => hit.find(f => f.layer.id === FILL) || hit.find(f => f.layer.id === 'bp-lyr-landuse-fill');
+    const aOf = hit => hit.find(f => f.layer.id === AFILL) || hit.find(f => f.layer.id === 'bp-lyr-assessor-fill');
     const busyAt = e => map.queryRenderedFeatures(e.point, { layers: ['bp-corners-hit', 'bp-all-hit', 'bp-piece-hit'].filter(l => map.getLayer(l)) }).length || onPoi(e);
     map.on('mousemove', e => {
-      if (!active) { if (tip.isOpen()) tip.remove(); return; }
+      if (!on()) { if (tip.isOpen()) tip.remove(); return; }
       const hit = map.queryRenderedFeatures(e.point, { layers: layers() });
       if (!hit.length || busyAt(e)) { if (tip.isOpen()) tip.remove(); map.getCanvas().style.cursor === 'pointer' && hit.length === 0 && (map.getCanvas().style.cursor = ''); return; }
       map.getCanvas().style.cursor = 'pointer';
-      tip.setLngLat(e.lngLat).setHTML(hoverHTML(hit.find(f => f.layer.id === FILL), hit.find(f => f.layer.id === AFILL))).addTo(map);
+      tip.setLngLat(e.lngLat).setHTML(hoverHTML(luOf(hit), aOf(hit))).addTo(map);
     });
     map.on('mouseout', () => { if (tip.isOpen()) tip.remove(); });
     map.on('click', e => {
-      if (!active) return;
-      const hit = map.queryRenderedFeatures(e.point, { layers: layers() }); if (!hit.length || busyAt(e)) return;
-      const lu = hit.find(f => f.layer.id === FILL), lot = (lu || hit[0]).properties.mapblklot; if (!lot) return;
-      tip.remove();
+      if (!on()) { pop.remove(); return; }
+      const hit = map.queryRenderedFeatures(e.point, { layers: layers() }); if (!hit.length || busyAt(e)) { pop.remove(); return; }
+      const lu = luOf(hit), lot = (lu || hit[0]).properties.mapblklot; if (!lot) { pop.remove(); return; }
+      tip.remove(); KeyAuto.fold();
       pop.setLngLat(e.lngLat).setHTML(`<div class="rec lotrec"><span class="wait-inline">${esc(t('checking'))}</span></div>`).addTo(map);
       LotRec.html(lot, lu ? lu.properties : {}).then(h => { if (pop.isOpen()) pop.setHTML(h); });
     });
@@ -7164,17 +7206,19 @@ const CardLots = (() => {
     list.addEventListener('mouseout', ev => { if (ev.target.closest('.lhl')) lit(null); });
     // the Lots ▾ menu: what colors the lots
     const btn = $('lots-btn'), mp = $('lots-pop');
-    const opt = p => `<label><input type="radio" name="lots-by" value="${p.k}"${p.k === by ? ' checked' : ''}> ${esc(t('lp_' + p.k))}</label>`;
+    const opt = p => `<label><input type="radio" name="lots-by" value="${p.k}"${p.k === shownBy() ? ' checked' : ''}> ${esc(t('lp_' + p.k))}</label>`;
     btn.addEventListener('click', () => {
+      const cur = shownBy();
       mp.innerHTML = `<div class="lots-grp">${esc(t('lotsGrpLu'))}</div>${LOT_PROPS.filter(p => p.grp === 'lu').map(opt).join('')}
         <div class="lots-grp">${esc(t('lotsGrpA'))}</div>${LOT_PROPS.filter(p => p.grp === 'a').map(opt).join('')}`;
       mp.hidden = !mp.hidden; btn.setAttribute('aria-expanded', String(!mp.hidden));
     });
-    mp.addEventListener('change', e => { if (e.target.name === 'lots-by') setBy(e.target.value); });
+    // a pick closes the menu, so the key under the button shows
+    mp.addEventListener('change', e => { if (e.target.name === 'lots-by') { setBy(e.target.value); mp.hidden = true; btn.setAttribute('aria-expanded', 'false'); syncMenu(); } });
     $('lots-off').addEventListener('click', off);
     document.addEventListener('click', e => { if (!mp.hidden && !e.target.closest('#lots-wrap')) { mp.hidden = true; btn.setAttribute('aria-expanded', 'false'); } });
   }
-  return { toggle, sync, refresh, wire, off, setBy, get active() { return active; }, get by() { return by; }, get ids() { return ids; } };
+  return { toggle, sync, refresh, wire, off, setBy, legendRows, get active() { return active; }, get by() { return by; }, get aBy() { return aBy; }, get ids() { return ids; } };
 })();
 const LotRec = (() => {
   const files = new Map();
@@ -7205,7 +7249,7 @@ const LotRec = (() => {
       <div class="lot-read" data-def="${esc(readText(pts[pts.length - 1]))}">${esc(readText(pts[pts.length - 1]))}</div>
       <div class="lot-key"><span><i class="k-tot"></i>${esc(t('lotKeyTotal'))}</span><span><i class="k-land"></i>${esc(t('lotKeyLand'))}</span>${marks.some(m => m.kind === 'sale') ? `<span><i class="k-sale"></i>${esc(t('lotKeySale'))}</span>` : ''}${marks.some(m => m.kind === 'bldg') ? `<span><i class="k-bldg"></i>${esc(t('lotKeyBldg'))}</span>` : ''}</div>`;
   }
-  const readText = p => t('lotRead', { y: p[0], v: lotMoney(p[1]), land: lotMoney(p[2]), impr: lotMoney(p[1] - p[2]) });
+  const readText = p => t('lotRead', { y: p[0], v: lotMoney(p[1]), land: lotMoney(p[2]), impr: lotMoney(p[1] - p[2]), lp: Math.round(p[2] / p[1] * 100), ip: 100 - Math.round(p[2] / p[1] * 100) });
   // the pointer along the chart: the year under it, its value, and a guide line
   function readout(sv, ev) {
     const out = sv.nextElementSibling, g = sv.querySelector('.guide');
@@ -7268,7 +7312,7 @@ const LotRec = (() => {
     return `<div class="rec lotrec"><b>${esc(addr || parcelAddress(props) || t('parcelLot', { lot }))}</b><br>${lotLine}
       ${facts ? `<div>${esc(facts)}</div>` : ''}${area ? `<div class="muted">${esc(area)}</div>` : ''}
       ${nontax ? `<div class="muted">${esc(t('lotNonTax'))}</div>` : ''}
-      ${land || impr ? `<table class="lot-sum"><tr><td>${esc(t('lotTipValue'))} ${last}</td><td>${esc(lotMoney(land + impr))}</td></tr><tr><td>${esc(t('lotTipLand'))}</td><td>${esc(lotMoney(land))}</td></tr><tr><td>${esc(t('lotTipBldg'))}</td><td>${esc(lotMoney(impr))}</td></tr></table>` : ''}
+      ${land || impr ? `<table class="lot-sum"><tr><td>${esc(t('lotTipValue'))} ${last}</td><td>${esc(lotMoney(land + impr))}</td><td></td></tr><tr><td>${esc(t('lotTipLand'))}</td><td>${esc(lotMoney(land))}</td><td class="pc">${Math.round(land / (land + impr) * 100)}%</td></tr><tr><td>${esc(t('lotTipBldg'))}</td><td>${esc(lotMoney(impr))}</td><td class="pc">${Math.round(impr / (land + impr) * 100)}%</td></tr></table>` : ''}
       ${chart(pts, marks)}${evTable}${unitList}${tail}</div>`;
   }
   return { html, load, readout };
@@ -12800,6 +12844,7 @@ const addHintHTML = (cnn) => clickReplace && !state.route && state.results.some(
   ? `<br><span class="pop-lyr pop-hint">${esc(t('hoverAddHint', { key: ADD_KEY }))}</span>` : '';
 function toggleFromMap(s) {
   if (!s) return;
+  KeyAuto.fold();
   const ev = mapClickEv; mapClickEv = null;
   const adding = ev && (ev.ctrlKey || ev.metaKey);
   if (clickReplace && !adding && !state.route) {   // a route (and so a ride) keeps adding

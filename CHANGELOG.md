@@ -2,6 +2,15 @@
 
 All changes are in `index.html` unless noted. `data/streets.json` and `scripts/build_data.py` are unchanged since v1.
 
+## v160
+
+- **Layers → Parcels → Assessor:** every lot on the map colored by a field of the Assessor's roll, from zoom 15 like the other Parcels modes. The **Lots ▾** button picks the field (assessed value to start), with its key under the button and in the map key.
+- **Lots from zoom 15:** a card's lots now show from zoom 15, like the Parcels layer (they started at 13, where the tiles leave many lots out).
+- **Percentages:** land and building value show as a share of the total in the hover, the record and the chart's readout.
+- **One click to switch records:** with a lot's record open, a click on another lot opens that one at once; a click elsewhere closes it.
+- **The Lots ▾ menu closes after a pick**, so the key under it shows.
+- **The map key folds itself away** the first time you add a street from the map or open a lot's record. Open it again and it stays open for the rest of the visit.
+
 ## v159
 
 - **Lots for all your streets:** opening a card's Land use or Zoning section colors the lots of every checked street, not just that card's, and checking another street adds its lots. It stays on while any of those sections is open; ✕ on the new **Lots** button turns it off.
