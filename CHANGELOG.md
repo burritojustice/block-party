@@ -2,6 +2,14 @@
 
 All changes are in `index.html` unless noted. `data/streets.json` and `scripts/build_data.py` are unchanged since v1.
 
+## v167
+
+- **Lots mode sets up the map:** Layers → Parcels → **Assessor** switches to the white basemap and turns off Muni, bike lanes, the basemap's places and 3D. It also turns on Focus on lots, so taps go to lots, not streets. Turning Assessor off puts back what was there. A card's lots (from its Land use section) leave the map as it is.
+- **Phones:**
+  - **Focus works:** its menu no longer closes the moment you tap it. The same fix keeps the Lots menu open.
+  - **Records open pinned:** a lot's record opens straight into the bottom panel, which sits above the Map key's bar instead of covering it, and shrinks to fit when the key is open.
+- **The folded Map key shows the lots' colors as a bar,** like Joiner, with filtered-out steps faded.
+
 ## v166
 
 - **Filter by one field, color by another:**
