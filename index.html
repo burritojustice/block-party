@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build: v166 -->
+<!-- build: v167 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -485,6 +485,8 @@ td.tbl-num { text-align: right; font-variant-numeric: tabular-nums; }
   .map-ui.more-open { background: rgba(255,255,255,.92); border-radius: 18px; padding: 8px; margin: -8px; right: 48px; box-shadow: 0 4px 16px rgba(30,35,64,.18); }
   /* Focus stays in sight while it's on */
   .map-ui > #focus-wrap:has(#focus-off:not([hidden])) { display: flex; }
+  /* v167: a menu opened from the ☰ row (Focus, Lots) stays in sight when the row folds back */
+  .map-ui > .map-toggle:has(> .flavor-pop:not([hidden])), .map-ui > #focus-wrap:has(#focus-pop:not([hidden])) { display: flex; }
   .map-ui > .map-toggle.keep { order: -1; }
   /* the zoom, compass, full screen and 3D buttons as big as ☰, for fingers */
   .maplibregl-ctrl-group button { width: 38px; height: 38px; }
@@ -881,6 +883,8 @@ li.seg[tabindex]:focus-visible { outline: 3px solid #1C7ED6; outline-offset: 2px
 #lot-pin .pin-ico { font-size: 13px; cursor: help; } #lot-pin-title { flex: 1; min-width: 0; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #lot-pin .lot-addr { display: none; } #lot-pin-go { display: block; margin: 2px 0 6px; }
 #legend.lots-only > ul > li:not(#lg-lots) { display: none !important; }
+#lg-strip { display: inline-flex; vertical-align: middle; margin-left: 8px; height: 10px; border-radius: 3px; overflow: hidden; border: 1px solid rgba(30,35,64,.25); }
+#lg-strip[hidden] { display: none; } #lg-strip i { display: block; width: 9px; height: 100%; } #lg-strip i.off { opacity: .2; } #legend[open] #lg-strip { display: none; }
 .lg-lots { display: block !important; } .lg-lots[hidden] { display: none !important; }
 #legend { overflow: auto; overscroll-behavior: contain; } #legend > summary { position: sticky; top: -8px; background: rgba(255,255,255,.97); z-index: 1; } .lg-lots .lots-key-head { display: flex; gap: 6px; align-items: center; margin-bottom: 4px; }
 .lg-lots select { flex: 1; min-width: 0; font: inherit; font-weight: 600; border: 1px solid #D5D2CA; border-radius: 8px; padding: 2px 4px; background: #fff; }
@@ -1195,7 +1199,7 @@ body.site-picker .apply-skip { display: block; margin: 8px 0 2px; font-size: 13p
       <div class="tbl-scroll" id="tbl-scroll"><table class="tbl" id="tbl"></table></div>
     </section>
     <details class="legend" id="legend" open>
-      <summary data-i18n="legend">Map key</summary>
+      <summary><span data-i18n="legend">Map key</span><span id="lg-strip" hidden></span></summary>
       <ul>
         <li id="lg-lots" class="lg-lots" hidden></li>
         <li><span class="sw"><svg viewBox="0 0 24 12"><line x1="3" y1="6" x2="21" y2="6" stroke="#FFC53D" stroke-width="10" stroke-linecap="round"/><line x1="3" y1="6" x2="21" y2="6" stroke="#FF3D7F" stroke-width="5" stroke-linecap="round"/></svg><svg viewBox="0 0 16 16" class="dot"><circle cx="8" cy="8" r="7.5" fill="#FFC53D"/><circle cx="8" cy="8" r="4.5" fill="#FF3D7F"/><circle cx="8" cy="8" r="1.8" fill="#fff"/></svg></span><span data-i18n="lgChecked">Your blocks / intersections</span></li>
@@ -1579,7 +1583,7 @@ window.GoogleDrive = (() => {
 
 </script>
 <script>
-const _BUILD_VERSION = 'v166';
+const _BUILD_VERSION = 'v167';
 // airmapper-lib (burritojustice/airmapper-lib), shared with Airmapper: how a row picks its shape, CNNs or
 // lat / lon (geometryOf), and the switch from dots to shapes by zoom (autoZoom). Pinned to a commit, with
 // the same commit in vendor/airmapper-lib.js for when jsDelivr can't be reached.
@@ -6202,6 +6206,36 @@ const BIKE_SOLID = ['separated', 'lane', 'path'];
 // What the pointer is over, in hover order: corners, then points (schools, stations, health, trees,
 // businesses), then buildings, then parcels and city-owned land, then street blocks. Each hover handler
 // gives way to anything above it, so shapes never hide the points on them.
+/* ---------- v167: Lots mode (Layers → Parcels → Assessor) sets up the map for looking at lots: the white basemap,
+   Muni and bike lanes off, basemap places off, flat (no 3D), and Focus on lots, so clicks go to lots and not streets.
+   What was there before comes back when it's turned off. Not for a card's lots, which sit among your streets. */
+const LotsMode = (() => {
+  let before = null;
+  function change(prev, v) {
+    if (v === 'assessor' && prev !== 'assessor') {
+      before = { flavor: basemapFlavor, muni: overlayMode.muni, bike: overlayMode.bike, pois: !!basemapHide.pois, flat: flatMap, focus: Focus.kind };
+      setTimeout(() => {
+        if (basemapFlavor !== 'white') setFlavor('white');
+        for (const m of ['muni', 'bike']) if (overlayMode[m] && overlayMode[m] !== 'off') setOverlay(m, 'off', false);
+        if (!basemapHide.pois) { basemapHide.pois = true; applyBasemap(); }
+        if (!flatMap) setFlat(true);
+        if (Focus.kind !== 'lots') Focus.set('lots', true);
+        writeHash();
+      });
+    } else if (prev === 'assessor' && v !== 'assessor' && before) {
+      const b = before; before = null;
+      setTimeout(() => {
+        if (basemapFlavor !== b.flavor) setFlavor(b.flavor);
+        for (const m of ['muni', 'bike']) if (b[m] && b[m] !== 'off' && overlayMode[m] === 'off') setOverlay(m, b[m], false);
+        if (basemapHide.pois !== b.pois) { basemapHide.pois = b.pois; applyBasemap(); }
+        if (flatMap !== b.flat) setFlat(b.flat);
+        if (Focus.kind === 'lots' && b.focus !== 'lots') Focus.set(b.focus || null, true);
+        writeHash();
+      });
+    }
+  }
+  return { change };
+})();
 /* ---------- Focus: which things on the map take clicks and hover ---------- */
 const Focus = (() => {
   let kind = null, autoLots = false;
@@ -7297,6 +7331,10 @@ const CardLots = (() => {
     if (on && !wasOn && lg) { if (!lg.open) { KeyAuto.quiet(() => { lg.open = true; }); lg.classList.add('lots-only'); } }
     if (!on && lg) lg.classList.remove('lots-only');
     wasOn = on; KeyAuto.fit();
+    // the folded key's bar: the field's colors, rows that are filtered out faded
+    const strip = $('lg-strip'), k = shownBy();
+    strip.hidden = !on;
+    if (on) strip.innerHTML = legendRows(k).filter(r => r[2] !== -1).map(([c, l, i]) => `<i style="background:${c}" class="${rowOff(k, i) ? 'off' : ''}" title="${esc(l)}"></i>`).join('');
     const pop = $('lots-pop');
     if (!pop.hidden) pop.querySelectorAll('input[name="lots-by"]').forEach(i => { i.checked = i.value === shownBy(); });
   }
@@ -7442,7 +7480,9 @@ const CardLots = (() => {
       for (const id of ['bp-lot-sel', 'bp-lot-sel-case']) if (map.getLayer(id)) map.setFilter(id, ['==', ['get', 'mapblklot'], lot || '']);
     }
     function openLot(lot, props, ll) {
-      select(lot); pinLL = ll; goBtn();
+      select(lot); pinLL = ll;
+      if (PHONE && !pinned) { pinned = true; pinEl.hidden = false; syncMenu(); }   // v167: phones pin by default
+      goBtn(); placePin();
       if (pinned) { pinBody.innerHTML = wait; LotRec.html(lot, props).then(h => { if (selLot === lot) { pinBody.innerHTML = h; pinTitle(); } }); return; }
       pop.setLngLat(ll).setHTML(wait).addTo(map);
       LotRec.html(lot, props).then(h => { if (pop.isOpen() && selLot === lot) pop.setHTML(h); });
@@ -7450,11 +7490,22 @@ const CardLots = (() => {
     pop.on('close', () => { if (!pinned) select(null); });
     function pin() {
       const rec = pop.getElement() && pop.getElement().querySelector('.lotrec'); if (!rec) return;
-      pinned = true; pinBody.innerHTML = rec.outerHTML; pinEl.hidden = false; pop.remove(); pinTitle(); syncMenu(); goBtn();
+      pinned = true; pinBody.innerHTML = rec.outerHTML; pinEl.hidden = false; pop.remove(); pinTitle(); syncMenu(); goBtn(); placePin();
     }
     // the record's address goes up into the bar, beside the pin
     function pinTitle() { const a = pinBody.querySelector('.lot-addr'); $('lot-pin-title').textContent = a ? a.textContent : ''; }
     function unpin() { pinned = false; pinEl.hidden = true; pinBody.innerHTML = ''; select(null); syncMenu(); }
+    // phones: the pinned record sits above the map key's bar (and above the open key, if there's room)
+    function placePin() {
+      if (!PHONE || pinEl.hidden) { pinEl.style.bottom = ''; pinEl.style.maxHeight = ''; return; }
+      const k = $('legend'), wrap = pinEl.offsetParent; if (!k || !wrap) return;
+      const wb = wrap.getBoundingClientRect(), room = () => k.getBoundingClientRect().top - wb.top - 70;
+      if (k.open && room() < 180) KeyAuto.quiet(() => { k.open = false; });
+      pinEl.style.bottom = Math.round(wb.bottom - k.getBoundingClientRect().top + 8) + 'px';
+      pinEl.style.maxHeight = Math.max(160, room()) + 'px';
+    }
+    $('legend').addEventListener('toggle', () => requestAnimationFrame(placePin));
+    addEventListener('resize', placePin);
     pinEl.querySelector('.x').addEventListener('click', unpin);
     // panned away from the pinned lot: a button brings it back
     function goBtn() { $('lot-pin-go').hidden = !(pinned && pinLL && !map.getBounds().contains(pinLL)); }
@@ -7484,7 +7535,7 @@ const CardLots = (() => {
       const ll = new maplibregl.LngLat(+m[2], +m[3]);
       setTimeout(() => {
         map.jumpTo({ center: ll, zoom: Math.max(map.getZoom(), 17) });
-        map.once('idle', () => { pinned = true; pinEl.hidden = false; openLot(m[1], {}, ll); syncMenu(); });
+        map.once('idle', () => { pinned = true; pinEl.hidden = false; openLot(m[1], {}, ll); syncMenu(); placePin(); });
       }, 900);
     };
     // counts follow the view; too far out, the tiles leave lots out, so say so once
@@ -12901,7 +12952,9 @@ function setOverlay(k, v, write = true) {
   const ok = k === 'contours' || k === 'hillshade' ? ['off', 'on'] : OVERLAYS[k] && OVERLAYS[k].modes ? OVERLAYS[k].modes.map(m => m[0]) : ['off', 'close', 'always'];
   if (k === 'landuse' && v === 'on') v = 'landuse';         // links from v32
   if (!ok.includes(v)) return;
+  const prevMode = overlayMode[k];
   overlayMode[k] = v;
+  if (k === 'landuse' && prevMode !== v) LotsMode.change(prevMode, v);
   document.querySelectorAll(`[data-lyr="${k}"] .lseg button`).forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v));
   // the map key's box follows
   const kb = document.querySelector(`[data-lg-lyr="${k}"]`); if (kb) kb.checked = v !== 'off';
