@@ -2,6 +2,16 @@
 
 All changes are in `index.html` unless noted. `data/streets.json` and `scripts/build_data.py` are unchanged since v1.
 
+## v168
+
+- **The folded Map key shows the spread:** the lowest and highest values of the lots shown sit at either end of the color bar, with marks for the median (solid) and mean (dotted). Its tooltip gives all four and how many lots.
+- **"Color these lots by:"** once you filter the field the lots are colored by, a row of suggestions (Assessed value, Year built, Last sale, Units, Land value per sq ft, Land use) offers the next field to color them by, one tap each.
+- **Lots in the Table:** a **Lots** source:
+  - **Your streets' lots:** shown while a card's Land use section colors them.
+  - **Filtered lots in view:** with Parcels → Assessor, once a filter is on and up to 2,000 lots pass it. Past that, the menu says how many and to filter or zoom in.
+  - **Columns:** address, lot, kind, year built, units, stories, condos, building and lot sq ft, assessed, land and building value, land per sq ft and last sale. Sortable, with CSV like the other tables.
+  - **Rows:** hovering one outlines the lot; clicking one opens its record.
+
 ## v167
 
 - **Lots mode sets up the map:** Layers → Parcels → **Assessor** switches to the white basemap and turns off Muni, bike lanes, the basemap's places and 3D. It also turns on Focus on lots, so taps go to lots, not streets. Turning Assessor off puts back what was there. A card's lots (from its Land use section) leave the map as it is.

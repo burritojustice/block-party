@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build: v167 -->
+<!-- build: v168 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -884,7 +884,12 @@ li.seg[tabindex]:focus-visible { outline: 3px solid #1C7ED6; outline-offset: 2px
 #lot-pin .lot-addr { display: none; } #lot-pin-go { display: block; margin: 2px 0 6px; }
 #legend.lots-only > ul > li:not(#lg-lots) { display: none !important; }
 #lg-strip { display: inline-flex; vertical-align: middle; margin-left: 8px; height: 10px; border-radius: 3px; overflow: hidden; border: 1px solid rgba(30,35,64,.25); }
-#lg-strip[hidden] { display: none; } #lg-strip i { display: block; width: 9px; height: 100%; } #lg-strip i.off { opacity: .2; } #legend[open] #lg-strip { display: none; }
+#lg-strip[hidden] { display: none; } #lg-strip { border: 0; overflow: visible; align-items: center; gap: 5px; height: auto; font-size: 11px; color: #6B6F80; font-variant-numeric: tabular-nums; font-weight: 400; }
+#lg-strip .bar { position: relative; display: inline-flex; height: 10px; border: 1px solid rgba(30,35,64,.25); border-radius: 3px; }
+#lg-strip .mk { position: absolute; top: -3px; bottom: -3px; width: 0; border-left: 2px solid #1E2340; } #lg-strip .mk.mean { border-left: 2px dotted #1E2340; }
+.lots-next { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 0 0 6px; padding: 5px 6px; background: #FFF6D6; border-radius: 8px; font-size: 11.5px; }
+.lots-next span { color: #6B5A1E; margin-right: 2px; } .lots-next button { border: 1px solid #E0C766; background: #fff; border-radius: 999px; font: inherit; padding: 1px 8px; cursor: pointer; }
+#lg-strip i { display: block; width: 9px; height: 100%; } #lg-strip i.off { opacity: .2; } #legend[open] #lg-strip { display: none; }
 .lg-lots { display: block !important; } .lg-lots[hidden] { display: none !important; }
 #legend { overflow: auto; overscroll-behavior: contain; } #legend > summary { position: sticky; top: -8px; background: rgba(255,255,255,.97); z-index: 1; } .lg-lots .lots-key-head { display: flex; gap: 6px; align-items: center; margin-bottom: 4px; }
 .lg-lots select { flex: 1; min-width: 0; font: inherit; font-weight: 600; border: 1px solid #D5D2CA; border-radius: 8px; padding: 2px 4px; background: #fff; }
@@ -1583,7 +1588,7 @@ window.GoogleDrive = (() => {
 
 </script>
 <script>
-const _BUILD_VERSION = 'v167';
+const _BUILD_VERSION = 'v168';
 // airmapper-lib (burritojustice/airmapper-lib), shared with Airmapper: how a row picks its shape, CNNs or
 // lat / lon (geometryOf), and the switch from dots to shapes by zoom (autoZoom). Pinned to a commit, with
 // the same commit in vendor/airmapper-lib.js for when jsDelivr can't be reached.
@@ -1874,7 +1879,7 @@ const I18N = {
     lotHox: 'Whether owners live there (the homeowner\'s exemption) is only shown as a share for whole blocks and areas, never for one place.',
     lotsBtn: 'Lots', lotsOffTitle: 'Stop coloring lots', lotsGrpLu: 'Planning, 2023', lotsGrpA: 'Assessor\'s roll', lotsLegendLu: 'Colors as in the card\'s Land use and Zoning lists.',
     lotsUnder: 'under {v}', lotsOver: '{v} and up', lotsBefore: 'before {v}', lotsSince: '{v} on', lotPin: 'Pin', lotPinTitle: 'Keep this record at the side; a click on another lot shows it there', lotPinHint: 'Pinned. A click on another lot shows it here.', lotUnpin: 'Unpin',
-    lotsKeyShow: 'Key', lotsFilterBy: '＋ Filter by…', lotsFilterOf: 'Filter: {f}', lotsFilterDone: 'Done', lotsChipEdit: 'Change this filter', lotsChipClear: 'Clear this filter', lotsChipN: '{n} of {of}', lotsCountFiltered: 'filtered', lotsLuNeedsBuild: 'Land use and zoning filters need the next Assessor build (sf-blocks #244).', lotCopyUrl: 'Copy URL', lotUrlCopied: 'Link to this lot copied', lotsCondoShort: 'units', lotsColorBy: 'Color lots by', lotsShowOnly: 'Only lots', lotsShowAll: 'Everything', lotCopyData: 'Copy data', lotCsv: 'CSV', lotCopied: 'Copied {n} rows (a lot and year each)', lotUnit1: '1 unit', lotStory1: '1 story', lotsZoomIn: 'Zoom in to see lots colored by the Assessor\'s roll (zoom 14 and closer)', lotsCountView: 'Counts: lots in view', lotsCountCards: 'Counts: your streets\' lots', lotPinGo: '◎ Back to the lot', lotPinFull: 'Full screen', lotsKeyHide: 'Hide the key', lotTipBuilt: 'Built', lotTipSold: 'Last sale', lotTipNoSale: 'none on record', lotsYb1900: '1900 (often for "old")',
+    lotsKeyShow: 'Key', lotsMedian: 'Median {v}', lotsMean: 'Mean {v}', lotsStripTitle: '{n} lots: {min} to {max}, median {med}, mean {mean}', lotsNextHint: 'Color these lots by:', lotsFilterBy: '＋ Filter by…', lotsFilterOf: 'Filter: {f}', lotsFilterDone: 'Done', lotsChipEdit: 'Change this filter', lotsChipClear: 'Clear this filter', lotsChipN: '{n} of {of}', lotsCountFiltered: 'filtered', lotsLuNeedsBuild: 'Land use and zoning filters need the next Assessor build (sf-blocks #244).', lotCopyUrl: 'Copy URL', lotUrlCopied: 'Link to this lot copied', lotsCondoShort: 'units', lotsColorBy: 'Color lots by', lotsShowOnly: 'Only lots', lotsShowAll: 'Everything', lotCopyData: 'Copy data', lotCsv: 'CSV', lotCopied: 'Copied {n} rows (a lot and year each)', lotUnit1: '1 unit', lotStory1: '1 story', lotsZoomIn: 'Zoom in to see lots colored by the Assessor\'s roll (zoom 14 and closer)', lotsCountView: 'Counts: lots in view', lotsCountCards: 'Counts: your streets\' lots', lotPinGo: '◎ Back to the lot', lotPinFull: 'Full screen', lotsKeyHide: 'Hide the key', lotTipBuilt: 'Built', lotTipSold: 'Last sale', lotTipNoSale: 'none on record', lotsYb1900: '1900 (often for "old")',
     lotsNoData: 'no data', lotsNoSale: 'no sale on record', lotsOther: 'other',
     lp_landuse: 'Land use', lp_zoning: 'Zoning', lp_value: 'Assessed value', lp_land: 'Land value', lp_impr: 'Building value', lp_lpsf: 'Land value per sq ft', lp_yb: 'Year built',
     lp_sold: 'Last sale', lp_units: 'Units', lp_stories: 'Stories', lp_bldg: 'Building sq ft', lp_n: 'Condos on the lot', lp_cls: 'Kind of property', lp_use: 'Use',
@@ -2014,7 +2019,7 @@ const I18N = {
     saveFailed: 'Couldn’t save: {why}', saveAtStep: 'Saving to Airtable: {i} of {n}', saveAtDone: 'Saved {n} records to Airtable.', atSaveNoTable: 'Pick a table to save to.',
     censusShowBlocks: 'Show the census blocks and corners',
     tableBtn: 'Table', tableGrip: 'Drag to resize', tableSearch: 'Search rows', tableAllCols: 'All columns', tableClose: 'Close the table',
-    tableStreets: 'Your streets and intersections ({n})', tableFile: '{name} ({n})', tableCount: '{n} rows', tableCountOf: '{n} of {total} rows',
+    tableStreets: 'Your streets and intersections ({n})', tableLots: 'Lots ({n})', tableLotsMany: 'Lots: {n} in view, filter or zoom in to list them', tableLotGo: 'Open this lot\'s record', tableFile: '{name} ({n})', tableCount: '{n} rows', tableCountOf: '{n} of {total} rows',
     tableSort: 'Sort by this column (click again to reverse)', tableCheckAll: 'Check all', tableCheck: 'Check', tableCard: 'Card',
     tableMore: 'Showing the first {n}. Search to narrow them down.', tableEmpty: 'No streets yet. Look one up, or tap streets on the map.',
     tableEmptyFile: 'No rows in this file.',
@@ -7272,15 +7277,33 @@ const CardLots = (() => {
       const p = prop(k), m = c[k] = {};
       for (const A of seen.values()) if (passes(A, k)) { const i = bucketOf(p, A); m[i] = (m[i] || 0) + 1; }
     }
-    const sig = JSON.stringify(c); if (sig === countSig) return;
-    countSig = sig; counts = c; syncMenu(); updateLanduseLegend();
+    // v168: the spread of the field the lots are colored by, among the lots shown: min, max, median, mean
+    const k0 = shownBy(), p0 = prop(k0);
+    stats = null;
+    if (p0 && p0.breaks) {
+      const vs = [];
+      for (const A of seen.values()) if (passes(A)) { const v = rawOf(p0, A); if (typeof v === 'number') vs.push(v); }
+      if (vs.length) { vs.sort((a, b) => a - b); stats = { k: k0, min: vs[0], max: vs[vs.length - 1], median: vs[vs.length >> 1], mean: vs.reduce((a, b) => a + b, 0) / vs.length, n: vs.length }; }
+    }
+    lastSeen = seen;
+    const sig = JSON.stringify(c) + JSON.stringify(stats); if (sig === countSig) return;
+    countSig = sig; counts = c; syncMenu(); updateLanduseLegend(); try { Table.refresh(); } catch (e) { }
+  }
+  let stats = null, lastSeen = new Map();
+  const rawOf = (p, A) => p.k === 'value' ? (typeof A.land === 'number' || typeof A.impr === 'number' ? (+A.land || 0) + (+A.impr || 0) : null) : A[p.k];
+  // where a value sits along the folded key's bar (equal-width steps; within a step, by its share of the step)
+  function barPos(p, v, st) {
+    const b = p.breaks; let i = 0; while (i < b.length && v >= b[i]) i++;
+    const lo = i === 0 ? Math.min(st.min, b[0]) : b[i - 1], hi = i === b.length ? Math.max(st.max, b[b.length - 1]) : b[i];
+    const f = hi > lo ? Math.min(1, Math.max(0, (v - lo) / (hi - lo))) : 0.5;
+    return (i + f) / (b.length + 1) * 100;
   }
   const countOf = (i, k = shownBy()) => counts[k] && counts[k][i] ? counts[k][i].toLocaleString() : '';
   const rowOff = (k, i) => !!picks[k] && !picks[k].has(i);
   // Land use and Zoning filters on the Assessor's lots need those fields in its tiles (sf-blocks #244)
   const luReady = () => aHasLu !== false;
   // v163: the key sits at the lower right of the map, or at the foot of a pinned record; ▴ folds it
-  let pinned = false, wasOn = false, fromHashFn = null;
+  let pinned = false, wasOn = false, fromHashFn = null, openAtFn = null, selectFn = null;
   // v164: the key is a Lots section at the top of the map key: a menu to pick the field (handy once a filter leaves
   // one color), the rows with counts, and "Only lots" / "Everything" (the map key's in-between view)
   function rowsHTML(k, filterOnly) {
@@ -7302,7 +7325,10 @@ const CardLots = (() => {
     const notP = q => q.k !== p.k;
     const add = `<select id="lots-filter-by" aria-label="${esc(t('lotsFilterBy'))}"><option value="">${esc(t('lotsFilterBy'))}</option><optgroup label="${esc(t('lotsGrpLu'))}">${opts('lu', fField, notP)}</optgroup><optgroup label="${esc(t('lotsGrpA'))}">${opts('a', fField, notP)}</optgroup></select>`;
     const fBlock = fField && fField !== p.k ? `<div class="lots-filter"><div class="lots-filter-head">${esc(t('lotsFilterOf', { f: t('lp_' + fField) }))} <button type="button" class="lots-only-btn" data-filter-done>${esc(t('lotsFilterDone'))}</button></div>${rowsHTML(fField, true)}</div>` : '';
-    return `${head}${chips ? `<div class="lot-chips">${chips}</div>` : ''}${rowsHTML(p.k)}<div class="lots-add">${add}</div>${fBlock}<div class="lots-key-foot">${esc(t(active ? 'lotsCountCards' : 'lotsCountView'))}${filters().length ? ' · ' + esc(t('lotsCountFiltered')) : ''}</div>`;
+    // v168: once the colored field is filtered, its colors say little: offer the next field to color by
+    const sugg = picks[p.k] ? ['value', 'yb', 'sold', 'units', 'lpsf', 'landuse'].filter(k => k !== p.k && !picks[k] && (prop(k).grp === 'a' || active || asr())).slice(0, 4) : [];
+    const next = sugg.length ? `<div class="lots-next"><span>${esc(t('lotsNextHint'))}</span>${sugg.map(k => `<button type="button" data-colorby="${k}">${esc(t('lp_' + k))}</button>`).join('')}</div>` : '';
+    return `${head}${chips ? `<div class="lot-chips">${chips}</div>` : ''}${next}${rowsHTML(p.k)}<div class="lots-add">${add}</div>${fBlock}<div class="lots-key-foot">${esc(t(active ? 'lotsCountCards' : 'lotsCountView'))}${filters().length ? ' · ' + esc(t('lotsCountFiltered')) : ''}</div>`;
   }
   function legendRows(k) {
     if (k === 'landuse') return LANDUSE.map(([u, c], i) => [c, landuseName(u), i]).concat([[LOT_NONE, t('lotsNoData'), -1]]);
@@ -7332,9 +7358,15 @@ const CardLots = (() => {
     if (!on && lg) lg.classList.remove('lots-only');
     wasOn = on; KeyAuto.fit();
     // the folded key's bar: the field's colors, rows that are filtered out faded
-    const strip = $('lg-strip'), k = shownBy();
+    const strip = $('lg-strip'), k = shownBy(), pk = prop(k);
     strip.hidden = !on;
-    if (on) strip.innerHTML = legendRows(k).filter(r => r[2] !== -1).map(([c, l, i]) => `<i style="background:${c}" class="${rowOff(k, i) ? 'off' : ''}" title="${esc(l)}"></i>`).join('');
+    if (on) {
+      const st = stats && stats.k === k ? stats : null, f = v => pk.money ? lotMoney(v) : pk.year ? String(Math.round(v)) : Math.round(v).toLocaleString();
+      const bar = legendRows(k).filter(r => r[2] !== -1).map(([c, l, i]) => `<i style="background:${c}" class="${rowOff(k, i) ? 'off' : ''}" title="${esc(l)}"></i>`).join('');
+      const marks = st ? `<b class="mk med" style="left:${barPos(pk, st.median, st).toFixed(1)}%" title="${esc(t('lotsMedian', { v: f(st.median) }))}"></b><b class="mk mean" style="left:${barPos(pk, st.mean, st).toFixed(1)}%" title="${esc(t('lotsMean', { v: f(st.mean) }))}"></b>` : '';
+      strip.innerHTML = (st ? `<span class="lo">${esc(f(st.min))}</span>` : '') + `<span class="bar">${bar}${marks}</span>` + (st ? `<span class="hi">${esc(f(st.max))}</span>` : '');
+      strip.title = st ? t('lotsStripTitle', { min: f(st.min), med: f(st.median), mean: f(st.mean), max: f(st.max), n: st.n.toLocaleString() }) : '';
+    }
     const pop = $('lots-pop');
     if (!pop.hidden) pop.querySelectorAll('input[name="lots-by"]').forEach(i => { i.checked = i.value === shownBy(); });
   }
@@ -7488,6 +7520,8 @@ const CardLots = (() => {
       LotRec.html(lot, props).then(h => { if (pop.isOpen() && selLot === lot) pop.setHTML(h); });
     }
     pop.on('close', () => { if (!pinned) select(null); });
+    openAtFn = (lot, ll) => { if (ll) map.easeTo({ center: ll, zoom: Math.max(map.getZoom(), 17), duration: reducedMotion() ? 0 : 500 }); openLot(lot, {}, ll ? new maplibregl.LngLat(ll[0], ll[1]) : map.getCenter()); };
+    selectFn = lot => select(lot || (pinned || pop.isOpen() ? selLot : null));
     function pin() {
       const rec = pop.getElement() && pop.getElement().querySelector('.lotrec'); if (!rec) return;
       pinned = true; pinBody.innerHTML = rec.outerHTML; pinEl.hidden = false; pop.remove(); pinTitle(); syncMenu(); goBtn(); placePin();
@@ -7576,6 +7610,7 @@ const CardLots = (() => {
       const q = sel => e.target.closest(sel);
       if (q('[data-lots-only]')) { $('legend').classList.toggle('lots-only'); syncMenu(); return; }
       if (q('[data-filter-done]')) { fField = null; syncMenu(); return; }
+      if (q('[data-colorby]')) { setBy(q('[data-colorby]').dataset.colorby); return; }
       if (q('[data-chip-x]')) { const k = q('[data-chip-x]').dataset.chipX; if (fField === k) fField = null; clearPick(k); return; }
       if (q('[data-chip-go]')) { const k = q('[data-chip-go]').dataset.chipGo; fField = k === shownBy() ? null : k; countSig = ''; syncMenu(); recount(); return; }
       const b = q('[data-lots-i]'); if (b) pick(+b.dataset.lotsI, b.dataset.lotsK);
@@ -7587,7 +7622,32 @@ const CardLots = (() => {
     $('lg-landuse-table').addEventListener('click', e => { const tr = e.target.closest('[data-lots-i]'); if (tr && asr()) pick(+tr.dataset.lotsI); });
     document.addEventListener('click', e => { if (!mp.hidden && !e.target.closest('#lots-wrap')) { mp.hidden = true; btn.setAttribute('aria-expanded', 'false'); } });
   }
-  return { toggle, sync, refresh, wire, off, setBy, legendRows, pick, rowOff, countOf, recount, labelsOn, fromHash: h => fromHashFn && fromHashFn(h), get active() { return active; }, get by() { return by; }, get aBy() { return aBy; }, get ids() { return ids; } };
+  // v168: the Table's Lots: the checked streets' lots (a card's lots), or with Parcels → Assessor and a filter, the lots
+  // in view that pass it (up to TABLE_MAX). Rows from the Assessor's tiles, addresses from the parcels tiles.
+  const TABLE_MAX = 2000;
+  function tableLots() {
+    if (!has()) return null;
+    let list;
+    if (active) {
+      const want = new Set(ids), got = new Map();
+      for (const f of map.querySourceFeatures('lyr-assessor', { sourceLayer: 'lots' })) if (want.has(f.properties.mapblklot) && !got.has(f.properties.mapblklot)) got.set(f.properties.mapblklot, f);
+      for (const [m, A] of lastSeen) if (want.has(m) && !got.has(m)) got.set(m, { properties: A });
+      list = [...got.values()];
+    } else if (asr() && filters().length) {
+      list = map.queryRenderedFeatures({ layers: ['bp-lyr-assessor-fill'] }).filter(f => passes(f.properties));
+      const u = new Map(); for (const f of list) if (!u.has(f.properties.mapblklot)) u.set(f.properties.mapblklot, f); list = [...u.values()];
+      if (list.length > TABLE_MAX) return { tooMany: list.length };
+    } else return null;
+    const addr = new Map();
+    for (const f of map.querySourceFeatures('lyr-landuse', { sourceLayer: 'parcels' })) if (!addr.has(f.properties.mapblklot)) addr.set(f.properties.mapblklot, parcelAddress(f.properties));
+    const mid = f => { try { const g = f.geometry, ring = g.type === 'Polygon' ? g.coordinates[0] : g.coordinates[0][0]; return ring.reduce((a, q) => [a[0] + q[0] / ring.length, a[1] + q[1] / ring.length], [0, 0]); } catch (e) { return null; } };
+    return { rows: list.map(f => { const A = f.properties, v = rawOf(prop('value'), A);
+      return { key: A.mapblklot, lot: A.mapblklot, ll: f.geometry ? mid(f) : null, cells: { lot: A.mapblklot, address: addr.get(A.mapblklot) || '', kind: lotClass(A.cls), use: lotUse(A.use),
+        year_built: A.yb ?? '', units: A.units ?? '', stories: A.stories ?? '', condos: A.n > 1 ? A.n : '', building_sqft: A.bldg ?? '', lot_sqft: A.lot ?? '',
+        assessed: v ?? '', land: A.land ?? '', building: A.impr ?? '', land_per_sqft: A.lpsf ?? '', last_sale: A.sold ?? '' } }; }) };
+  }
+  return { tableLots, openAt: (lot, ll) => openAtFn && openAtFn(lot, ll), selectLot: lot => selectFn && selectFn(lot),
+    toggle, sync, refresh, wire, off, setBy, legendRows, pick, rowOff, countOf, recount, labelsOn, fromHash: h => fromHashFn && fromHashFn(h), get active() { return active; }, get by() { return by; }, get aBy() { return aBy; }, get ids() { return ids; } };
 })();
 const LotRec = (() => {
   const files = new Map();
@@ -10331,6 +10391,11 @@ const Table = (() => {
       return { cols, rows: recs.map(({ s, r }) => ({ key: s.cnn, s, cells: r })) };
     }
     if (src === 'nearby') return NearbyView.tableRows();
+    if (src === 'lots') {
+      const L = CardLots.tableLots(); if (!L || !L.rows) return { cols: [], rows: [] };
+      const cols = ['address', 'lot', 'kind', 'year_built', 'units', 'stories', 'condos', 'building_sqft', 'lot_sqft', 'assessed', 'land', 'building', 'land_per_sqft', 'last_sale', ...(allCols ? ['use'] : [])];
+      return { cols, rows: L.rows };
+    }
     if (src === 'picks') {
       const { set, names } = SelAreas.picks();
       const rows = names.map(n => ({ key: n, pick: n, cells: { name: n, ...(Areas.props(set, n) || {}) } }));
@@ -10345,8 +10410,10 @@ const Table = (() => {
   function fillSources() {
     const sel = $('tbl-src'), files = Drops.files();
     const pk = SelAreas.picks();
-    if (src === 'nearby' ? !NearbyView.has() : src === 'picks' ? !pk.names.length : src !== 'streets' && !fileOf(src)) src = 'streets';
+    const L = CardLots.tableLots();
+    if (src === 'nearby' ? !NearbyView.has() : src === 'picks' ? !pk.names.length : src === 'lots' ? !(L && L.rows) : src !== 'streets' && !fileOf(src)) src = 'streets';
     sel.innerHTML = [...(NearbyView.has() ? [`<option value="nearby">${esc(NearbyView.label())}</option>`] : []), `<option value="streets">${esc(t('tableStreets', { n: state.results.length }))}</option>`,
+      ...(L && L.rows ? [`<option value="lots">${esc(t('tableLots', { n: L.rows.length.toLocaleString() }))}</option>`] : L && L.tooMany ? [`<option value="" disabled>${esc(t('tableLotsMany', { n: L.tooMany.toLocaleString() }))}</option>`] : []),
       ...(pk.names.length ? [`<option value="picks">${esc(t('tablePicks', { set: Areas.conf(pk.set).title || '', n: pk.names.length }))}</option>`] : []),
       ...files.map(f => `<option value="f${f.id}">${esc(t('tableFile', { name: f.name, n: f.feats.length.toLocaleString() }))}</option>`)].join('');
     sel.value = src;
@@ -10375,7 +10442,7 @@ const Table = (() => {
     const cell = (r, c) => { const v = r.cells[c]; const s = v == null ? '' : typeof v === 'object' ? JSON.stringify(v) : String(v);
       if (c === 'street_view' && /^https:/.test(s)) return `<td><a href="${esc(s)}" target="_blank" rel="noopener" class="sv-link">${esc(t('streetViewShort'))}</a></td>`;
       return `<td class="${numCol.has(c) ? 'tbl-num' : ''}" title="${esc(s.length > 30 ? s : '')}">${esc(s)}</td>`; };
-    const lead = r => r.nb ? `<td><button type="button" class="tbl-card" data-nb-open="${esc(r.key)}" aria-expanded="${opened.has(r.key)}">${opened.has(r.key) ? '▾' : '▸'}</button></td>` : r.pick != null ? `<td><button type="button" class="tbl-card" data-tbl-unpick="${esc(r.pick)}" title="${esc(t('pickDrop', { n: r.pick }))}">×</button></td>` : isStreets ? `<td><input type="checkbox" data-tbl-check="${r.key}" ${state.checked.has(r.key) ? 'checked' : ''} aria-label="${esc(t('tableCheck'))}"></td>`
+    const lead = r => r.lot ? `<td><button type="button" class="tbl-card" title="${esc(t('tableLotGo'))}">◎</button></td>` : r.nb ? `<td><button type="button" class="tbl-card" data-nb-open="${esc(r.key)}" aria-expanded="${opened.has(r.key)}">${opened.has(r.key) ? '▾' : '▸'}</button></td>` : r.pick != null ? `<td><button type="button" class="tbl-card" data-tbl-unpick="${esc(r.pick)}" title="${esc(t('pickDrop', { n: r.pick }))}">×</button></td>` : isStreets ? `<td><input type="checkbox" data-tbl-check="${r.key}" ${state.checked.has(r.key) ? 'checked' : ''} aria-label="${esc(t('tableCheck'))}"></td>`
       : `<td><button type="button" class="tbl-card" data-tbl-card="${r.i}" aria-pressed="${Drops.cards.has ? !!Drops.cards.has(r.f.id, r.i) : false}">${esc(t('tableCard'))}</button></td>`;
     const body = shown.map((r, n) => `<tr data-tbl-row="${n}" ${r.pick != null ? `data-pick-row="${esc(r.pick)}"` : ''} ${r.nb ? `data-nb-row="${esc(r.key)}"${r.ll ? ` data-nb-ll="${r.ll.join(',')}"` : ''}` : ''} class="${isStreets && state.checked.has(r.key) ? 'is-checked' : ''}">${lead(r)}${cols.map(c => cell(r, c)).join('')}</tr>`
       + (r.nb && opened.has(r.key) ? NearbyView.subRowsHTML(r.nb, cols.length) : '')).join('')
@@ -10391,6 +10458,7 @@ const Table = (() => {
     if (r.nb) { opened.add(r.key); NearbyView.focusRow(r.key); refresh(); return; }
     if (r.pick != null) { SelAreas.goPick(r.pick); flash(document.querySelector(`#seg-list li[data-blk="${CSS.escape(r.pick)}"]`)); return; }
     if (r.s) { goToCard(r.s); jumpToCard(r.s.cnn); return; }
+    if (r.lot) { CardLots.openAt(r.lot, r.ll); return; }
     // a file's row: put it on its card (the block or intersection it's at) and go there
     if (!Drops.cards.has(r.f.id, r.i)) Drops.cards.toggle(r.f.id, r.i);
     const c = Drops.cards.spot(r.f.id, r.i);
@@ -10437,6 +10505,7 @@ const Table = (() => {
     tb.addEventListener('mouseover', e => {
       const tr = e.target.closest('tr[data-tbl-row]'); const r = tr && shown[+tr.dataset.tblRow];
       if (r && r.s && !isInt(r.s)) previewSegs([r.s]);
+      if (src === 'lots') CardLots.selectLot(r && r.lot);
       if (r && r.pick != null) SelAreas.hoverArea(r.pick);
     });
     tb.addEventListener('mouseleave', () => { previewSegs([]); SelAreas.hoverArea(null); });
