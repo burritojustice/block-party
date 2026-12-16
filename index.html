@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build: v170 -->
+<!-- build: v171 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -898,6 +898,13 @@ li.seg[tabindex]:focus-visible { outline: 3px solid #1C7ED6; outline-offset: 2px
 #legend.lots-sum:not([open]) > summary::before { content: '▶'; font-size: 10px; color: #1E2340; }
 #legend.lots-sum:not([open]) #lg-strip { flex-basis: 100%; margin-left: 0; }
 #legend[open] .lg-lotsum, #legend[open] .lg-lotsum-f { display: none; }
+#legend[open].lots-sum > summary { display: flex; align-items: center; gap: 6px; } #legend[open].lots-sum > summary::before { content: '▼'; font-size: 10px; }
+.lg-lotseg { margin-left: auto; } #legend:not([open]) .lg-lotseg, #legend:not(.lots-sum) .lg-lotseg { display: none; }
+.lg-lotseg .lots-seg { margin-left: 0; font-weight: 400; }
+#legend.lots-sum .legend-hint { display: none; }
+/* v171: the Lots key keeps a set width; the field menus and the basemap row (which wraps) would otherwise stretch it to the most */
+#legend.lots-sum[open] { width: min(272px, calc(100% - 24px)); box-sizing: border-box; }
+.lg-lots select { contain: inline-size; }
 .lg-lotsum b { font-weight: 600; } .lg-lotsum-f { flex-basis: 100%; font-size: 11px; color: #6B6F80; font-weight: 400; }
 .lots-next span { color: #6B5A1E; margin-right: 2px; } .lots-next button { border: 1px solid #E0C766; background: #fff; border-radius: 999px; font: inherit; padding: 1px 8px; cursor: pointer; }
 #lg-strip i { display: block; width: 9px; height: 100%; } #lg-strip i.off { opacity: .2; } #legend[open] #lg-strip { display: none; }
@@ -1217,7 +1224,7 @@ body.site-picker .apply-skip { display: block; margin: 8px 0 2px; font-size: 13p
       <div class="tbl-scroll" id="tbl-scroll"><table class="tbl" id="tbl"></table></div>
     </section>
     <details class="legend" id="legend" open>
-      <summary><span data-i18n="legend" class="lg-title">Map key</span><span id="lg-lotsum" class="lg-lotsum" hidden><b id="lg-lotsum-by"></b></span><span id="lg-strip" hidden></span><span id="lg-lotsum-f" class="lg-lotsum-f" hidden></span></summary>
+      <summary><span data-i18n="legend" class="lg-title">Map key</span><span id="lg-lotseg" class="lg-lotseg"></span><span id="lg-lotsum" class="lg-lotsum" hidden><b id="lg-lotsum-by"></b></span><span id="lg-strip" hidden></span><span id="lg-lotsum-f" class="lg-lotsum-f" hidden></span></summary>
       <ul>
         <li id="lg-lots" class="lg-lots" hidden></li>
         <li><span class="sw"><svg viewBox="0 0 24 12"><line x1="3" y1="6" x2="21" y2="6" stroke="#FFC53D" stroke-width="10" stroke-linecap="round"/><line x1="3" y1="6" x2="21" y2="6" stroke="#FF3D7F" stroke-width="5" stroke-linecap="round"/></svg><svg viewBox="0 0 16 16" class="dot"><circle cx="8" cy="8" r="7.5" fill="#FFC53D"/><circle cx="8" cy="8" r="4.5" fill="#FF3D7F"/><circle cx="8" cy="8" r="1.8" fill="#fff"/></svg></span><span data-i18n="lgChecked">Your blocks / intersections</span></li>
@@ -1601,7 +1608,7 @@ window.GoogleDrive = (() => {
 
 </script>
 <script>
-const _BUILD_VERSION = 'v170';
+const _BUILD_VERSION = 'v171';
 // airmapper-lib (burritojustice/airmapper-lib), shared with Airmapper: how a row picks its shape, CNNs or
 // lat / lon (geometryOf), and the switch from dots to shapes by zoom (autoZoom). Pinned to a commit, with
 // the same commit in vendor/airmapper-lib.js for when jsDelivr can't be reached.
@@ -7347,13 +7354,14 @@ const CardLots = (() => {
     const seg = `<span class="lots-seg" role="group" aria-label="${esc(t('lotsKeyShow'))}"><button type="button" data-lots-only="1" aria-pressed="${only}">${esc(t('lotsShowOnly'))}</button><button type="button" data-lots-only="0" aria-pressed="${!only}">${esc(t('lotsShowAll'))}</button></span>`;
     // v170 (2b): once the colored field is filtered, its colors say little: point at the menu, with an example
     const hint = picks[p.k] ? LOTS_COMMON.find(k => k !== p.k && !picks[k] && (prop(k).grp === 'a' || active || asr())) : null;
-    const head = `<div class="lots-sec">${esc(t('lotsColorBy'))}</div><div class="lots-key-head"><select id="lots-key-by" class="${hint ? 'nudge' : ''}" aria-label="${esc(t('lotsColorBy'))}"><optgroup label="${esc(t('lotsGrpLu'))}">${opts('lu', p.k, () => active || asr())}</optgroup><optgroup label="${esc(t('lotsGrpA'))}">${opts('a', p.k)}</optgroup></select>${seg}</div>`;
+    const head = `<div class="lots-sec">${esc(t('lotsColorBy'))}</div><div class="lots-key-head"><select id="lots-key-by" class="${hint ? 'nudge' : ''}" aria-label="${esc(t('lotsColorBy'))}"><optgroup label="${esc(t('lotsGrpLu'))}">${opts('lu', p.k, () => active || asr())}</optgroup><optgroup label="${esc(t('lotsGrpA'))}">${opts('a', p.k)}</optgroup></select></div>`;
     const next = hint ? `<div class="lots-next">${esc(t('lotsNudge', { f: t('lp_' + hint) }))}</div>` : '';
     const chips = filters().map(([k]) => `<span class="lot-chip${k === fField ? ' on' : ''}"><button type="button" data-chip-go="${k}" title="${esc(t('lotsChipEdit'))}">${esc(t('lp_' + k))}: ${esc(chipText(k))}</button><button type="button" data-chip-x="${k}" aria-label="${esc(t('lotsChipClear'))}" title="${esc(t('lotsChipClear'))}">✕</button></span>`).join('');
     const notP = q => q.k !== p.k;
     const add = `<select id="lots-filter-by" aria-label="${esc(t('lotsFilterBy'))}"><option value="">${esc(t('lotsFilterBy'))}</option><optgroup label="${esc(t('lotsGrpLu'))}">${opts('lu', fField, notP)}</optgroup><optgroup label="${esc(t('lotsGrpA'))}">${opts('a', fField, notP)}</optgroup></select>`;
     const fBlock = fField && fField !== p.k ? `<div class="lots-filter"><div class="lots-filter-head">${esc(t('lotsFilterOf', { f: t('lp_' + fField) }))} <button type="button" class="lots-only-btn" data-filter-done>${esc(t('lotsFilterDone'))}</button></div>${rowsHTML(fField, true)}</div>` : '';
     const fHead = filters().length && lastSeen.size ? t('lotsFiltersN', { n: nShown.toLocaleString(), of: lastSeen.size.toLocaleString() }) : t('lotsFilters');
+    $('lg-lotseg').innerHTML = seg;   // v171: in the key's title row, to keep the key narrow
     return `${head}${next}${rowsHTML(p.k)}<div class="lots-fsec"><div class="lots-sec">${esc(fHead)}</div>${chips ? `<div class="lot-chips">${chips}</div>` : ''}<div class="lots-add">${add}</div>${fBlock}</div><div class="lots-key-foot">${esc(t(active ? 'lotsCountCards' : 'lotsCountView'))}</div>`;
   }
   // v170: the fields people likely reach for most, in order (the example in the nudge)
@@ -7387,7 +7395,7 @@ const CardLots = (() => {
     wasOn = on; KeyAuto.fit();
     // the folded key's bar: the field's colors, rows that are filtered out faded
     const strip = $('lg-strip'), k = shownBy(), pk = prop(k);
-    strip.hidden = !on; $('lg-lotsum').hidden = !on; lg && lg.classList.toggle('lots-sum', on);
+    strip.hidden = !on; $('lg-lotsum').hidden = !on; if (!on) $('lg-lotseg').innerHTML = ''; lg && lg.classList.toggle('lots-sum', on);
     if (on) {
       const st = stats && stats.k === k ? stats : null, f = v => pk.money ? lotMoney(v) : pk.year ? String(Math.round(v)) : Math.round(v).toLocaleString();
       const bar = legendRows(k).filter(r => r[2] !== -1).map(([c, l, i]) => `<i style="background:${c}" class="${rowOff(k, i) ? 'off' : ''}" title="${esc(l)}"></i>`).join('');
@@ -7645,6 +7653,8 @@ const CardLots = (() => {
     // a pick closes the menu, so the key under the button shows
     mp.addEventListener('change', e => { if (e.target.name === 'lots-by') { setBy(e.target.value); mp.hidden = true; btn.setAttribute('aria-expanded', 'false'); syncMenu(); } });
     $('lots-off').addEventListener('click', off);
+    // v171: Only lots / Everything sits in the summary; a click there mustn't fold the key
+    $('lg-lotseg').addEventListener('click', e => { const b = e.target.closest('[data-lots-only]'); if (!b) return; e.preventDefault(); e.stopPropagation(); $('legend').classList.toggle('lots-only', b.dataset.lotsOnly === '1'); syncMenu(); });
     const lgLots = $('lg-lots');
     lgLots.addEventListener('click', e => {
       const q = sel => e.target.closest(sel);

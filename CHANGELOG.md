@@ -2,6 +2,13 @@
 
 All changes are in `index.html` unless noted. `data/streets.json` and `scripts/build_data.py` are unchanged since v1.
 
+## v171
+
+- **A narrower Lots key:**
+  - **Only lots · Everything** moves up to the key's title row, beside "Map key". Clicking it doesn't fold the key.
+  - **The key is set to 272 px while Lots is showing.** Before, the field menus and the basemap row stretched it to the full 330 px.
+  - **"Tap any street or corner to add it"** is left out while Lots is showing.
+
 ## v170
 
 - **The Lots key, reordered:**
