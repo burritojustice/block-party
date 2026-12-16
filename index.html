@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build: v169 -->
+<!-- build: v170 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -887,7 +887,18 @@ li.seg[tabindex]:focus-visible { outline: 3px solid #1C7ED6; outline-offset: 2px
 #lg-strip[hidden] { display: none; } #lg-strip { border: 0; overflow: visible; align-items: center; gap: 5px; height: auto; font-size: 11px; color: #6B6F80; font-variant-numeric: tabular-nums; font-weight: 400; }
 #lg-strip .bar { position: relative; display: inline-flex; height: 10px; border: 1px solid rgba(30,35,64,.25); border-radius: 3px; }
 #lg-strip .mk { position: absolute; top: -3px; bottom: -3px; width: 0; border-left: 2px solid #1E2340; } #lg-strip .mk.mean { border-left: 2px dotted #1E2340; }
-.lots-next { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 0 0 6px; padding: 5px 6px; background: #FFF6D6; border-radius: 8px; font-size: 11.5px; }
+.lots-next { margin: 0 0 6px; padding: 5px 7px; background: #FFF6D6; color: #5B4A10; border-radius: 8px; font-size: 11.5px; line-height: 1.35; }
+#lots-key-by.nudge { outline: 2px solid #E2C200; outline-offset: 1px; }
+.lots-sec { font-size: 10px; letter-spacing: .06em; text-transform: uppercase; color: #6B6F80; margin: 2px 0 3px; }
+.lots-fsec { border-top: 1px solid #E6E3DA; margin-top: 7px; padding-top: 5px; }
+.lots-seg { display: inline-flex; margin-left: auto; border: 1px solid #D5D2CA; border-radius: 999px; overflow: hidden; font-size: 11px; }
+.lots-seg button { border: 0; background: #fff; font: inherit; padding: 1px 7px; cursor: pointer; white-space: nowrap; } .lots-seg button[aria-pressed="true"] { background: #1E2340; color: #fff; }
+#legend.lots-sum:not([open]) > summary { display: flex; flex-wrap: wrap; align-items: center; column-gap: 6px; row-gap: 3px; }
+#legend.lots-sum:not([open]) > summary .lg-title { display: none; }
+#legend.lots-sum:not([open]) > summary::before { content: '▶'; font-size: 10px; color: #1E2340; }
+#legend.lots-sum:not([open]) #lg-strip { flex-basis: 100%; margin-left: 0; }
+#legend[open] .lg-lotsum, #legend[open] .lg-lotsum-f { display: none; }
+.lg-lotsum b { font-weight: 600; } .lg-lotsum-f { flex-basis: 100%; font-size: 11px; color: #6B6F80; font-weight: 400; }
 .lots-next span { color: #6B5A1E; margin-right: 2px; } .lots-next button { border: 1px solid #E0C766; background: #fff; border-radius: 999px; font: inherit; padding: 1px 8px; cursor: pointer; }
 #lg-strip i { display: block; width: 9px; height: 100%; } #lg-strip i.off { opacity: .2; } #legend[open] #lg-strip { display: none; }
 .lg-lots { display: block !important; } .lg-lots[hidden] { display: none !important; }
@@ -1206,7 +1217,7 @@ body.site-picker .apply-skip { display: block; margin: 8px 0 2px; font-size: 13p
       <div class="tbl-scroll" id="tbl-scroll"><table class="tbl" id="tbl"></table></div>
     </section>
     <details class="legend" id="legend" open>
-      <summary><span data-i18n="legend">Map key</span><span id="lg-strip" hidden></span></summary>
+      <summary><span data-i18n="legend" class="lg-title">Map key</span><span id="lg-lotsum" class="lg-lotsum" hidden><b id="lg-lotsum-by"></b></span><span id="lg-strip" hidden></span><span id="lg-lotsum-f" class="lg-lotsum-f" hidden></span></summary>
       <ul>
         <li id="lg-lots" class="lg-lots" hidden></li>
         <li><span class="sw"><svg viewBox="0 0 24 12"><line x1="3" y1="6" x2="21" y2="6" stroke="#FFC53D" stroke-width="10" stroke-linecap="round"/><line x1="3" y1="6" x2="21" y2="6" stroke="#FF3D7F" stroke-width="5" stroke-linecap="round"/></svg><svg viewBox="0 0 16 16" class="dot"><circle cx="8" cy="8" r="7.5" fill="#FFC53D"/><circle cx="8" cy="8" r="4.5" fill="#FF3D7F"/><circle cx="8" cy="8" r="1.8" fill="#fff"/></svg></span><span data-i18n="lgChecked">Your blocks / intersections</span></li>
@@ -1590,7 +1601,7 @@ window.GoogleDrive = (() => {
 
 </script>
 <script>
-const _BUILD_VERSION = 'v169';
+const _BUILD_VERSION = 'v170';
 // airmapper-lib (burritojustice/airmapper-lib), shared with Airmapper: how a row picks its shape, CNNs or
 // lat / lon (geometryOf), and the switch from dots to shapes by zoom (autoZoom). Pinned to a commit, with
 // the same commit in vendor/airmapper-lib.js for when jsDelivr can't be reached.
@@ -1881,7 +1892,7 @@ const I18N = {
     lotHox: 'Whether owners live there (the homeowner\'s exemption) is only shown as a share for whole blocks and areas, never for one place.',
     lotsBtn: 'Lots', lotsOffTitle: 'Stop coloring lots', lotsGrpLu: 'Planning, 2023', lotsGrpA: 'Assessor\'s roll', lotsLegendLu: 'Colors as in the card\'s Land use and Zoning lists.',
     lotsUnder: 'under {v}', lotsOver: '{v} and up', lotsBefore: 'before {v}', lotsSince: '{v} on', lotPin: 'Pin', lotPinTitle: 'Keep this record at the side; a click on another lot shows it there', lotPinHint: 'Pinned. A click on another lot shows it here.', lotUnpin: 'Unpin',
-    lotsKeyShow: 'Key', lotsMedian: 'Median {v}', lotsMean: 'Mean {v}', lotsStripTitle: '{n} lots: {min} to {max}, median {med}, mean {mean}', lotsNextHint: 'Color these lots by:', lotsFilterBy: '＋ Filter by…', lotsFilterOf: 'Filter: {f}', lotsFilterDone: 'Done', lotsChipEdit: 'Change this filter', lotsChipClear: 'Clear this filter', lotsChipN: '{n} of {of}', lotsCountFiltered: 'filtered', lotsLuNeedsBuild: 'Land use and zoning filters need the next Assessor build (sf-blocks #244).', lotCopyUrl: 'Copy URL', lotUrlCopied: 'Link to this lot copied', lotsCondoShort: 'units', lotsColorBy: 'Color lots by', lotsShowOnly: 'Only lots', lotsShowAll: 'Everything', lotCopyData: 'Copy data', lotCsv: 'CSV', lotCopied: 'Copied {n} rows (a lot and year each)', lotUnit1: '1 unit', lotStory1: '1 story', lotsZoomIn: 'Zoom in to see lots colored by the Assessor\'s roll (zoom 14 and closer)', lotsCountView: 'Counts: lots in view', lotsCountCards: 'Counts: your streets\' lots', lotPinGo: '◎ Back to the lot', lotPinFull: 'Full screen', lotsKeyHide: 'Hide the key', lotTipBuilt: 'Built', lotTipSold: 'Last sale', lotTipNoSale: 'none on record', lotsYb1900: '1900 (often for "old")',
+    lotsKeyShow: 'Key', lotsMedian: 'Median {v}', lotsMean: 'Mean {v}', lotsStripTitle: '{n} lots: {min} to {max}, median {med}, mean {mean}', lotsNudge: 'The filter keeps these lots. Pick another field above to color them by, e.g. {f}.', lotsFilters: 'Filters', lotsFiltersN: 'Filters · {n} of {of} lots', lotsColoringBy: 'Coloring by {f}', lotsFilteringBy: 'Filtering by {f}', lotsFilterBy: '＋ Filter by…', lotsFilterOf: 'Filter: {f}', lotsFilterDone: 'Done', lotsChipEdit: 'Change this filter', lotsChipClear: 'Clear this filter', lotsChipN: '{n} of {of}', lotsCountFiltered: 'filtered', lotsLuNeedsBuild: 'Land use and zoning filters need the next Assessor build (sf-blocks #244).', lotCopyUrl: 'Copy URL', lotUrlCopied: 'Link to this lot copied', lotsCondoShort: 'units', lotsColorBy: 'Color lots by', lotsShowOnly: 'Only lots', lotsShowAll: 'Everything', lotCopyData: 'Copy data', lotCsv: 'CSV', lotCopied: 'Copied {n} rows (a lot and year each)', lotUnit1: '1 unit', lotStory1: '1 story', lotsZoomIn: 'Zoom in to see lots colored by the Assessor\'s roll (zoom 14 and closer)', lotsCountView: 'Counts: lots in view', lotsCountCards: 'Counts: your streets\' lots', lotPinGo: '◎ Back to the lot', lotPinFull: 'Full screen', lotsKeyHide: 'Hide the key', lotTipBuilt: 'Built', lotTipSold: 'Last sale', lotTipNoSale: 'none on record', lotsYb1900: '1900 (often for "old")',
     lotsNoData: 'no data', lotsNoSale: 'no sale on record', lotsOther: 'other',
     lp_landuse: 'Land use', lp_zoning: 'Zoning', lp_value: 'Assessed value', lp_land: 'Land value', lp_impr: 'Building value', lp_lpsf: 'Land value per sq ft', lp_yb: 'Year built',
     lp_sold: 'Last sale', lp_units: 'Units', lp_stories: 'Stories', lp_bldg: 'Building sq ft', lp_n: 'Condos on the lot', lp_cls: 'Kind of property', lp_use: 'Use',
@@ -5486,6 +5497,14 @@ function initMap() {
     maxTileCacheSize: 150,   // per source; keeps long sessions from piling up tiles
   });
   Focus.gate(map);
+  // v170: the attribution (i) starts folded; a click opens it
+  // (MapLibre opens it again once the sources' credits arrive, so it's folded each time until someone clicks it)
+  { let touched = false;
+    const fold = () => { const a = document.querySelector('.maplibregl-ctrl-attrib.maplibregl-compact-show'); if (a && !touched) { a.classList.remove('maplibregl-compact-show'); a.removeAttribute('open'); } };
+    const box = map.getContainer();
+    new MutationObserver(fold).observe(box, { subtree: true, attributes: true, attributeFilter: ['class', 'open'] });
+    box.addEventListener('click', e => { if (e.target.closest('.maplibregl-ctrl-attrib-button')) touched = true; }, true);
+    map.once('idle', () => setTimeout(() => { touched = true; }, 4000)); }
   map.addControl(new maplibregl.NavigationControl({ showCompass: true, visualizePitch: true }), 'top-right');
   map.addControl({ onAdd() { const z = $('zoom-read'); z.classList.add('maplibregl-ctrl'); return z; }, onRemove() {} }, 'top-right');
   // full screen and 3D, under the zoom buttons (wired up in setupMapMenus)
@@ -5899,6 +5918,9 @@ function orderLayers() {
   const stray = layers.filter(l => l.id.startsWith('bp-') && !placed.has(l.id) && !['bp-hillshade', 'bp-sat'].includes(l.id)).map(l => l.id);
   if (stray.length) { console.info('[block-party] layers not in LAYER_ORDER, drawn with the streets:', stray.join(', ')); groups[2].push(...stray); }
   for (const id of groups.flat()) map.moveLayer(id);   // each to the top, in order
+  // v170: lot labels sit above the address pin (and the other selection marks), so the pin never hides a value
+  const sel = groups[LAYER_ORDER.findIndex(([n]) => n === 'selection')] || [];
+  if (map.getLayer('bp-lot-label') && sel.length && sel[sel.length - 1] !== 'bp-lot-label') { const after = groups.slice(LAYER_ORDER.findIndex(([n]) => n === 'selection') + 1).flat()[0]; map.moveLayer('bp-lot-label', after); }
 }
 function arrangeLayers() {
   orderLayers();
@@ -7287,11 +7309,11 @@ const CardLots = (() => {
       for (const A of seen.values()) if (passes(A)) { const v = rawOf(p0, A); if (typeof v === 'number') vs.push(v); }
       if (vs.length) { vs.sort((a, b) => a - b); stats = { k: k0, min: vs[0], max: vs[vs.length - 1], median: vs[vs.length >> 1], mean: vs.reduce((a, b) => a + b, 0) / vs.length, n: vs.length }; }
     }
-    lastSeen = seen;
-    const sig = JSON.stringify(c) + JSON.stringify(stats); if (sig === countSig) return;
+    lastSeen = seen; nShown = [...seen.values()].filter(A => passes(A)).length;
+    const sig = JSON.stringify(c) + JSON.stringify(stats) + nShown; if (sig === countSig) return;
     countSig = sig; counts = c; syncMenu(); updateLanduseLegend(); try { Table.refresh(); } catch (e) { }
   }
-  let stats = null, lastSeen = new Map();
+  let stats = null, lastSeen = new Map(), nShown = 0;
   const rawOf = (p, A) => p.k === 'value' ? (typeof A.land === 'number' || typeof A.impr === 'number' ? (+A.land || 0) + (+A.impr || 0) : null) : A[p.k];
   // where a value sits along the folded key's bar (equal-width steps; within a step, by its share of the step)
   function barPos(p, v, st) {
@@ -7321,17 +7343,21 @@ const CardLots = (() => {
     const opt = (q, cur) => `<option value="${q.k}"${q.k === cur ? ' selected' : ''}>${esc(t('lp_' + q.k))}</option>`;
     const opts = (grp, cur, keep = () => true) => LOT_PROPS.filter(q => q.grp === grp && keep(q)).map(q => opt(q, cur)).join('');
     const only = $('legend') && $('legend').classList.contains('lots-only');
-    const head = `<div class="lots-key-head"><select id="lots-key-by" aria-label="${esc(t('lotsColorBy'))}"><optgroup label="${esc(t('lotsGrpLu'))}">${opts('lu', p.k, () => active || asr())}</optgroup><optgroup label="${esc(t('lotsGrpA'))}">${opts('a', p.k)}</optgroup></select>
-      <button type="button" class="lots-only-btn" data-lots-only>${esc(t(only ? 'lotsShowAll' : 'lotsShowOnly'))}</button></div>`;
+    // v170: Color lots by (the field, Only lots / Everything, its rows) on top; Filters at the foot
+    const seg = `<span class="lots-seg" role="group" aria-label="${esc(t('lotsKeyShow'))}"><button type="button" data-lots-only="1" aria-pressed="${only}">${esc(t('lotsShowOnly'))}</button><button type="button" data-lots-only="0" aria-pressed="${!only}">${esc(t('lotsShowAll'))}</button></span>`;
+    // v170 (2b): once the colored field is filtered, its colors say little: point at the menu, with an example
+    const hint = picks[p.k] ? LOTS_COMMON.find(k => k !== p.k && !picks[k] && (prop(k).grp === 'a' || active || asr())) : null;
+    const head = `<div class="lots-sec">${esc(t('lotsColorBy'))}</div><div class="lots-key-head"><select id="lots-key-by" class="${hint ? 'nudge' : ''}" aria-label="${esc(t('lotsColorBy'))}"><optgroup label="${esc(t('lotsGrpLu'))}">${opts('lu', p.k, () => active || asr())}</optgroup><optgroup label="${esc(t('lotsGrpA'))}">${opts('a', p.k)}</optgroup></select>${seg}</div>`;
+    const next = hint ? `<div class="lots-next">${esc(t('lotsNudge', { f: t('lp_' + hint) }))}</div>` : '';
     const chips = filters().map(([k]) => `<span class="lot-chip${k === fField ? ' on' : ''}"><button type="button" data-chip-go="${k}" title="${esc(t('lotsChipEdit'))}">${esc(t('lp_' + k))}: ${esc(chipText(k))}</button><button type="button" data-chip-x="${k}" aria-label="${esc(t('lotsChipClear'))}" title="${esc(t('lotsChipClear'))}">✕</button></span>`).join('');
     const notP = q => q.k !== p.k;
     const add = `<select id="lots-filter-by" aria-label="${esc(t('lotsFilterBy'))}"><option value="">${esc(t('lotsFilterBy'))}</option><optgroup label="${esc(t('lotsGrpLu'))}">${opts('lu', fField, notP)}</optgroup><optgroup label="${esc(t('lotsGrpA'))}">${opts('a', fField, notP)}</optgroup></select>`;
     const fBlock = fField && fField !== p.k ? `<div class="lots-filter"><div class="lots-filter-head">${esc(t('lotsFilterOf', { f: t('lp_' + fField) }))} <button type="button" class="lots-only-btn" data-filter-done>${esc(t('lotsFilterDone'))}</button></div>${rowsHTML(fField, true)}</div>` : '';
-    // v168: once the colored field is filtered, its colors say little: offer the next field to color by
-    const sugg = picks[p.k] ? ['value', 'yb', 'sold', 'units', 'lpsf', 'landuse'].filter(k => k !== p.k && !picks[k] && (prop(k).grp === 'a' || active || asr())).slice(0, 4) : [];
-    const next = sugg.length ? `<div class="lots-next"><span>${esc(t('lotsNextHint'))}</span>${sugg.map(k => `<button type="button" data-colorby="${k}">${esc(t('lp_' + k))}</button>`).join('')}</div>` : '';
-    return `${head}${chips ? `<div class="lot-chips">${chips}</div>` : ''}${next}${rowsHTML(p.k)}<div class="lots-add">${add}</div>${fBlock}<div class="lots-key-foot">${esc(t(active ? 'lotsCountCards' : 'lotsCountView'))}${filters().length ? ' · ' + esc(t('lotsCountFiltered')) : ''}</div>`;
+    const fHead = filters().length && lastSeen.size ? t('lotsFiltersN', { n: nShown.toLocaleString(), of: lastSeen.size.toLocaleString() }) : t('lotsFilters');
+    return `${head}${next}${rowsHTML(p.k)}<div class="lots-fsec"><div class="lots-sec">${esc(fHead)}</div>${chips ? `<div class="lot-chips">${chips}</div>` : ''}<div class="lots-add">${add}</div>${fBlock}</div><div class="lots-key-foot">${esc(t(active ? 'lotsCountCards' : 'lotsCountView'))}</div>`;
   }
+  // v170: the fields people likely reach for most, in order (the example in the nudge)
+  const LOTS_COMMON = ['value', 'yb', 'sold', 'landuse', 'units', 'lpsf'];
   function legendRows(k) {
     if (k === 'landuse') return LANDUSE.map(([u, c], i) => [c, landuseName(u), i]).concat([[LOT_NONE, t('lotsNoData'), -1]]);
     if (k === 'zoning') return ZONE_GROUPS.map(([g, c], i) => [c, t(g), i]).concat([[LOT_NONE, t('lotsNoData'), -1]]);
@@ -7361,12 +7387,14 @@ const CardLots = (() => {
     wasOn = on; KeyAuto.fit();
     // the folded key's bar: the field's colors, rows that are filtered out faded
     const strip = $('lg-strip'), k = shownBy(), pk = prop(k);
-    strip.hidden = !on;
+    strip.hidden = !on; $('lg-lotsum').hidden = !on; lg && lg.classList.toggle('lots-sum', on);
     if (on) {
       const st = stats && stats.k === k ? stats : null, f = v => pk.money ? lotMoney(v) : pk.year ? String(Math.round(v)) : Math.round(v).toLocaleString();
       const bar = legendRows(k).filter(r => r[2] !== -1).map(([c, l, i]) => `<i style="background:${c}" class="${rowOff(k, i) ? 'off' : ''}" title="${esc(l)}"></i>`).join('');
       const marks = st ? `<b class="mk med" style="left:${barPos(pk, st.median, st).toFixed(1)}%" title="${esc(t('lotsMedian', { v: f(st.median) }))}"></b><b class="mk mean" style="left:${barPos(pk, st.mean, st).toFixed(1)}%" title="${esc(t('lotsMean', { v: f(st.mean) }))}"></b>` : '';
       strip.innerHTML = (st ? `<span class="lo">${esc(f(st.min))}</span>` : '') + `<span class="bar">${bar}${marks}</span>` + (st ? `<span class="hi">${esc(f(st.max))}</span>` : '');
+      $('lg-lotsum-by').textContent = t('lotsColoringBy', { f: t('lp_' + k) });
+      const fs = filters().map(([f]) => t('lp_' + f)); $('lg-lotsum-f').hidden = !fs.length; $('lg-lotsum-f').textContent = fs.length ? t('lotsFilteringBy', { f: fs.join(', ') }) : '';
       strip.title = st ? t('lotsStripTitle', { min: f(st.min), med: f(st.median), mean: f(st.mean), max: f(st.max), n: st.n.toLocaleString() }) : '';
     }
     const pop = $('lots-pop');
@@ -7400,11 +7428,12 @@ const CardLots = (() => {
   const scope = () => asr() ? true : ['in', ['get', 'mapblklot'], ['literal', active ? ids : []]];
   // a value as short as it goes, for labels at z18: $1.2M, $640K, $334, 1925, 3
   function shortExpr(p) {
-    const v = valueOf(p), one = { 'min-fraction-digits': 1, 'max-fraction-digits': 1 }, none = { 'max-fraction-digits': 0 };
+    // v170: MapLibre's number-format drops 'max-fraction-digits': 0 (it reads 0 as unset), so whole numbers go through round
+    const v = valueOf(p), one = { 'min-fraction-digits': 1, 'max-fraction-digits': 1 };
     if (p.cats) return ['to-string', ['coalesce', ['get', p.k], '']];
     const txt = p.money
-      ? ['case', ['>=', v, 1e6], ['concat', '$', ['number-format', ['/', v, 1e6], one], 'M'], ['>=', v, 1e3], ['concat', '$', ['number-format', ['/', v, 1e3], none], 'K'], ['concat', '$', ['number-format', v, none]]]
-      : p.k === 'bldg' ? ['case', ['>=', v, 1e3], ['concat', ['number-format', ['/', v, 1e3], one], 'K'], ['number-format', v, none]] : ['to-string', v];
+      ? ['case', ['>=', v, 999500], ['concat', '$', ['number-format', ['/', v, 1e6], one], 'M'], ['>=', v, 1e3], ['concat', '$', ['to-string', ['round', ['/', v, 1e3]]], 'K'], ['concat', '$', ['to-string', ['round', v]]]]
+      : p.k === 'bldg' ? ['case', ['>=', v, 1e3], ['concat', ['number-format', ['/', v, 1e3], one], 'K'], ['to-string', ['round', v]]] : ['to-string', v];
     return ['case', missing(p), '', txt];
   }
   function rings() {
@@ -7619,7 +7648,7 @@ const CardLots = (() => {
     const lgLots = $('lg-lots');
     lgLots.addEventListener('click', e => {
       const q = sel => e.target.closest(sel);
-      if (q('[data-lots-only]')) { $('legend').classList.toggle('lots-only'); syncMenu(); return; }
+      if (q('[data-lots-only]')) { $('legend').classList.toggle('lots-only', q('[data-lots-only]').dataset.lotsOnly === '1'); syncMenu(); return; }
       if (q('[data-filter-done]')) { fField = null; syncMenu(); return; }
       if (q('[data-colorby]')) { setBy(q('[data-colorby]').dataset.colorby); return; }
       if (q('[data-chip-x]')) { const k = q('[data-chip-x]').dataset.chipX; if (fField === k) fField = null; clearPick(k); return; }

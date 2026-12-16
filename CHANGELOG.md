@@ -2,6 +2,17 @@
 
 All changes are in `index.html` unless noted. `data/streets.json` and `scripts/build_data.py` are unchanged since v1.
 
+## v170
+
+- **The Lots key, reordered:**
+  - **Color lots by** comes first: the field menu, an **Only lots · Everything** switch beside it (two buttons now, not one that flips), then the colors.
+  - **Filters** come at the foot: "Filters · 3 of 129 lots", the chips, then **＋ Filter by…**.
+- **After filtering the colored field:** the yellow note now points at the menu ("Pick another field above to color them by, e.g. Year built") and outlines it, instead of offering a row of buttons. The example is the first of Assessed value, Year built, Last sale, Land use, Units and Land value per sq ft that isn't in use.
+- **The folded key** says what's shown: "Coloring by Assessed value", the bar with its range, and "Filtering by Assessed value, Units" when filters are on.
+- **Lot labels at zoom 18** round to whole thousands ($646K, not $646.395K); values from $999,500 up read as millions. MapLibre's `number-format` ignores "no decimals", so these round first.
+- **Lot labels sit above the address pin**, so a searched address no longer hides its lot's value.
+- **The map's ⓘ credits start folded**; a click opens them.
+
 ## v169
 
 - **Filtered-out lots stay quiet:** hovering or clicking a lot that a filter hides no longer shows a card (it used to say "Not on the Assessor's roll"). While a filter is on, lots not on the roll get no card either.
