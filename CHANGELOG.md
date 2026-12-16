@@ -2,6 +2,18 @@
 
 All changes are in `index.html` unless noted. `data/streets.json` and `scripts/build_data.py` are unchanged since v1.
 
+## v166
+
+- **Filter by one field, color by another:**
+  - A filter stays when you switch the field the lots are colored by.
+  - Filter Year built to 1900, then color by Assessed value: only those lots show, colored by value.
+  - Filters on different fields combine (a lot must pass them all).
+- **Chips:** each filter shows as a chip above the key, like "Year built: 1900" or "Units: 1". Its name opens that field's rows to change it, and ✕ clears it.
+- **＋ Filter by…** opens another field's rows under the key to filter by, without recoloring. Done closes them.
+- **Counts follow the filters:** each row counts the lots that pass the other filters.
+- **Land use and Zoning** have rows too, so you can filter by them (or color by them and filter by the Assessor's fields). Mixing them with the Assessor's fields needs the next Assessor build (sf-blocks #244); until then the key says so.
+- **Links keep filters:** Copy URL carries them (`lotf=yb:3;units:0`), so a shared link opens with the same filters.
+
 ## v165
 
 - **Condo buildings stand out:** from zoom 14, lots with more than one unit get an inner ring (dark on pale colors, white on dark ones), hidden along with them when filtered out.
