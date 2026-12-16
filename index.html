@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build: v168 -->
+<!-- build: v169 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -893,6 +893,7 @@ li.seg[tabindex]:focus-visible { outline: 3px solid #1C7ED6; outline-offset: 2px
 .lg-lots { display: block !important; } .lg-lots[hidden] { display: none !important; }
 #legend { overflow: auto; overscroll-behavior: contain; } #legend > summary { position: sticky; top: -8px; background: rgba(255,255,255,.97); z-index: 1; } .lg-lots .lots-key-head { display: flex; gap: 6px; align-items: center; margin-bottom: 4px; }
 .lg-lots select { flex: 1; min-width: 0; font: inherit; font-weight: 600; border: 1px solid #D5D2CA; border-radius: 8px; padding: 2px 4px; background: #fff; }
+.tbl-lotf { font-size: 12px; color: #3F2D6E; background: #F3F1FB; border: 1px solid #C9C3E3; border-radius: 999px; padding: 1px 8px; max-width: 34ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lot-chips { display: flex; flex-wrap: wrap; gap: 4px; margin: 2px 0 6px; } .lot-chip { display: inline-flex; border: 1px solid #C9C3E3; background: #F3F1FB; border-radius: 999px; overflow: hidden; font-size: 11.5px; }
 .lot-chip.on { border-color: #6A51A3; } .lot-chip button { border: 0; background: none; font: inherit; padding: 1px 6px; cursor: pointer; color: #3F2D6E; } .lot-chip button + button { padding: 1px 6px 1px 2px; color: #6B6F80; }
 .lots-add { margin-top: 6px; } .lots-add select { width: 100%; font: inherit; font-size: 12px; border: 1px dashed #C9C3E3; border-radius: 8px; padding: 2px 4px; background: #fff; color: #3F2D6E; }
@@ -1194,6 +1195,7 @@ body.site-picker .apply-skip { display: block; margin: 8px 0 2px; font-size: 13p
       <div class="tbl-head">
         <select id="tbl-src" aria-label="Which rows"></select>
         <span class="tbl-count" id="tbl-count"></span>
+        <span class="tbl-lotf" id="tbl-lotf" hidden></span>
         <input autocomplete="off" type="search" id="tbl-search" data-i18n-placeholder="tableSearch" placeholder="Search rows" spellcheck="false">
         <label class="tbl-all"><input autocomplete="off" type="checkbox" id="tbl-allcols"> <span data-i18n="tableAllCols">All columns</span></label>
         <span class="tbl-nb" id="tbl-nb" hidden><span class="tbl-nb-how" id="tbl-nb-how"></span><button type="button" class="btn small" data-nb-change data-i18n="nbChange">Change</button>
@@ -1588,7 +1590,7 @@ window.GoogleDrive = (() => {
 
 </script>
 <script>
-const _BUILD_VERSION = 'v168';
+const _BUILD_VERSION = 'v169';
 // airmapper-lib (burritojustice/airmapper-lib), shared with Airmapper: how a row picks its shape, CNNs or
 // lat / lon (geometryOf), and the switch from dots to shapes by zoom (autoZoom). Pinned to a commit, with
 // the same commit in vendor/airmapper-lib.js for when jsDelivr can't be reached.
@@ -2019,7 +2021,7 @@ const I18N = {
     saveFailed: 'Couldn’t save: {why}', saveAtStep: 'Saving to Airtable: {i} of {n}', saveAtDone: 'Saved {n} records to Airtable.', atSaveNoTable: 'Pick a table to save to.',
     censusShowBlocks: 'Show the census blocks and corners',
     tableBtn: 'Table', tableGrip: 'Drag to resize', tableSearch: 'Search rows', tableAllCols: 'All columns', tableClose: 'Close the table',
-    tableStreets: 'Your streets and intersections ({n})', tableLots: 'Lots ({n})', tableLotsMany: 'Lots: {n} in view, filter or zoom in to list them', tableLotGo: 'Open this lot\'s record', tableFile: '{name} ({n})', tableCount: '{n} rows', tableCountOf: '{n} of {total} rows',
+    tableStreets: 'Your streets and intersections ({n})', tableLots: 'Lots ({n})', tableLotsFiltered: 'Filtered: {f}', tableLotsMany: 'Lots: {n} in view, filter or zoom in to list them', tableLotGo: 'Open this lot\'s record', tableFile: '{name} ({n})', tableCount: '{n} rows', tableCountOf: '{n} of {total} rows',
     tableSort: 'Sort by this column (click again to reverse)', tableCheckAll: 'Check all', tableCheck: 'Check', tableCard: 'Card',
     tableMore: 'Showing the first {n}. Search to narrow them down.', tableEmpty: 'No streets yet. Look one up, or tap streets on the map.',
     tableEmptyFile: 'No rows in this file.',
@@ -7487,10 +7489,19 @@ const CardLots = (() => {
     const layers = () => [FILL, AFILL, ...(asr() ? ['bp-lyr-assessor-fill', 'bp-lyr-landuse-fill'] : [])].filter(l => map.getLayer(l));
     const luOf = hit => hit.find(f => f.layer.id === FILL) || hit.find(f => f.layer.id === 'bp-lyr-landuse-fill');
     const aOf = hit => hit.find(f => f.layer.id === AFILL) || hit.find(f => f.layer.id === 'bp-lyr-assessor-fill');
+    // v169: only lots that are drawn: a lot that's filtered out (or not on the roll while a filter is on) gets no hover or record
+    function shownHit(hit) {
+      const a = hit.filter(f => aOf([f])), ok = a.filter(f => isShown(shownBy(), f.properties));
+      if (a.length && !ok.length) return [];
+      if (!a.length && filters().length) return [];
+      if (!ok.length) return hit;
+      const lots = new Set(ok.map(f => f.properties.mapblklot));
+      return hit.filter(f => lots.has(f.properties.mapblklot));
+    }
     const busyAt = e => map.queryRenderedFeatures(e.point, { layers: ['bp-corners-hit', 'bp-all-hit', 'bp-piece-hit'].filter(l => map.getLayer(l)) }).length || onPoi(e);
     map.on('mousemove', e => {
       if (!on()) { if (tip.isOpen()) tip.remove(); return; }
-      const hit = map.queryRenderedFeatures(e.point, { layers: layers() }).filter(f => !aOf([f]) || isShown(shownBy(), f.properties));
+      const hit = shownHit(map.queryRenderedFeatures(e.point, { layers: layers() }));
       if (!hit.length || busyAt(e)) { if (tip.isOpen()) tip.remove(); map.getCanvas().style.cursor === 'pointer' && hit.length === 0 && (map.getCanvas().style.cursor = ''); return; }
       map.getCanvas().style.cursor = 'pointer';
       tip.setLngLat(e.lngLat).setHTML(hoverHTML(luOf(hit), aOf(hit))).addTo(map);
@@ -7498,7 +7509,7 @@ const CardLots = (() => {
     map.on('mouseout', () => { if (tip.isOpen()) tip.remove(); });
     map.on('click', e => {
       if (!on()) { pop.remove(); return; }
-      const hit = map.queryRenderedFeatures(e.point, { layers: layers() }); if (!hit.length || busyAt(e) || (aOf(hit) && !isShown(shownBy(), aOf(hit).properties))) { pop.remove(); return; }
+      const hit = shownHit(map.queryRenderedFeatures(e.point, { layers: layers() })); if (!hit.length || busyAt(e)) { pop.remove(); return; }
       const lu = luOf(hit), lot = (lu || hit[0]).properties.mapblklot; if (!lot) { pop.remove(); return; }
       tip.remove(); KeyAuto.fold();
       openLot(lot, lu ? lu.properties : {}, e.lngLat);
@@ -7633,7 +7644,7 @@ const CardLots = (() => {
       for (const f of map.querySourceFeatures('lyr-assessor', { sourceLayer: 'lots' })) if (want.has(f.properties.mapblklot) && !got.has(f.properties.mapblklot)) got.set(f.properties.mapblklot, f);
       for (const [m, A] of lastSeen) if (want.has(m) && !got.has(m)) got.set(m, { properties: A });
       list = [...got.values()];
-    } else if (asr() && filters().length) {
+    } else if (asr() && (filters().length || Focus.kind === 'lots')) {   // v169: Focus on lots lists the lots in view too
       list = map.queryRenderedFeatures({ layers: ['bp-lyr-assessor-fill'] }).filter(f => passes(f.properties));
       const u = new Map(); for (const f of list) if (!u.has(f.properties.mapblklot)) u.set(f.properties.mapblklot, f); list = [...u.values()];
       if (list.length > TABLE_MAX) return { tooMany: list.length };
@@ -7646,7 +7657,9 @@ const CardLots = (() => {
         year_built: A.yb ?? '', units: A.units ?? '', stories: A.stories ?? '', condos: A.n > 1 ? A.n : '', building_sqft: A.bldg ?? '', lot_sqft: A.lot ?? '',
         assessed: v ?? '', land: A.land ?? '', building: A.impr ?? '', land_per_sqft: A.lpsf ?? '', last_sale: A.sold ?? '' } }; }) };
   }
-  return { tableLots, openAt: (lot, ll) => openAtFn && openAtFn(lot, ll), selectLot: lot => selectFn && selectFn(lot),
+  // v169: the filters in a line, for the table's head
+  const filterText = () => filters().map(([k]) => t('lp_' + k) + ': ' + chipText(k)).join(' · ');
+  return { tableLots, filterText, openAt: (lot, ll) => openAtFn && openAtFn(lot, ll), selectLot: lot => selectFn && selectFn(lot),
     toggle, sync, refresh, wire, off, setBy, legendRows, pick, rowOff, countOf, recount, labelsOn, fromHash: h => fromHashFn && fromHashFn(h), get active() { return active; }, get by() { return by; }, get aBy() { return aBy; }, get ids() { return ids; } };
 })();
 const LotRec = (() => {
@@ -10380,6 +10393,7 @@ const Table = (() => {
     $('tbl-drawer').hidden = !on; wrap().classList.toggle('tbl-open', on);
     $('table-btn').setAttribute('aria-pressed', on);
     if (on && NearbyView.has()) src = 'nearby';   // v143: opening the table shows what the Nearby panel found
+    if (on && Focus.kind === 'lots') { const L = CardLots.tableLots(); if (L && L.rows) src = 'lots'; }   // v169: focused on lots, the table shows them
     if (on) refresh();
     if (mapReady) map.resize();
   }
@@ -10424,6 +10438,7 @@ const Table = (() => {
     const { cols, rows } = rowsOf(), ql = q.trim().toLowerCase();
     const nbTools = $('tbl-nb'); nbTools.hidden = src !== 'nearby'; $('tbl-allcols').closest('label').hidden = src === 'nearby';
     if (src === 'nearby') $('tbl-nb-how').textContent = NearbyView.howLabel();   // v129: set in the Nearby panel
+    { const ft = src === 'lots' ? CardLots.filterText() : ''; $('tbl-lotf').hidden = !ft; $('tbl-lotf').textContent = ft ? t('tableLotsFiltered', { f: ft }) : ''; $('tbl-lotf').title = $('tbl-lotf').textContent; }
     let list = ql ? rows.filter(r => cols.some(c => String(r.cells[c] ?? '').toLowerCase().includes(ql))) : rows;
     if (sort && cols.includes(sort)) {
       const allNum = list.every(r => r.cells[sort] === '' || r.cells[sort] == null || num(r.cells[sort]));

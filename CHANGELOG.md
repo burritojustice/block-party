@@ -2,6 +2,12 @@
 
 All changes are in `index.html` unless noted. `data/streets.json` and `scripts/build_data.py` are unchanged since v1.
 
+## v169
+
+- **Filtered-out lots stay quiet:** hovering or clicking a lot that a filter hides no longer shows a card (it used to say "Not on the Assessor's roll"). While a filter is on, lots not on the roll get no card either.
+- **Focus on lots → Table shows lots:** opening the Table while focused on lots lists the lots in view (up to 2,000), with or without a filter.
+- **The Table says what's filtered:** with Lots showing, a tag beside the count lists the filters, e.g. "Filtered: Year built: 1900".
+
 ## v168
 
 - **The folded Map key shows the spread:** the lowest and highest values of the lots shown sit at either end of the color bar, with marks for the median (solid) and mean (dotted). Its tooltip gives all four and how many lots.
