@@ -2,6 +2,20 @@
 
 All changes are in `index.html` unless noted. `data/streets.json` and `scripts/build_data.py` are unchanged since v1.
 
+## v172
+
+- **A Map menu** replaces the Map · Sat · 3D buttons:
+  - **Style:** Light, White, Gray, Dark, Black or Satellite.
+  - **On the basemap:** Places, Buildings, Addresses, Highway shields.
+  - **Hills:** Hillshade and Contours, either or both.
+  - **3D:** Flat, Hills, or Hills + buildings. Flat loads no terrain (lightest on memory). The map's 3D button now only tilts and untilts, in any of the three, and it no longer turns the map flat.
+  - **Filter streets** opens the street filters. The ✦ Filter button is gone from the toolbar; the Map button carries its count.
+- **Layers, reorganized:**
+  - **Tiles on top:** Lots, Areas, Muni, Bike, Shops. A tap turns the layer on (as you last had it) or off, opens its section and flashes its row yellow. A tile that's on names its setting.
+  - **Folding sections:** Lots and land, Getting around, Places & Things, Areas (moved in from its own button), History and water, Your files. Each says what's on while folded, and remembers whether you left it open.
+  - **Moved out:** Basemap and Terrain went to the Map menu.
+- **Table** is an icon on the toolbar.
+
 ## v171
 
 - **A narrower Lots key:**
