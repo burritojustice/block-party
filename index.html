@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build: v172 -->
+<!-- build: v173 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -1085,7 +1085,7 @@ body.site-picker .apply-skip { display: block; margin: 8px 0 2px; font-size: 13p
       <img class="logo" src="img/burritojustice.jpg" alt="" width="64" height="64">
       <h1 data-i18n="title" id="app-title">Block Party</h1>
     </div>
-    <p class="intro" data-i18n="intro">Find the exact block for a San Francisco street, and get all sorts of useful info about it, like its city ID (CNN), Muni lines and bike lanes, slope, district and neighborhood info, nearby landuse and parcels, and more.</p>
+    <p class="intro" data-i18n="intro">Click on a San Francisco street and find out everything about it.</p>
   </header>
 
   <section class="lookup" aria-label="Find a block">
@@ -1635,7 +1635,7 @@ window.GoogleDrive = (() => {
 
 </script>
 <script>
-const _BUILD_VERSION = 'v172';
+const _BUILD_VERSION = 'v173';
 // airmapper-lib (burritojustice/airmapper-lib), shared with Airmapper: how a row picks its shape, CNNs or
 // lat / lon (geometryOf), and the switch from dots to shapes by zoom (autoZoom). Pinned to a commit, with
 // the same commit in vendor/airmapper-lib.js for when jsDelivr can't be reached.
@@ -1805,7 +1805,7 @@ const HOOD_SETS = [['analysis', 'hsAnalysis'], ['sffind', 'hsSffind'], ['plannin
 const I18N = {
   en: {
     title: 'Block Party',
-    intro: 'Find the exact block for a San Francisco street, and get all sorts of useful info about it, like its city ID (CNN), Muni lines and bike lanes, slope, district and neighborhood info, nearby landuse and parcels, and more.',
+    intro: 'Click on a San Francisco street and find out everything about it.',
     streetLabel: 'Your street',
     streetPh: 'Start typing, like Valencia or 24th',
     modeCross: 'Cross streets',
@@ -1976,7 +1976,7 @@ const I18N = {
     nbStorefronts: 'storefronts', nbAllRegs: 'all registrations', nbYou: 'You', nbYourStreets: 'Your streets', nbWorking: 'Matching {n} of {total}…',
     nbSum: '{n} places · {m} matches · {how}', nbInTable: 'The table lists them, with Copy and downloads. Open a row to see its matches; the map rings them.', nbChange: 'Change', nbPickedNone: 'nothing ticked', nbPickedN: '{first} and {n} more', nbSideHint: 'What\'s near your streets or your files', nbOpenHere: 'Open in Nearby', nbNearYou: 'Near you · {how}', nbNearOne: 'Near {name} · {how}',
     nbNone: 'Nothing found', nbNoneFound: '(nothing found)', nbMore: '…and {n} more (all in the CSV)', nbM: '{m} m', nbWithin: 'within {d}', nbAround: 'on a street at the end', nbBlocksAway: '{n} streets away',
-    nearAdjHood: 'Same or touching neighborhood', nbInside: 'inside', nbThisOne: 'Just this one:', bizMoreN: '…and {n} more',
+    nearAdjHood: 'Same or touching neighborhood', nbInside: 'inside', nbThisOne: 'Only what’s near {name}:', bizMoreN: '…and {n} more',
     focusToast: 'Focus: clicks and hover now go only to {name}. Press Esc or ✕ to go back.', focusToastInts: 'Focus: clicks and hover now go only to intersections (zoom in to see the corners). Press Esc or ✕ to go back.',
     focusBtnTitle: 'Choose what clicks on the map go to', focusOffTitle: 'Stop focusing (Esc)', focusPopTitle: 'Clicks go to', focusFiles: 'Your files',
     focus_files: 'All your files', focus_all: 'Everything', focus_route: 'Route / ride', focus_streets: 'Streets', focus_ints: 'Intersections', focus_biz: 'Businesses', focus_trees: 'Street trees', focus_places: 'Schools, clinics, stations', focus_lots: 'Lots (parcels)', flavorTitle: 'Basemap',
@@ -11161,7 +11161,8 @@ const NearbyView = (() => {
   const openGroups = new Set();
   function subRowsHTML(r, span) {
     const id = r.pl.id;
-    const head = `<tr class="nb-sub nb-tools"><td></td><td colspan="${span}"><span class="muted">${esc(t('nbThisOne'))}</span>
+    // v173: exports for this starting place alone; with one starting place they'd repeat the table head's, so they're left out
+    const head = (res.rows || []).length < 2 ? '' : `<tr class="nb-sub nb-tools"><td></td><td colspan="${span}"><span class="muted">${esc(t('nbThisOne', { name: r.pl.name }))}</span>
       <button type="button" class="btn small" data-nb-row-x="copy" data-nb-id="${esc(id)}">${esc(t('nbCopy'))}</button> <button type="button" class="btn small" data-nb-row-x="csv" data-nb-id="${esc(id)}">CSV</button></td></tr>`;
     return head + res.lists.map(l => {
       const ms = r.m[l.key], gk = id + '|' + l.key, open = openGroups.has(gk);
