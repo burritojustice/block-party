@@ -2,6 +2,16 @@
 
 All changes are in `index.html` unless noted. `data/streets.json` and `scripts/build_data.py` are unchanged since v1.
 
+## v175
+
+- **Assessor charts on block cards:** a picked assessor block's card shows the Assessor's numbers and three charts, from sf-blocks' block summaries:
+  - **The numbers:** lots, parcels, units, median year built, land value per sq ft (all, and recent sales) and the homeowner's exemption share.
+  - **Year built, by parcel:** Decades by default, with Years beside it (remembered). In Decades, the 1900s are split into three thin bars (1900, 1901–05, 1906–09) under a dashed outline with the decade's total. 1900 is gray, as the roll often uses it for "old". Years has a column for each year and a dashed line at 1906, explained under the chart.
+  - **Sales by year, 2007 on.** Each condo unit's sale counts.
+  - **Building work by year, 2008 on:** additions, new buildings, condo conversions and splits.
+  - **Before the data is rebuilt:** the charts need sf-blocks#248's fields. Until the Assessor build runs again, the card says so.
+- **Table: businesses and trees in view.** With Businesses or Street trees on and the map zoomed in (15+), the Table lists them, up to 2,000. They follow the map as it moves and respect the business kind chips. A row's ◎ goes to it on the map, and hovering a row rings it.
+
 ## v174
 
 - **Card tiles (#178):** an open street card now sums the street up in tiles, grouped like Layers:
