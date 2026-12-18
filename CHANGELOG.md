@@ -2,6 +2,20 @@
 
 All changes are in `index.html` unless noted. `data/streets.json` and `scripts/build_data.py` are unchanged since v1.
 
+## v174
+
+- **Card tiles (#178):** an open street card now sums the street up in tiles, grouped like Layers:
+  - **Lots and land:** lots, homes, people
+  - **Getting around:** bike, Muni routes, Slow Street
+  - **Places & Things:** businesses, street trees, next to
+  - **Areas:** supervisor district (with the supervisor's name), neighborhood, neighbor groups
+- **Using the tiles:**
+  - A tap opens that tile's details under them, and again closes them. "Show everything" opens them all.
+  - A tile with nothing is dimmed; one still loading shows "…".
+  - The detail you picked last opens on the next card too (localStorage `bp-card-sec`).
+- **The top of the card** keeps addresses, length and Street View, slope, street sweeping and the elevation profile.
+- **Not changed:** closed (compact) cards and intersection cards.
+
 ## v173
 
 - **New intro line:** "Click on a San Francisco street and find out everything about it." (Pathfinder keeps its own.)
