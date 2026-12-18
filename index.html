@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build: v174 -->
+<!-- build: v175 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -505,6 +505,13 @@ td.tbl-num { text-align: right; font-variant-numeric: tabular-nums; }
 .facts.csecs { margin-top: 4px; } .facts.csecs:not(:has(.csec:not([hidden]))) { display: none; }
 .csec { display: contents; } .csec[hidden] { display: none; }
 li.seg.compact .ctiles, li.seg.compact .facts.csecs { display: none; }
+.asr { margin: 6px 0 2px; } .asr-chart { display: block; width: 100%; height: auto; overflow: visible; color: #1E2340; }
+.asr-nums { display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: 12px; color: #6B6F80; margin-bottom: 4px; } .asr-nums b { color: #1E2340; font-weight: 600; }
+.asr-h { display: flex; align-items: center; gap: 8px; font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: #6B6F80; margin: 8px 0 0; }
+.asr-h small { margin-left: auto; text-transform: none; letter-spacing: 0; } .asr-yb { margin-left: auto; text-transform: none; letter-spacing: 0; }
+.asr-note { font-size: 11px; color: #6B6F80; margin: 2px 0 0; line-height: 1.4; }
+.asr-sw { display: inline-block; width: 9px; height: 9px; border-radius: 2px; vertical-align: -1px; margin-right: 3px; }
+.asr-dash { display: inline-block; height: 10px; border-left: 1.5px dashed #6B6F80; vertical-align: -1px; margin: 0 3px 0 4px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 /* ☰ looks like the zoom buttons: white square, soft ring */
 #more-wrap { border: 0; padding: 0; background: none; box-shadow: none; }
@@ -1649,7 +1656,7 @@ window.GoogleDrive = (() => {
 
 </script>
 <script>
-const _BUILD_VERSION = 'v174';
+const _BUILD_VERSION = 'v175';
 // airmapper-lib (burritojustice/airmapper-lib), shared with Airmapper: how a row picks its shape, CNNs or
 // lat / lon (geometryOf), and the switch from dots to shapes by zoom (autoZoom). Pinned to a commit, with
 // the same commit in vendor/airmapper-lib.js for when jsDelivr can't be reached.
@@ -1910,6 +1917,11 @@ const I18N = {
     mm3dNote_flat: 'No terrain: lightest on memory. The 3D button still tilts.', mm3dNote_hills: 'Raised hills when you tilt (the 3D button).', mm3dNote_bldg: 'Raised hills, and buildings when you tilt with Buildings on.',
     mmFilter: 'Filter streets', mmFilterBtn: 'Quiet streets, dead ends, corners…',
     secLand: 'Lots and land',
+    asrParcels: 'parcels', asrUnits: 'units', asrBuiltMedian: 'median year built', asrLandPsf: 'land per sq ft (median)', asrLandPsfRecent: 'land per sq ft, recent sales', asrHox: 'homeowner\'s exemption',
+    asrBuilt: 'Year built (parcels)', asrDecades: 'Decades', asrYears: 'Years', asr1900s: 'The 1900s', asr1900: '1900, often a placeholder for "old"',
+    asr1900Note: '1900, often a placeholder for "old" ({n} here).', asr1906: '1906 earthquake and fire.', asrYbDecNote: 'The 1900s are split into 1900, 1901–05 and 1906–09; the dashed outline is the whole decade.', asrYbYrNote: '',
+    asrSales: 'Sales (lots)', asrWork: 'Building work (parcels)', asrSince: 'by year, {y} on', asrAdds: 'additions', asrNewBldg: 'new buildings', asrCondo: 'condo conversions', asrRemap: 'splits',
+    asrSalesNote: 'From the Assessor\'s roll, which starts in 2007. The last year or two run low because sales reach the roll late.', asrNoHist: 'Charts appear once sf-blocks has rebuilt the Assessor summaries.',
     tl_lots: 'lots', tl_homes: 'homes', tl_people: 'people', tl_bike: 'bike', tl_muni: 'Muni routes', tl_slow: 'Slow Street',
     tl_biz: 'businesses', tl_trees: 'street trees', tl_nextto: 'next to', tl_district: 'district', tl_hood: 'neighborhood', tl_groups: 'neighbor groups',
     tlOpen: 'Show the details', tlAll: 'Show everything', tlFewer: 'Show less', secAround: 'Getting around', secPlaces: 'Places & Things', secAreas: 'Areas', secWater: 'History and water', secFiles: 'Your files', secFilesN: '{n} files',
@@ -2089,7 +2101,7 @@ const I18N = {
     saveFailed: 'Couldn’t save: {why}', saveAtStep: 'Saving to Airtable: {i} of {n}', saveAtDone: 'Saved {n} records to Airtable.', atSaveNoTable: 'Pick a table to save to.',
     censusShowBlocks: 'Show the census blocks and corners',
     tableBtn: 'Table', tableGrip: 'Drag to resize', tableSearch: 'Search rows', tableAllCols: 'All columns', tableClose: 'Close the table',
-    tableStreets: 'Your streets and intersections ({n})', tableLots: 'Lots ({n})', tableLotsFiltered: 'Filtered: {f}', tableLotsMany: 'Lots: {n} in view, filter or zoom in to list them', tableLotGo: 'Open this lot\'s record', tableFile: '{name} ({n})', tableCount: '{n} rows', tableCountOf: '{n} of {total} rows',
+    tableStreets: 'Your streets and intersections ({n})', tableLots: 'Lots ({n})', tableInView: '{name} in view ({n})', tableInViewBusy: '{name} in view: reading…', tableInViewMany: '{name}: {n} in view, zoom in to list them', tableInViewZoom: '{name}: zoom in to list them', tableInViewGo: 'Show it on the map', tableLotsFiltered: 'Filtered: {f}', tableLotsMany: 'Lots: {n} in view, filter or zoom in to list them', tableLotGo: 'Open this lot\'s record', tableFile: '{name} ({n})', tableCount: '{n} rows', tableCountOf: '{n} of {total} rows',
     tableSort: 'Sort by this column (click again to reverse)', tableCheckAll: 'Check all', tableCheck: 'Check', tableCard: 'Card',
     tableMore: 'Showing the first {n}. Search to narrow them down.', tableEmpty: 'No streets yet. Look one up, or tap streets on the map.',
     tableEmptyFile: 'No rows in this file.',
@@ -10532,6 +10544,39 @@ const Table = (() => {
   const fileOf = id => Drops.files().find(f => 'f' + f.id === id);
   const num = v => v !== '' && v != null && !isNaN(+v) && isFinite(+v);
   const label = c => c.replace(/_/g, ' ');
+  // v175: businesses and trees in view, from the same tiles Nearby reads (zoomed in, up to IV_MAX), refreshed as the map moves
+  const IV_KEYS = ['businesses', 'trees'], IV_MAX = 2000, IV_ZOOM = 15, inview = {};
+  let ivHooked = false;
+  const ivOn = k => !!OVERLAYS[k] && overlayMode[k] && overlayMode[k] !== 'off';
+  function ivRows(k, pts) {
+    if (k === 'businesses') return pts.flatMap(f => bizItems(f.p).filter(i => (bizAll || !i.kind) && bizCats.has(i.cat || 'other')).map((i, n) => ({ key: `b:${f.p.address}:${n}`, ll: f.ll,
+      cells: { name: i.dba || '', owner: i.owner || '', address: f.p.address || '', ...Object.fromEntries(Object.entries(i).filter(([c, v]) => v != null && typeof v !== 'object' && !['dba', 'owner'].includes(c))) } })));
+    return pts.map(f => ({ key: `t:${f.ll.join(',')}`, ll: f.ll, cells: Object.fromEntries(Object.entries(f.p).filter(([, v]) => v != null && typeof v !== 'object')) }));
+  }
+  async function ivLoad(k) {
+    const b = map.getBounds(), bb = [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()], key = bb.map(v => v.toFixed(4)).join(',') + (k === 'businesses' ? [...bizCats].join() + bizAll : '');
+    if (inview[k] && inview[k].key === key) return;
+    inview[k] = { key, busy: true };
+    let pts = []; try { pts = await Tiles.inBox(k, bb); } catch (e) { }
+    if (inview[k].key !== key) return;
+    const rows = ivRows(k, pts);
+    rows.forEach(r => r.iv = true);
+    inview[k] = rows.length > IV_MAX ? { key, tooMany: rows.length } : { key, rows };
+    refresh();
+  }
+  function ivSync() {
+    if (!mapReady) return;
+    if (!ivHooked) { ivHooked = true; map.on('moveend', () => { if (open && IV_KEYS.some(ivOn)) refresh(); }); }
+    for (const k of IV_KEYS) if (ivOn(k) && map.getZoom() >= IV_ZOOM) ivLoad(k); else delete inview[k];
+  }
+  function ivOption(k) {
+    if (!ivOn(k)) return '';
+    const v = inview[k], name = t('lyr_' + k);
+    if (map && map.getZoom() < IV_ZOOM) return `<option value="" disabled>${esc(t('tableInViewZoom', { name }))}</option>`;
+    if (!v || v.busy) return `<option value="iv:${k}">${esc(t('tableInViewBusy', { name }))}</option>`;   // kept while the map moves
+    if (v.tooMany) return `<option value="" disabled>${esc(t('tableInViewMany', { name, n: v.tooMany.toLocaleString() }))}</option>`;
+    return `<option value="iv:${k}">${esc(t('tableInView', { name, n: v.rows.length.toLocaleString() }))}</option>`;
+  }
   function setOpen(on) {
     open = on;
     $('tbl-drawer').hidden = !on; wrap().classList.toggle('tbl-open', on);
@@ -10549,6 +10594,12 @@ const Table = (() => {
       return { cols, rows: recs.map(({ s, r }) => ({ key: s.cnn, s, cells: r })) };
     }
     if (src === 'nearby') return NearbyView.tableRows();
+    if (src.startsWith('iv:')) {
+      const v = inview[src.slice(3)], rows = (v && v.rows) || [];
+      const first = src === 'iv:businesses' ? ['name', 'owner', 'address'] : ['common', 'species', 'address'];
+      const keys = [...new Set(rows.flatMap(r => Object.keys(r.cells)))];
+      return { cols: [...first.filter(c => keys.includes(c)), ...keys.filter(c => !first.includes(c))], rows };
+    }
     if (src === 'lots') {
       const L = CardLots.tableLots(); if (!L || !L.rows) return { cols: [], rows: [] };
       const cols = ['address', 'lot', 'kind', 'year_built', 'units', 'stories', 'condos', 'building_sqft', 'lot_sqft', 'assessed', 'land', 'building', 'land_per_sqft', 'last_sale', ...(allCols ? ['use'] : [])];
@@ -10569,9 +10620,13 @@ const Table = (() => {
     const sel = $('tbl-src'), files = Drops.files();
     const pk = SelAreas.picks();
     const L = CardLots.tableLots();
-    if (src === 'nearby' ? !NearbyView.has() : src === 'picks' ? !pk.names.length : src === 'lots' ? !(L && L.rows) : src !== 'streets' && !fileOf(src)) src = 'streets';
+    ivSync();
+    if (src.startsWith('iv:') && !(ivOn(src.slice(3)) && map.getZoom() >= IV_ZOOM && inview[src.slice(3)] && !inview[src.slice(3)].tooMany)) src = 'streets';
+    else if (src.startsWith('iv:')) { /* keep */ }
+    else if (src === 'nearby' ? !NearbyView.has() : src === 'picks' ? !pk.names.length : src === 'lots' ? !(L && L.rows) : src !== 'streets' && !fileOf(src)) src = 'streets';
     sel.innerHTML = [...(NearbyView.has() ? [`<option value="nearby">${esc(NearbyView.label())}</option>`] : []), `<option value="streets">${esc(t('tableStreets', { n: state.results.length }))}</option>`,
       ...(L && L.rows ? [`<option value="lots">${esc(t('tableLots', { n: L.rows.length.toLocaleString() }))}</option>`] : L && L.tooMany ? [`<option value="" disabled>${esc(t('tableLotsMany', { n: L.tooMany.toLocaleString() }))}</option>`] : []),
+      ...IV_KEYS.map(ivOption).filter(Boolean),
       ...(pk.names.length ? [`<option value="picks">${esc(t('tablePicks', { set: Areas.conf(pk.set).title || '', n: pk.names.length }))}</option>`] : []),
       ...files.map(f => `<option value="f${f.id}">${esc(t('tableFile', { name: f.name, n: f.feats.length.toLocaleString() }))}</option>`)].join('');
     sel.value = src;
@@ -10601,7 +10656,7 @@ const Table = (() => {
     const cell = (r, c) => { const v = r.cells[c]; const s = v == null ? '' : typeof v === 'object' ? JSON.stringify(v) : String(v);
       if (c === 'street_view' && /^https:/.test(s)) return `<td><a href="${esc(s)}" target="_blank" rel="noopener" class="sv-link">${esc(t('streetViewShort'))}</a></td>`;
       return `<td class="${numCol.has(c) ? 'tbl-num' : ''}" title="${esc(s.length > 30 ? s : '')}">${esc(s)}</td>`; };
-    const lead = r => r.lot ? `<td><button type="button" class="tbl-card" title="${esc(t('tableLotGo'))}">◎</button></td>` : r.nb ? `<td><button type="button" class="tbl-card" data-nb-open="${esc(r.key)}" aria-expanded="${opened.has(r.key)}">${opened.has(r.key) ? '▾' : '▸'}</button></td>` : r.pick != null ? `<td><button type="button" class="tbl-card" data-tbl-unpick="${esc(r.pick)}" title="${esc(t('pickDrop', { n: r.pick }))}">×</button></td>` : isStreets ? `<td><input type="checkbox" data-tbl-check="${r.key}" ${state.checked.has(r.key) ? 'checked' : ''} aria-label="${esc(t('tableCheck'))}"></td>`
+    const lead = r => r.lot ? `<td><button type="button" class="tbl-card" title="${esc(t('tableLotGo'))}">◎</button></td>` : r.iv ? `<td><button type="button" class="tbl-card" title="${esc(t('tableInViewGo'))}">◎</button></td>` : r.nb ? `<td><button type="button" class="tbl-card" data-nb-open="${esc(r.key)}" aria-expanded="${opened.has(r.key)}">${opened.has(r.key) ? '▾' : '▸'}</button></td>` : r.pick != null ? `<td><button type="button" class="tbl-card" data-tbl-unpick="${esc(r.pick)}" title="${esc(t('pickDrop', { n: r.pick }))}">×</button></td>` : isStreets ? `<td><input type="checkbox" data-tbl-check="${r.key}" ${state.checked.has(r.key) ? 'checked' : ''} aria-label="${esc(t('tableCheck'))}"></td>`
       : `<td><button type="button" class="tbl-card" data-tbl-card="${r.i}" aria-pressed="${Drops.cards.has ? !!Drops.cards.has(r.f.id, r.i) : false}">${esc(t('tableCard'))}</button></td>`;
     const body = shown.map((r, n) => `<tr data-tbl-row="${n}" ${r.pick != null ? `data-pick-row="${esc(r.pick)}"` : ''} ${r.nb ? `data-nb-row="${esc(r.key)}"${r.ll ? ` data-nb-ll="${r.ll.join(',')}"` : ''}` : ''} class="${isStreets && state.checked.has(r.key) ? 'is-checked' : ''}">${lead(r)}${cols.map(c => cell(r, c)).join('')}</tr>`
       + (r.nb && opened.has(r.key) ? NearbyView.subRowsHTML(r.nb, cols.length) : '')).join('')
@@ -10618,6 +10673,7 @@ const Table = (() => {
     if (r.pick != null) { SelAreas.goPick(r.pick); flash(document.querySelector(`#seg-list li[data-blk="${CSS.escape(r.pick)}"]`)); return; }
     if (r.s) { goToCard(r.s); jumpToCard(r.s.cnn); return; }
     if (r.lot) { CardLots.openAt(r.lot, r.ll); return; }
+    if (r.iv) { if (mapReady) map.easeTo({ center: r.ll, zoom: Math.max(map.getZoom(), 18), duration: reducedMotion() ? 0 : 600 }); NearbyView.pick(r.ll); return; }
     // a file's row: put it on its card (the block or intersection it's at) and go there
     if (!Drops.cards.has(r.f.id, r.i)) Drops.cards.toggle(r.f.id, r.i);
     const c = Drops.cards.spot(r.f.id, r.i);
@@ -10665,9 +10721,10 @@ const Table = (() => {
       const tr = e.target.closest('tr[data-tbl-row]'); const r = tr && shown[+tr.dataset.tblRow];
       if (r && r.s && !isInt(r.s)) previewSegs([r.s]);
       if (src === 'lots') CardLots.selectLot(r && r.lot);
+      if (src.startsWith('iv:')) NearbyView.hover(r && r.ll);
       if (r && r.pick != null) SelAreas.hoverArea(r.pick);
     });
-    tb.addEventListener('mouseleave', () => { previewSegs([]); SelAreas.hoverArea(null); });
+    tb.addEventListener('mouseleave', () => { previewSegs([]); SelAreas.hoverArea(null); if (src.startsWith('iv:')) NearbyView.hover(null); });
     // drag the grip to resize; remembered in this browser
     const grip = $('tbl-grip');
     grip.addEventListener('pointerdown', e => {
@@ -11546,6 +11603,78 @@ const Places = (() => {
   return { options, show, clear, setup, pick: v => picks[+String(v).slice(6)], loaded: () => !!idx, warm: index, set onLoad(f) { onLoad = f; } };
 })();
 
+
+/* ---------- v175: Assessor summaries by block (sf-blocks data/assessor/blocks.json) and their charts ---------- */
+const AsrBlocks = (() => {
+  let data = null, loading = null;
+  const YB_KEY = 'bp-blk-yb';
+  let ybView = (() => { try { return localStorage.getItem(YB_KEY) || 'dec'; } catch (e) { return 'dec'; } })();
+  const load = () => loading ||= SFBlocks.json('data/assessor/blocks.json').then(d => { data = d; }).catch(() => { data = {}; });
+  const of = n => data ? data[n] || null : (renderWhen('asrblocks', () => !!data, load), undefined);
+  const BLUE = '#4C6EF5', GRAY = '#B4B9CC', WORK = [['adds_yr', '#4C6EF5', 'asrAdds'], ['newbldg_yr', '#2F9E44', 'asrNewBldg'], ['condo_yr', '#E8853D', 'asrCondo'], ['remap_yr', '#9C6FB6', 'asrRemap']];
+  const W = 300;
+  const txt = (x, y, s, o = '') => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="9" text-anchor="middle" fill="currentColor" opacity=".6" ${o}>${esc(String(s))}</text>`;
+  // cols: { tick, parts: [[v, color, title]] } stacked, or { subs: [...] } side by side under a dashed total
+  function bars(cols, H = 56) {
+    const n = cols.length, bw = W / n, sum = c => (c.subs || c.parts).reduce((a, p) => a + p[0], 0), m = Math.max(1, ...cols.map(sum));
+    let o = `<svg class="asr-chart" viewBox="0 -13 ${W} ${H + 26}" role="img">`;
+    cols.forEach((c, i) => {
+      const x0 = i * bw, tot = sum(c);
+      if (c.subs) {
+        if (tot) { const h = tot / m * H; o += `<rect x="${(x0 + 1).toFixed(1)}" y="${(H - h).toFixed(1)}" width="${(bw - 2).toFixed(1)}" height="${h.toFixed(1)}" rx="1.5" fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width=".8" stroke-dasharray="2 1.5"><title>${esc(c.title)}: ${tot}</title></rect>` + txt(x0 + bw / 2, H - h - 3, tot, 'font-size="8.5"'); }
+        const sw = (bw - 2) / c.subs.length;
+        c.subs.forEach(([v, col, ti], j) => { if (!v) return; const h = v / m * H, x = x0 + 1 + j * sw; o += `<rect x="${(x + .5).toFixed(1)}" y="${(H - h).toFixed(1)}" width="${(sw - 1).toFixed(1)}" height="${h.toFixed(1)}" rx="1" fill="${col}"><title>${esc(ti)}: ${v}</title></rect>`; });
+      } else {
+        let y = H;
+        c.parts.forEach(([v, col, ti]) => { if (!v) return; const h = v / m * H; y -= h; o += `<rect x="${(x0 + 1).toFixed(1)}" y="${y.toFixed(1)}" width="${(bw - 2).toFixed(1)}" height="${h.toFixed(1)}" rx="1.5" fill="${col}"><title>${esc(ti)}: ${v}</title></rect>`; });
+        if (tot && c.count !== false) o += txt(x0 + bw / 2, y - 3, tot, 'font-size="8.5"');
+      }
+      if (c.tick) o += txt(x0 + bw / 2, H + 12, c.tick);
+    });
+    return o + `<line x1="0" y1="${H}" x2="${W}" y2="${H}" stroke="currentColor" opacity=".25"/></svg>`;
+  }
+  const sumIn = (o, lo, hi) => Object.entries(o || {}).reduce((a, [y, n]) => a + (+y >= lo && +y <= hi ? n : 0), 0);
+  function builtDec(r) {
+    const by = r.built_yr || {}, cols = [];
+    for (let d = 1860; d <= 2020; d += 10) {
+      if (d === 1900) cols.push({ tick: "'00", title: t('asr1900s'), subs: [[sumIn(by, 1900, 1900), GRAY, t('asr1900')], [sumIn(by, 1901, 1905), BLUE, '1901–05'], [sumIn(by, 1906, 1909), BLUE, '1906–09']] });
+      else cols.push({ tick: d % 20 === 0 ? `'${String(d).slice(2)}` : '', parts: [[sumIn(by, d, d + 9), BLUE, `${d}s`]] });
+    }
+    return bars(cols);
+  }
+  function builtYr(r) {
+    const by = r.built_yr || {}, y0 = 1860, y1 = 2025, bw = W / (y1 - y0 + 1), H = 56, m = Math.max(1, ...Object.values(by)), x = y => (y - y0) * bw;
+    let o = `<svg class="asr-chart" viewBox="0 -6 ${W} ${H + 20}" role="img"><line x1="${(x(1906) + bw / 2).toFixed(1)}" y1="0" x2="${(x(1906) + bw / 2).toFixed(1)}" y2="${H}" stroke="currentColor" opacity=".35" stroke-dasharray="2 2"/>`;
+    for (const [ys, v] of Object.entries(by)) { const y = +ys; if (y < y0 || y > y1 || !v) continue; const h = Math.max(1.5, v / m * H);
+      o += `<rect x="${(x(y) + .15).toFixed(2)}" y="${(H - h).toFixed(1)}" width="${Math.max(.9, bw - .3).toFixed(2)}" height="${h.toFixed(1)}" fill="${y === 1900 ? GRAY : BLUE}"><title>${y}: ${v}</title></rect>`; }
+    for (let y = 1860; y <= 2020; y += 20) o += txt(x(y) + bw / 2, H + 12, y);
+    return o + `<line x1="0" y1="${H}" x2="${W}" y2="${H}" stroke="currentColor" opacity=".25"/></svg>`;
+  }
+  const years = (a, b) => { const o = []; for (let y = a; y <= b; y++) o.push(y); return o; };
+  function chartsHTML(n) {
+    const r = of(n); if (!r) return '';
+    const last = 2025;   // the latest roll; sf-blocks' stats.json has it, and charts end there
+    const hasHist = !!(r.built_yr || r.sales_yr);
+    const ybNote = ybView === 'dec' ? t('asrYbDecNote') : t('asrYbYrNote');
+    const n1900 = (r.built_yr || {})[1900];
+    return `<div class="asr">
+      <div class="asr-nums">${[['lots', r.lots], ['asrParcels', r.parcels ?? r.outlines], ['units', r.units], ['asrBuiltMedian', r.built_median], ['asrLandPsf', r.land_psf_median != null ? '$' + Math.round(r.land_psf_median).toLocaleString() : null], ['asrLandPsfRecent', r.land_psf_recent_median != null ? '$' + Math.round(r.land_psf_recent_median).toLocaleString() : null], ['asrHox', r.hox_share != null ? Math.round(r.hox_share * 100) + '%' : null]]
+        .filter(([, v]) => v != null && v !== '').map(([k, v]) => `<span><b>${esc(typeof v === 'number' && k !== 'asrBuiltMedian' ? v.toLocaleString() : String(v))}</b> ${esc(t(k === 'lots' ? 'tl_lots' : k === 'units' ? 'asrUnits' : k))}</span>`).join('')}</div>
+      ${hasHist ? `<div class="asr-h">${esc(t('asrBuilt'))}<span class="lseg asr-yb" role="group"><button type="button" data-blk-yb="dec" aria-pressed="${ybView === 'dec'}">${esc(t('asrDecades'))}</button><button type="button" data-blk-yb="yr" aria-pressed="${ybView === 'yr'}">${esc(t('asrYears'))}</button></span></div>
+      ${ybView === 'dec' ? builtDec(r) : builtYr(r)}
+      <p class="asr-note"><i class="asr-sw" style="background:${GRAY}"></i>${esc(t('asr1900Note', { n: n1900 || 0 }))}${ybView === 'yr' ? ` <i class="asr-dash"></i>${esc(t('asr1906'))}` : ''} ${esc(ybNote)}</p>
+      <div class="asr-h">${esc(t('asrSales'))}<small>${esc(t('asrSince', { y: 2007 }))}</small></div>
+      ${bars(years(2007, last).map(y => ({ tick: y % 4 === 3 ? y : '', parts: [[(r.sales_yr || {})[y] || 0, BLUE, String(y)]] })))}
+      <div class="asr-h">${esc(t('asrWork'))}<small>${esc(t('asrSince', { y: 2008 }))}</small></div>
+      ${bars(years(2008, last).map(y => ({ tick: y % 4 === 0 ? y : '', parts: WORK.map(([k, c, l]) => [(r[k] || {})[y] || 0, c, `${y} · ${t(l)}`]) })), 36)}
+      <p class="asr-note">${WORK.map(([, c, l]) => `<i class="asr-sw" style="background:${c}"></i>${esc(t(l))}`).join(' ')}</p>
+      <p class="asr-note">${esc(t('asrSalesNote'))}</p>` : `<p class="asr-note">${esc(t('asrNoHist'))}</p>`}
+    </div>`;
+  }
+  function setYb(v) { ybView = v; try { localStorage.setItem(YB_KEY, v); } catch (e) { } }
+  return { of, load, chartsHTML, setYb };
+})();
+
 const SelAreas = (() => {
   let fc = null, fileName = 'areas.geojson', current = null;
   // what can be picked: a boundary set (ablk, cblk, ctract) or parcels (lots from the parcel tiles, kept in lotStore)
@@ -11905,7 +12034,8 @@ const SelAreas = (() => {
       ${dists.length ? `<dt>${esc(t('blkIn'))}</dt><dd>${dists.join('<br>')}</dd>` : ''}
       ${countsHTML(n)}
       ${pickSet === 'ablk' ? parcelFacts({ cnn: 'ablk:' + n }, true) : props}
-    </dl></li>`;
+    </dl>
+    ${pickSet === 'ablk' ? AsrBlocks.chartsHTML(n) : ''}</li>`;
   }
   function cardsHTML() {
     if (!pickSet || !picks.size) return '';
@@ -11924,6 +12054,8 @@ const SelAreas = (() => {
     const n = li.dataset.blk;
     const x = e.target.closest('[data-blk-x]'), c = e.target.closest('[data-blk-copy]'), st = e.target.closest('[data-blk-streets]');
     if (c) { copyText(n, t('blkCopied', { n })); return; }
+    const yb = e.target.closest('[data-blk-yb]'); if (yb) { AsrBlocks.setYb(yb.dataset.blkYb); render(); return; }   // v175
+    if (e.target.closest('.asr')) return;
     const bc = e.target.closest('[data-copy-biz-blk]'), bv = e.target.closest('[data-csv-biz-blk]');
     if (bc || bv) { const r = Tiles.peek({ cnn: 'blk:' + pickSet + ':' + n }); if (r && r.businesses) bc ? copyText(bizText(r), t('bizCopied', { n: bizText(r).split('\n').length - 1 })) : saveText(rowsCSV(bizRows(r)), `businesses-${n}-${fileDate()}.csv`); return; }
     if (e.target.matches && e.target.matches('[data-biz-all]')) { setBizAll(e.target.checked); return; }
