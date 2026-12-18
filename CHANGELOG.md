@@ -2,6 +2,11 @@
 
 All changes are in `index.html` unless noted. `data/streets.json` and `scripts/build_data.py` are unchanged since v1.
 
+## v173
+
+- **New intro line:** "Click on a San Francisco street and find out everything about it." (Pathfinder keeps its own.)
+- **Nearby table:** the per-place Copy / CSV row now reads "Only what's near <place>:", and it only shows when there's more than one starting place. With one, the buttons in the table's head do the same thing.
+
 ## v172
 
 - **A Map menu** replaces the Map · Sat · 3D buttons:
