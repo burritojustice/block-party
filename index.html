@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build: v173 -->
+<!-- build: v174 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -491,6 +491,20 @@ td.tbl-num { text-align: right; font-variant-numeric: tabular-nums; }
 .lyr-sec #drop-rows > .areas-cap:first-child { display: none; }
 @keyframes lyrFlash { 0%, 60% { background: #FFF1A8; } 100% { background: transparent; } }
 .lyr-flash { animation: lyrFlash 1.4s ease-out; border-radius: 8px; }
+/* v174: card tiles */
+.ctiles { margin: 6px 0 2px; }
+.ctg-h { font-size: 10px; letter-spacing: .06em; text-transform: uppercase; color: #6B6F80; margin: 6px 0 3px; }
+.ctg-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+.ctile { display: flex; flex-direction: column; align-items: flex-start; gap: 0; min-width: 0; text-align: left; border: 1px solid #E2DFD6; background: #F7F6F2; border-radius: 8px; padding: 3px 7px 4px; font: inherit; cursor: pointer; line-height: 1.2; }
+.ctile b { font-size: 15px; font-weight: 600; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ctile span { font-size: 11px; color: #6B6F80; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ctile b.txt { font-size: 13px; font-weight: 600; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.15; }
+.ctile.dim { opacity: .5; } .ctile.wait b { color: #9AA1C3; }
+.ctile[aria-pressed="true"] { background: #fff; border-color: #1E2340; box-shadow: inset 0 0 0 1px #1E2340; }
+.ctile-all { border: 0; background: none; padding: 4px 0 0; font: inherit; font-size: 12px; color: #2a5bd7; cursor: pointer; }
+.facts.csecs { margin-top: 4px; } .facts.csecs:not(:has(.csec:not([hidden]))) { display: none; }
+.csec { display: contents; } .csec[hidden] { display: none; }
+li.seg.compact .ctiles, li.seg.compact .facts.csecs { display: none; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 /* ☰ looks like the zoom buttons: white square, soft ring */
 #more-wrap { border: 0; padding: 0; background: none; box-shadow: none; }
@@ -1635,7 +1649,7 @@ window.GoogleDrive = (() => {
 
 </script>
 <script>
-const _BUILD_VERSION = 'v173';
+const _BUILD_VERSION = 'v174';
 // airmapper-lib (burritojustice/airmapper-lib), shared with Airmapper: how a row picks its shape, CNNs or
 // lat / lon (geometryOf), and the switch from dots to shapes by zoom (autoZoom). Pinned to a commit, with
 // the same commit in vendor/airmapper-lib.js for when jsDelivr can't be reached.
@@ -1895,7 +1909,10 @@ const I18N = {
     mm3d: '3D', mm3dFlat: 'Flat', mm3dHills: 'Hills', mm3dBldg: 'Hills + buildings',
     mm3dNote_flat: 'No terrain: lightest on memory. The 3D button still tilts.', mm3dNote_hills: 'Raised hills when you tilt (the 3D button).', mm3dNote_bldg: 'Raised hills, and buildings when you tilt with Buildings on.',
     mmFilter: 'Filter streets', mmFilterBtn: 'Quiet streets, dead ends, corners…',
-    secLand: 'Lots and land', secAround: 'Getting around', secPlaces: 'Places & Things', secAreas: 'Areas', secWater: 'History and water', secFiles: 'Your files', secFilesN: '{n} files',
+    secLand: 'Lots and land',
+    tl_lots: 'lots', tl_homes: 'homes', tl_people: 'people', tl_bike: 'bike', tl_muni: 'Muni routes', tl_slow: 'Slow Street',
+    tl_biz: 'businesses', tl_trees: 'street trees', tl_nextto: 'next to', tl_district: 'district', tl_hood: 'neighborhood', tl_groups: 'neighbor groups',
+    tlOpen: 'Show the details', tlAll: 'Show everything', tlFewer: 'Show less', secAround: 'Getting around', secPlaces: 'Places & Things', secAreas: 'Areas', secWater: 'History and water', secFiles: 'Your files', secFilesN: '{n} files',
     tile_lots: 'Lots', tile_areas: 'Areas', tile_muni: 'Muni', tile_bike: 'Bike', tile_businesses: 'Shops',
     layersHint: '“Close up” shows a layer once you zoom in to a few blocks.',
     lyr_lands: 'City-owned land', lgLands: 'City-owned land',
@@ -4838,6 +4855,64 @@ function cardText(s) {
   lines.push(linkFor([s]));
   return lines.join('\n');
 }
+
+/* ---------- v174: card tiles: a summary of a street in groups (like Layers), each tile opening its details ---------- */
+const CardTiles = (() => {
+  const KEY = 'bp-card-sec';
+  // the section a card shows: picked on that card, else the last picked anywhere ('' = none, '*' = everything)
+  const own = new Map();
+  let last = (() => { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } })();
+  const secOf = cnn => own.has(cnn) ? own.get(cnn) : last;
+  const num = n => n == null ? null : Math.round(n).toLocaleString();
+  const firstPart = x => String(x).split(' · ')[0];
+  // [group, [[tile, section, value(s) → { v, l } or null while loading]]]
+  const GROUPS = [
+    ['secLand', [
+      ['lots', 'lots', s => { const r = Parcels.available() ? (Parcels.peek(s) || Facts.parcels(s)) : false; return r === false ? '' : r ? { v: num(r.lots || 0) } : null; }],
+      ['homes', 'lots', s => { const r = Parcels.available() ? (Parcels.peek(s) || Facts.parcels(s)) : false; return r === false ? '' : r ? { v: num(r.homes || 0) } : null; }],
+      ['people', 'people', s => { if (!Areas.has('cblk')) return ''; const e = (Areas.loaded('cblk') && Areas.census(s)) || Facts.census(s); return e ? { v: '~' + num(roundEst(e.people)) } : null; }],
+    ]],
+    ['secAround', [
+      ['bike', 'around', s => { const b = Transit.bike(s); return b == null ? null : { v: b.length ? firstPart(b[0]) : '' }; }],
+      ['muni', 'around', s => { const m = Transit.muni(s); return m == null ? null : { v: m.length ? num(m.length) : '' }; }],
+      ['slow', 'around', s => { const x = Transit.slow(s); return x == null ? null : { v: x ? t('yesHere') : '' }; }],
+    ]],
+    ['secPlaces', [
+      ['biz', 'biz', s => { if (!Tiles.has('businesses')) return ''; const r = Tiles.peek(s); if (r && r.businesses) return { v: num(bizShown(r.businesses).reduce((a, x) => a + x.shown.length, 0)) };
+        const f = Facts.biz(s); return f ? { v: num(f.n || 0) } : Facts.has(s) ? { v: '0' } : null; }],
+      ['trees', 'trees', s => { if (!Tiles.has('trees')) return ''; const r = Tiles.peek(s); if (r && r.trees) return { v: num(r.trees.n) };
+        const f = Facts.trees(s); return f ? { v: num(f.n || 0) } : Facts.has(s) ? { v: '0' } : null; }],
+      ['nextto', 'around', s => { const nx = Nearby.of(s); return nx == null ? null : { v: nx.length ? num(nx.length) : '' }; }],
+    ]],
+    ['secAreas', [
+      ['district', 'areas', s => { const a = (Areas.ready && Areas.has && Areas.of('sup', s)) || []; return { v: s.sup ? 'D' + String(s.sup).split(/[;,] ?/).join(' · D') : '', l: (a[0] && a[0].col) || t('tl_district') }; }],
+      ['hood', 'areas', s => ({ v: s.anhood || '', l: t('tl_hood') })],
+      ['groups', 'groups', s => { const r = Groups.of(s); return r == null ? null : { v: r.hoods.length ? num(r.groups.length) : '' }; }],
+    ]],
+  ];
+  function tilesHTML(s) {
+    const sec = secOf(s.cnn);
+    return `<div class="ctiles" data-ctiles="${s.cnn}">` + GROUPS.map(([g, ts]) => {
+      const cells = ts.map(([k, sk, f]) => { let r; try { r = f(s); } catch (e) { r = null; } if (r === '') return '';
+        const wait = r == null, v = wait ? '…' : r.v, dim = !wait && !v;
+        return `<button type="button" class="ctile${dim ? ' dim' : ''}${wait ? ' wait' : ''}" data-ctile="${s.cnn}" data-csec="${sk}" aria-pressed="${sec === sk || sec === '*'}" title="${esc(t('tlOpen'))}"><b${!dim && v && !/^[~\d,.]+$/.test(v) ? ' class="txt"' : ''}>${esc(dim ? '–' : v)}</b><span>${esc((r && r.l) || t('tl_' + k))}</span></button>`; }).join('');
+      return cells ? `<div class="ctg"><div class="ctg-h">${esc(t(g))}</div><div class="ctg-row">${cells}</div></div>` : '';
+    }).join('') + `<button type="button" class="ctile-all" data-ctile="${s.cnn}" data-csec="*" aria-pressed="${sec === '*'}">${esc(t(sec === '*' ? 'tlFewer' : 'tlAll'))}</button></div>`;
+  }
+  // the details, each in its section; only the open one shows (the rest stay in the page, so their loaders keep working)
+  const wrap = (s, sk, html) => html && html.trim() ? `<div class="csec" data-sec="${sk}"${secOf(s.cnn) === sk || secOf(s.cnn) === '*' ? '' : ' hidden'}>${html}</div>` : '';
+  function pick(cnn, sk) {
+    const cur = secOf(cnn), next = cur === sk ? '' : sk;
+    own.set(cnn, next); last = next === '*' ? last : next; try { localStorage.setItem(KEY, last); } catch (e) { }
+    const li = document.querySelector(`#seg-list li.seg[data-cnn="${cnn}"]`);
+    if (!li) return;
+    li.querySelectorAll('.csec').forEach(d => d.hidden = !(next === '*' || d.dataset.sec === next));
+    li.querySelectorAll('[data-csec]').forEach(b => b.setAttribute('aria-pressed', next === '*' || b.dataset.csec === next));
+    const all = li.querySelector('.ctile-all'); if (all) all.textContent = t(next === '*' ? 'tlFewer' : 'tlAll');
+  }
+  return { tilesHTML, wrap, pick, secOf };
+})();
+
 function cardHTML(s) {
   const on = state.checked.has(s.cnn);
   const tags = [];
@@ -4872,20 +4947,22 @@ function cardHTML(s) {
       ${Drops.picked(s)}
       ${Ride.noteRow(s)}
       <dt>${esc(t('addrLabel'))}</dt><dd>${addr}</dd>
-      ${Areas.facts(s)}
-      <dt>${esc(t('zip'))}</dt><dd>${esc(s.zip)}</dd>
-      <dt>${esc(t('nhood'))}</dt><dd>${hoodsHTML(s)}</dd>
-      ${censusFacts(s)}
       <dt>${esc(t('length'))}</dt><dd>${esc(t('ft', { n: fmtFt(s.len) }))} · <a href="${esc(streetViewUrl(s))}" target="_blank" rel="noopener" class="sv-link">${esc(t('streetView'))}</a></dd>
       ${RideParts.get(s.cnn) ? `<dt>${esc(t('ridPartRow'))}</dt><dd class="rid-part">${esc(RideParts.text(s))}</dd>` : ''}
       <dt>${esc(t('slope'))}</dt><dd data-slope="${s.cnn}">${slopeHTML(s)}</dd>
       ${Sweep.row(s)}
-      ${transitFacts(s)}
-      ${parcelFacts(s)}
-      ${tileFacts(s, 'trees')}
-      ${nearbyHTML(s)}
     </dl>
     <div class="profile" data-profile="${s.cnn}" aria-label="${esc(t('profileTitle'))}">${profileHTML(s)}</div>
+    ${CardTiles.tilesHTML(s)}
+    <dl class="facts csecs">
+      ${CardTiles.wrap(s, 'lots', parcelFacts(s))}
+      ${CardTiles.wrap(s, 'people', censusFacts(s))}
+      ${CardTiles.wrap(s, 'around', transitFacts(s))}
+      ${CardTiles.wrap(s, 'biz', nearbyHTML(s, true))}
+      ${CardTiles.wrap(s, 'trees', tileFacts(s, 'trees'))}
+      ${CardTiles.wrap(s, 'areas', `${Areas.facts(s)}<dt>${esc(t('zip'))}</dt><dd>${esc(s.zip)}</dd><dt>${esc(t('nhood'))}</dt><dd>${hoodsHTML(s)}</dd>`)}
+      ${CardTiles.wrap(s, 'groups', groupsFacts(s))}
+    </dl>
   </li>`;
 }
 
@@ -5026,6 +5103,8 @@ function setupResultsEvents() {
     if (s) Drops.showExtent(s);
   });
   $('seg-list').addEventListener('click', e => {
+    const ct = e.target.closest('[data-ctile]');   // v174: a card tile opens its details
+    if (ct) { e.stopPropagation(); CardTiles.pick(+ct.dataset.ctile, ct.dataset.csec); return; }
     const blk = e.target.closest('[data-blk]');
     if (blk) { SelAreas.cardClick(e, blk); return; }
     const chip = e.target.closest('[data-copy]');
@@ -8549,8 +8628,8 @@ const bizShown = list => list.map(a => ({ ...a, shown: a.items.filter(i => bizAl
 // v130: the block's own businesses (by address) and its neighborhood groups (by Planning neighborhood) are facts
 // about the block; the Nearby part lists what's ticked in the ◎ Nearby panel (your files, schools, clinics, fire and
 // police, city land), by the same How near, with a link to open Nearby from this street
-function nearbyHTML(s) {
-  const own = tileFacts(s, 'biz') + groupsFacts(s);
+function nearbyHTML(s, noGroups) {   // v174: card tiles show the groups on their own (noGroups)
+  const own = tileFacts(s, 'biz') + (noGroups ? '' : groupsFacts(s));
   const near = Drops.facts(s, k => NearbyView.wants(k)) + NearbyView.cardFacts(s);
   if (!near.trim()) return own;
   const { cur, opts } = Drops.nearOptions(), how = (opts.find(([v]) => v === cur) || [, ''])[1];
