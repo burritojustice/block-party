@@ -2,6 +2,14 @@
 
 All changes are in `index.html` unless noted. `data/streets.json` and `scripts/build_data.py` are unchanged since v1.
 
+## v176
+
+- **Card tiles open what they show.** Tapping a tile on a card (Lots, Trees, Businesses…) now opens its lists too, so one tap is enough.
+- **Assessor blocks on the map.** With Parcels → Assessor on, zoomed out (below 14) the map colors whole assessor blocks instead of lots, which tippecanoe thins out at those zooms anyway. They fade into lots between 14 and 15. By default a block takes the median of what the lots are colored by (value, land $/sq ft, year built); the Lots key has a "Zoomed out, blocks show" menu with median value, median land $/sq ft (all or recent sales), median year built, the spread of value or land $/sq ft within the block (highest minus lowest), and the homeowner's share. The spreads and median value need sf-blocks #252 and a new Assessor build; until then those choices stay hidden.
+- **Condo and apartment units as a table.** A building's units list is now a table (unit, sq ft, assessed, last sale year) in unit order, scrolling inside the record. The kind is shown once ("mostly Condo") and only noted on units that differ (a store condo, parking). Long event lists show 12 rows, then "Show N more" as a second table.
+- **Turning location off.** ◎ again (when the map is on you) turns location off, and the Nearby panel has a "Stop using my location" button. Picking streets while Nearby is set to "near me" switches it to your streets.
+- **Thinner multi-unit outlines.** The ring around condo / multi-unit lots is about half as wide.
+
 ## v175
 
 - **Assessor charts on block cards:** a picked assessor block's card shows the Assessor's numbers and three charts, from sf-blocks' block summaries:
