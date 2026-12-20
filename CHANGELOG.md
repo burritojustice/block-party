@@ -2,6 +2,12 @@
 
 All changes are in `index.html` unless noted. `data/streets.json` and `scripts/build_data.py` are unchanged since v1.
 
+## v177
+
+- **Clicking an assessor block no longer zooms in.**
+- **Blocks in the bay sit under the water.** Assessor blocks that are underwater (4591A at India Basin and others) are drawn under the basemap's water, with their outline still showing, the same way census density is.
+- **Year built: 1900 is its own color.** Blocks whose median is exactly 1900 get a class of their own, and hovering one says how many of its parcels give 1900, which often just means "old, year not known". The block medians themselves are fixed in sf-blocks #255: they counted each condo unit, so one new condo building made a SoMa block read as built in the 2000s.
+
 ## v176
 
 - **Card tiles open what they show.** Tapping a tile on a card (Lots, Trees, Businesses…) now opens its lists too, so one tap is enough.
