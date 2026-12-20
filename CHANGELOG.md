@@ -2,6 +2,15 @@
 
 All changes are in `index.html` unless noted. `data/streets.json` and `scripts/build_data.py` are unchanged since v1.
 
+## v178
+
+- **Year built and last sale have their own palettes.** Year built is viridis (dark purple for the oldest, yellow for the newest), and last sale is cividis (navy to yellow). Neither shares colors with the money fields.
+- **Zoomed out, blocks show the same thing as the lots.** By default a block now takes the median of whatever the lots are colored by, in the same units and colors: assessed value, land, structure, land $/sq ft, year built, last sale, units, stories, building sq ft, condos on a lot, or most common use. Land use, zoning and kind of property have no block version, so blocks show total assessed value for those. Other choices are still in the "Zoomed out, blocks show" menu.
+- **Whole-block totals.** Blocks can be colored by total assessed value, total land or total structures, and hovering a block shows all three ("Whole block: $12.4M ($7.1M land, $5.3M structures)"). These need sf-blocks #257 and a new Assessor build.
+- **Block charts on street cards.** A street card's Lots section now lists the assessor blocks its lots are on, each with the year built, sales and building work charts. The first one is open. Before, the charts were only on block cards from Select blocks, which is why they weren't showing on phones.
+- **Phones: Start over, Clear selections and Options are under the map,** above the results they act on.
+- **Phones: the page no longer runs off the right edge.** One card's sweeping pill ("Sweeping: Tomorrow 12 PM") and the Pick blocks buttons were wider than the screen, which made the whole page 430 px wide on a 390 px phone and cut off Options, the map controls and the cards' right side.
+
 ## v177
 
 - **Clicking an assessor block no longer zooms in.**
