@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build: v176 -->
+<!-- build: v177 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -1664,7 +1664,7 @@ window.GoogleDrive = (() => {
 
 </script>
 <script>
-const _BUILD_VERSION = 'v176';
+const _BUILD_VERSION = 'v177';
 // airmapper-lib (burritojustice/airmapper-lib), shared with Airmapper: how a row picks its shape, CNNs or
 // lat / lon (geometryOf), and the switch from dots to shapes by zoom (autoZoom). Pinned to a commit, with
 // the same commit in vendor/airmapper-lib.js for when jsDelivr can't be reached.
@@ -1925,7 +1925,7 @@ const I18N = {
     mm3dNote_flat: 'No terrain: lightest on memory. The 3D button still tilts.', mm3dNote_hills: 'Raised hills when you tilt (the 3D button).', mm3dNote_bldg: 'Raised hills, and buildings when you tilt with Buildings on.',
     mmFilter: 'Filter streets', mmFilterBtn: 'Quiet streets, dead ends, corners…',
     secLand: 'Lots and land',
-    asrBlkHead: 'Zoomed out, blocks show', asrBlkAuto: 'The median: {f}', perSqft: '/sq ft',
+    asrBlk1900: '{n} of {of} parcels say 1900, which often just means old (year not known).', asrBlkHead: 'Zoomed out, blocks show', asrBlkAuto: 'The median: {f}', perSqft: '/sq ft',
     asrBy_value: 'median assessed value', asrBy_lpsf: 'median land $/sq ft', asrBy_lpsfr: 'median land $/sq ft, recent sales', asrBy_yb: 'median year built',
     asrBy_vspread: 'spread in assessed value (highest − lowest)', asrBy_lspread: 'spread in land $/sq ft (highest − lowest)', asrBy_hox: 'homeowner\'s exemption share',
     asrParcels: 'parcels', asrUnits: 'units', asrBuiltMedian: 'median year built', asrLandPsf: 'land per sq ft (median)', asrLandPsfRecent: 'land per sq ft, recent sales', asrHox: 'homeowner\'s exemption',
@@ -11723,7 +11723,7 @@ const AsrMap = (() => {
     value: { get: r => r.value_median, pal: 'money', breaks: [100e3, 250e3, 500e3, 750e3, 1e6, 1.5e6, 2e6, 3e6, 5e6], money: true },
     lpsf: { get: r => r.land_psf_median, pal: 'money', breaks: [25, 50, 100, 150, 250, 400, 600, 1000], money: true, per: true },
     lpsfr: { get: r => r.land_psf_recent_median, pal: 'money', breaks: [100, 250, 500, 750, 1000, 1500, 2000], money: true, per: true },
-    yb: { get: r => r.built_median, pal: 'time', rev: true, breaks: [1890, 1900, 1906, 1915, 1925, 1940, 1960, 1990], year: true },
+    yb: { get: r => r.built_median, pal: 'time', rev: true, breaks: [1890, 1900, 1901, 1906, 1915, 1925, 1940, 1960, 1990], year: true },   // v177: 1900 alone, often a placeholder
     vspread: { get: r => r.value_max != null && r.value_min != null ? r.value_max - r.value_min : null, pal: 'money', breaks: [250e3, 500e3, 1e6, 2e6, 5e6, 10e6, 25e6], money: true },
     lspread: { get: r => r.land_psf_max != null && r.land_psf_min != null ? r.land_psf_max - r.land_psf_min : null, pal: 'money', breaks: [25, 50, 100, 200, 400, 800, 1600], money: true, per: true },
     hox: { get: r => r.hox_share != null ? Math.round(r.hox_share * 100) : null, pal: 'size', breaks: [10, 20, 30, 40, 50, 60, 70], pct: true },
@@ -11744,7 +11744,7 @@ const AsrMap = (() => {
       const d = AsrBlocks.all() || {}, feats = [];
       for (const n of Areas.inBox('ablk', [-123.2, 37.6, -122.3, 37.9])) {
         const r = d[n], g = Areas.geom('ablk', n); if (!r || !g) continue;
-        const props = { n }; for (const [k, f] of Object.entries(FIELDS)) { const v = f.get(r); if (v != null) props[k] = v; }
+        const props = { n, p1900: r.built_1900 || 0, parcels: r.parcels || 0 }; for (const [k, f] of Object.entries(FIELDS)) { const v = f.get(r); if (v != null) props[k] = v; }
         feats.push({ type: 'Feature', properties: props, geometry: g });
       }
       if (!mapReady) return;
@@ -11756,11 +11756,9 @@ const AsrMap = (() => {
         const pop = new maplibregl.Popup({ closeButton: false, closeOnClick: false, className: 'bp-pop' });
         map.on('mousemove', FILL, e => { if (map.getZoom() >= 15) return pop.remove(); const f = e.features[0]; if (!f) return;
           const k = field(), v = f.properties[k];
-          pop.setLngLat(e.lngLat).setHTML(`<b>${esc(t('blkChip'))} ${esc(f.properties.n)}</b><br>${esc(t('asrBy_' + k))}: ${v == null ? '—' : esc(fmt(k, v))}`).addTo(map); });
+          const ph = k === 'yb' && f.properties.p1900 >= Math.max(1, f.properties.parcels / 4) ? `<br><span class="muted">${esc(t('asrBlk1900', { n: (+f.properties.p1900).toLocaleString(), of: (+f.properties.parcels).toLocaleString() }))}</span>` : '';
+          pop.setLngLat(e.lngLat).setHTML(`<b>${esc(t('blkChip'))} ${esc(f.properties.n)}</b><br>${esc(t('asrBy_' + k))}: ${v == null ? '—' : esc(fmt(k, v))}${ph}`).addTo(map); });
         map.on('mouseleave', FILL, () => pop.remove());
-        map.on('click', FILL, e => { if (map.getZoom() >= 14.5) return; const g = e.features[0] && Areas.geom('ablk', e.features[0].properties.n); if (!g) return;
-          const pts = (g.type === 'Polygon' ? [g.coordinates] : g.coordinates).flat(2), xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
-          map.fitBounds([[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]], { padding: 80, maxZoom: 17, duration: reducedMotion() ? 0 : 700 }); });
       }
       built = true;
     })();
@@ -11770,11 +11768,14 @@ const AsrMap = (() => {
   const colorsOf = f => lotRamp(f.pal, f.breaks.length + 1, f.rev);
   function sync() {
     if (!mapReady) return;
-    if (!on()) { for (const id of [FILL, LINE]) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', 'none'); return; }
+    if (!on()) { for (const id of [FILL, LINE]) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', 'none'); Areas.syncWater(); return; }
     if (!built) { build(); return; }
     const k = field(), f = FIELDS[k], cs = colorsOf(f);
+    const w = map.getStyle().layers.find(l => l.id.startsWith('bp-water-over-'));
+    if (w) map.moveLayer(FILL, w.id);   // v177: blocks drawn under water (4591A and others in the bay); their lines stay on top
     map.setPaintProperty(FILL, 'fill-color', ['case', ['has', k], ['step', ['get', k], cs[0], ...f.breaks.flatMap((b, i) => [b, cs[i + 1]])], '#E4E2DB']);
     for (const id of [FILL, LINE]) map.setLayoutProperty(id, 'visibility', 'visible');
+    Areas.syncWater();
   }
   // the key's row: what the blocks show when zoomed out
   function keyHTML() {
@@ -11786,7 +11787,8 @@ const AsrMap = (() => {
     return `<div class="lots-blk"><div class="lots-sec">${esc(t('asrBlkHead'))}</div><select id="asr-blk-by" aria-label="${esc(t('asrBlkHead'))}">${opts.map(([v, l]) => `<option value="${v}" ${v === pick ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>${legend}</div>`;
   }
   function setPick(v) { pick = v; try { localStorage.setItem(KEY, v); } catch (e) { } sync(); }
-  return { sync, keyHTML, setPick, build };
+  const shown = () => on() && built && mapReady && !!map.getLayer(FILL);
+  return { sync, keyHTML, setPick, build, shown };
 })();
 
 const SelAreas = (() => {
@@ -12881,8 +12883,7 @@ const Areas = (() => {
     // show each set as its mode says, load what's needed, and redo the map key
     apply() {
       if (!mapReady) return;
-      const dens = Areas.densityShown();
-      for (const id of waterOver) map.setLayoutProperty(id, 'visibility', dens && !satOn ? 'visible' : 'none');
+      Areas.syncWater();
       applyBasemap();
       for (const k of sets.keys()) {
         const m = modeOf(k), on = m !== 'off', c = sets.get(k).c;
@@ -12929,6 +12930,12 @@ const Areas = (() => {
       applyParcelStyle();   // parcels turn to lot lines while density shows
     },
     densityShown: () => [...sets.keys()].some(k => modeOf(k) === 'density'),
+    // the copies of the basemap's water show over census density and (v177) assessor blocks, so the bay stays water
+    syncWater() {
+      if (!mapReady) return;
+      const show = (Areas.densityShown() || AsrMap.shown()) && !satOn;
+      for (const id of waterOver) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', show ? 'visible' : 'none');
+    },
     overDensity: () => overDensity,
     // the shaded set tints the areas the checked blocks and corners are in
     updateShade() {
