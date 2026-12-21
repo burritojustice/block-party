@@ -2,6 +2,13 @@
 
 All changes are in `index.html` unless noted. `data/streets.json` and `scripts/build_data.py` are unchanged since v1.
 
+## v182
+
+- **Land use and Zoning get the same map key as Assessor.** Choosing Parcels → Land use or Zoning in Layers now shows the Lots key straight away: "Color lots by", the categories with counts for the lots in view, and Filters. The folded key also says "Coloring by Land use" (or Zoning) with its colors, and the toolbar shows "Lots: Land use ▾ ✕".
+  - You no longer need to open the Land use row in the key to see the categories.
+  - Picking an Assessor field from the key's menu switches the layer to Assessor; picking Land use or Zoning switches back.
+- Filters work on Planning's lots too, by land use or zoning. Assessor fields aren't in Planning's tiles, so the filter menu leaves them out there.
+
 ## v181
 
 - **＋ Add as a card.** The pinned record for a lot or a block now has an "＋ Add as a card" button. The panel is for looking around, one record at a time; a card is for keeping, since it goes in the link, Copy / Save, the Table and Nearby. Once added, the button reads "✓ On your list" and takes you to the card. On phones it scrolls down to the card.

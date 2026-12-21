@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build: v181 -->
+<!-- build: v182 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -1679,7 +1679,7 @@ window.GoogleDrive = (() => {
 
 </script>
 <script>
-const _BUILD_VERSION = 'v181';
+const _BUILD_VERSION = 'v182';
 // airmapper-lib (burritojustice/airmapper-lib), shared with Airmapper: how a row picks its shape, CNNs or
 // lat / lon (geometryOf), and the switch from dots to shapes by zoom (autoZoom). Pinned to a commit, with
 // the same commit in vendor/airmapper-lib.js for when jsDelivr can't be reached.
@@ -7269,7 +7269,7 @@ const parcelLinesOnly = () => overlayMode.landuse === 'borders' || (overlayMode.
 function applyParcelStyle() {
   if (!mapReady || !map.getLayer('bp-lyr-landuse-fill')) return;
   const lines = parcelLinesOnly();
-  map.setPaintProperty('bp-lyr-landuse-fill', 'fill-opacity', lines || overlayMode.landuse === 'assessor' ? 0 : 0.32);
+  map.setPaintProperty('bp-lyr-landuse-fill', 'fill-opacity', lines || overlayMode.landuse === 'assessor' ? 0 : CardLots.luOpacity(0.32));
   map.setPaintProperty('bp-lyr-landuse-line', 'line-color', lines ? '#3F4350' : '#8A8478');
   map.setPaintProperty('bp-lyr-landuse-line', 'line-opacity', lines ? 0.55 : 0.35);
   map.setPaintProperty('bp-lyr-landuse-line', 'line-width', ['interpolate', ['linear'], ['zoom'], 15, lines ? 0.35 : 0.2, 18, lines ? 1.2 : 0.8]);
@@ -7281,8 +7281,8 @@ function updateLanduseLegend() {
   const li = $('lg-lyr-landuse'); if (!li) return;
   const zoning = overlayMode.landuse === 'zoning', asr = overlayMode.landuse === 'assessor' && !parcelLinesOnly();
   $('lg-landuse-title').textContent = asr ? t('lgAssessor', { p: t('lp_' + CardLots.aBy) }) : t(parcelLinesOnly() ? 'lgParcelLines' : zoning ? 'lgZoning' : 'lgLanduse');
-  li.querySelector('.lg-more').hidden = parcelLinesOnly() || asr;
-  const rows = parcelLinesOnly() || asr ? [] : zoning ? ZONE_GROUPS.map(([g, c]) => [c, t(g)]) : LANDUSE.map(([k, c]) => [c, landuseName(k)]);
+  li.querySelector('.lg-more').hidden = parcelLinesOnly() || asr || CardLots.pl();   // v182: the Lots key above has the rows
+  const rows = parcelLinesOnly() || asr || CardLots.pl() ? [] : zoning ? ZONE_GROUPS.map(([g, c]) => [c, t(g)]) : LANDUSE.map(([k, c]) => [c, landuseName(k)]);
   $('lg-landuse-table').innerHTML = rows.map(([c, n, i]) => asr
     ? `<tr data-lots-i="${i}" class="lots-row${CardLots.rowOff(CardLots.aBy, i) ? ' off' : ''}"><td><i style="background:${c}"></i></td><td>${esc(n)}</td><td class="n">${CardLots.countOf(i)}</td></tr>`
     : `<tr data-hl="${c}"><td><i style="background:${c}"></i></td><td>${esc(n)}</td></tr>`).join('');
@@ -7392,7 +7392,9 @@ const CardLots = (() => {
   const FILL = 'bp-card-lots-fill', AFILL = 'bp-card-lots-afill', LINE = 'bp-card-lots-line';
   let opened = new Set(), by = 'landuse', aBy = 'value', ids = [], active = false, waiting = false;
   const asr = () => typeof overlayMode !== 'undefined' && overlayMode.landuse === 'assessor';   // Layers → Parcels → Assessor
-  const shownBy = () => active ? by : aBy;
+  // v182: Layers → Parcels → Land use / Zoning (Planning's tiles) gets the same key as Assessor: the field is the mode
+  const pl = () => typeof overlayMode !== 'undefined' && (overlayMode.landuse === 'landuse' || overlayMode.landuse === 'zoning');
+  const shownBy = () => active ? by : pl() ? overlayMode.landuse : aBy;
   const prop = k => LOT_PROPS.find(p => p.k === k);
   const has = () => mapReady && map.getLayer(FILL);
   const isNum = k => ['==', ['typeof', ['get', k]], 'number'];
@@ -7447,13 +7449,14 @@ const CardLots = (() => {
     if (typeof v !== 'number') return -1;
     let i = 0; while (i < p.breaks.length && v >= p.breaks[i]) i++; return i;
   }
-  const passes = (A, except) => filters().every(([k, v]) => k === except || v.has(bucketOf(prop(k), A)));
+  const passes = (A, except) => filters().every(([k, v]) => k === except || (pl() && !active && prop(k).grp !== 'lu') || v.has(bucketOf(prop(k), A)));
+  const luOpacity = op => { const f = filters().filter(([k]) => prop(k).grp === 'lu'); return f.length ? ['case', ['all', ...f.map(([k, v]) => ['in', bucket(prop(k)), ['literal', [...v]]])], op, 0] : op; };
   const isShown = (k, A) => passes(A);
   // how many lots in each row: the ones in view (Parcels → Assessor) or the checked streets' (a card's lots)
   let counts = {}, countSig = '', aHasLu = null;
   function recount() {
     if (!has()) return;
-    const lyr = active ? AFILL : 'bp-lyr-assessor-fill'; if (!map.getLayer(lyr)) return;
+    const lyr = active ? AFILL : pl() ? 'bp-lyr-landuse-fill' : 'bp-lyr-assessor-fill'; if (!map.getLayer(lyr)) return;
     const seen = new Map();
     for (const f of map.queryRenderedFeatures({ layers: [lyr] })) if (!seen.has(f.properties.mapblklot)) seen.set(f.properties.mapblklot, f.properties);
     if (seen.size && aHasLu === null) aHasLu = [...seen.values()].some(A => 'landuse' in A);
@@ -7508,11 +7511,11 @@ const CardLots = (() => {
     const seg = `<span class="lots-seg" role="group" aria-label="${esc(t('lotsKeyShow'))}"><button type="button" data-lots-only="1" aria-pressed="${only}">${esc(t('lotsShowOnly'))}</button><button type="button" data-lots-only="0" aria-pressed="${!only}">${esc(t('lotsShowAll'))}</button></span>`;
     // v170 (2b): once the colored field is filtered, its colors say little: point at the menu, with an example
     const hint = picks[p.k] ? LOTS_COMMON.find(k => k !== p.k && !picks[k] && (prop(k).grp === 'a' || active || asr())) : null;
-    const head = `<div class="lots-sec">${esc(t('lotsColorBy'))}</div><div class="lots-key-head"><select id="lots-key-by" class="${hint ? 'nudge' : ''}" aria-label="${esc(t('lotsColorBy'))}"><optgroup label="${esc(t('lotsGrpLu'))}">${opts('lu', p.k, () => active || asr())}</optgroup><optgroup label="${esc(t('lotsGrpA'))}">${opts('a', p.k)}</optgroup></select></div>`;
+    const head = `<div class="lots-sec">${esc(t('lotsColorBy'))}</div><div class="lots-key-head"><select id="lots-key-by" class="${hint ? 'nudge' : ''}" aria-label="${esc(t('lotsColorBy'))}"><optgroup label="${esc(t('lotsGrpLu'))}">${opts('lu', p.k, () => active || asr() || pl())}</optgroup><optgroup label="${esc(t('lotsGrpA'))}">${opts('a', p.k)}</optgroup></select></div>`;
     const next = hint ? `<div class="lots-next">${esc(t('lotsNudge', { f: t('lp_' + hint) }))}</div>` : '';
     const chips = filters().map(([k]) => `<span class="lot-chip${k === fField ? ' on' : ''}"><button type="button" data-chip-go="${k}" title="${esc(t('lotsChipEdit'))}">${esc(t('lp_' + k))}: ${esc(chipText(k))}</button><button type="button" data-chip-x="${k}" aria-label="${esc(t('lotsChipClear'))}" title="${esc(t('lotsChipClear'))}">✕</button></span>`).join('');
     const notP = q => q.k !== p.k;
-    const add = `<select id="lots-filter-by" aria-label="${esc(t('lotsFilterBy'))}"><option value="">${esc(t('lotsFilterBy'))}</option><optgroup label="${esc(t('lotsGrpLu'))}">${opts('lu', fField, notP)}</optgroup><optgroup label="${esc(t('lotsGrpA'))}">${opts('a', fField, notP)}</optgroup></select>`;
+    const add = `<select id="lots-filter-by" aria-label="${esc(t('lotsFilterBy'))}"><option value="">${esc(t('lotsFilterBy'))}</option><optgroup label="${esc(t('lotsGrpLu'))}">${opts('lu', fField, notP)}</optgroup>${pl() && !active ? '' : `<optgroup label="${esc(t('lotsGrpA'))}">${opts('a', fField, notP)}</optgroup>`}</select>`;
     const fBlock = fField && fField !== p.k ? `<div class="lots-filter"><div class="lots-filter-head">${esc(t('lotsFilterOf', { f: t('lp_' + fField) }))} <button type="button" class="lots-only-btn" data-filter-done>${esc(t('lotsFilterDone'))}</button></div>${rowsHTML(fField, true)}</div>` : '';
     const fHead = filters().length && lastSeen.size ? t('lotsFiltersN', { n: nShown.toLocaleString(), of: lastSeen.size.toLocaleString() }) : t('lotsFilters');
     $('lg-lotseg').innerHTML = seg;   // v171: in the key's title row, to keep the key narrow
@@ -7538,9 +7541,9 @@ const CardLots = (() => {
   }
   function syncMenu() {
     const w = $('lots-wrap'); if (!w) return;
-    w.hidden = !active && !asr();
+    w.hidden = !active && !asr() && !pl();
     $('lots-name').textContent = t('lp_' + shownBy());
-    const on = active || asr(), li = $('lg-lots'), lg = $('legend');
+    const on = active || asr() || pl(), li = $('lg-lots'), lg = $('legend');
     li.hidden = !on;
     if (on) li.innerHTML = legendHTML(prop(shownBy()));
     // lots just came on: open the map key to just their key (unless it's been opened to everything by hand)
@@ -7588,6 +7591,7 @@ const CardLots = (() => {
       map.setPaintProperty('bp-lyr-assessor-fill', 'fill-outline-color', outline(prop(aBy)));
       map.setPaintProperty('bp-lyr-assessor-fill', 'fill-opacity', asr() && !parcelLinesOnly() ? opacity(aBy, 0.85) : 0);
     }
+    if (pl()) applyParcelStyle();   // v182: Land use / Zoning filters on Planning's parcels
   }
   // the lots being colored: all of them with Parcels → Assessor, else the checked streets' (a card's lots)
   const scope = () => asr() ? true : ['in', ['get', 'mapblklot'], ['literal', active ? ids : []]];
@@ -7643,7 +7647,7 @@ const CardLots = (() => {
   }
   function sync() { readOpen(); refresh(); }
   function off() {
-    if (asr()) setOverlay('landuse', 'off');
+    if (asr() || pl()) setOverlay('landuse', 'off');
     document.querySelectorAll('#seg-list details.fold[data-fold="landuse"][open], #seg-list details.fold[data-fold="zoning"][open]').forEach(d => { d.open = false; });
     opened.clear(); refresh(); $('lots-pop').hidden = true; $('lots-btn').setAttribute('aria-expanded', 'false');
   }
@@ -7652,7 +7656,8 @@ const CardLots = (() => {
     countSig = ''; counts = {};
     if (p.grp === 'a') aBy = k;
     if (active) by = k;
-    else if (p.grp === 'lu' && asr()) setOverlay('landuse', k);   // only the Parcels layer showing: Land use / Zoning are its own modes
+    else if (p.grp === 'lu' && (asr() || pl())) setOverlay('landuse', k);   // only the Parcels layer showing: Land use / Zoning are its own modes
+    else if (p.grp === 'a' && pl()) setOverlay('landuse', 'assessor');   // v182: from Land use / Zoning to an Assessor field
     refresh(); updateLanduseLegend(); AsrMap.sync();
   }
   // a row of an open Land use or Zoning fold under the pointer: its lots stay, the rest fade
@@ -7818,7 +7823,7 @@ const CardLots = (() => {
     };
     // counts follow the view; too far out, the tiles leave lots out, so say so once
     let zoomSaid = false;
-    map.on('idle', () => { if (on()) recount(); });
+    map.on('idle', () => { if (on() || pl()) recount(); });
     let wasClose = false;
     map.on('zoomend', () => {
       const close = labelsOn(); if (close !== wasClose) { wasClose = close; applyBasemap(); }
@@ -7896,7 +7901,7 @@ const CardLots = (() => {
   // v169: the filters in a line, for the table's head
   const filterText = () => filters().map(([k]) => t('lp_' + k) + ': ' + chipText(k)).join(' · ');
   return { tableLots, filterText, openAt: (lot, ll) => openAtFn && openAtFn(lot, ll), selectLot: lot => selectFn && selectFn(lot),
-    toggle, sync, refresh, wire, off, setBy, legendRows, pick, rowOff, countOf, recount, labelsOn, fromHash: h => fromHashFn && fromHashFn(h), openBlock: (n, ll) => openBlockFn && openBlockFn(n, ll), syncAdd: () => syncAddFn && syncAddFn(), syncKey: () => syncMenu(), get active() { return active; }, get by() { return by; }, get aBy() { return aBy; }, get ids() { return ids; } };
+    luOpacity, pl, toggle, sync, refresh, wire, off, setBy, legendRows, pick, rowOff, countOf, recount, labelsOn, fromHash: h => fromHashFn && fromHashFn(h), openBlock: (n, ll) => openBlockFn && openBlockFn(n, ll), syncAdd: () => syncAddFn && syncAddFn(), syncKey: () => syncMenu(), get active() { return active; }, get by() { return by; }, get aBy() { return aBy; }, get ids() { return ids; } };
 })();
 const LotRec = (() => {
   const files = new Map();
