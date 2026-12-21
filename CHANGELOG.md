@@ -2,6 +2,11 @@
 
 All changes are in `index.html` unless noted. `data/streets.json` and `scripts/build_data.py` are unchanged since v1.
 
+## v181
+
+- **＋ Add as a card.** The pinned record for a lot or a block now has an "＋ Add as a card" button. The panel is for looking around, one record at a time; a card is for keeping, since it goes in the link, Copy / Save, the Table and Nearby. Once added, the button reads "✓ On your list" and takes you to the card. On phones it scrolls down to the card.
+- Cards hold lots or assessor blocks, not both. Adding a lot when you have block cards, or the other way round, replaces them, and the toast says so. Undo is in Select blocks.
+
 ## v180
 
 - **Clicking a block shows its record.** Zoomed out, a click on an assessor block pins its totals and charts (year built, sales, building work) in the record panel and outlines the block in yellow.
