@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build: v180 -->
+<!-- build: v181 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -997,6 +997,8 @@ li.seg[tabindex]:focus-visible { outline: 3px solid #1C7ED6; outline-offset: 2px
 .lotrec .lot-sum tr[data-k="tot"] td:not(.pc) { font-weight: 600; }
 .lot-about summary { list-style: none; cursor: pointer; margin-top: 8px; } .lot-about summary::-webkit-details-marker { display: none; }
 .lot-about summary .ab { color: var(--grape); font-size: 12px; white-space: nowrap; } .lot-about summary .ab::before { content: '▸ '; } .lot-about[open] summary .ab::before { content: '▾ '; }
+#lot-pin .pin-add { display: block; margin: 2px 0 6px; padding: 4px 12px; border: 2px solid #1E2340; border-radius: 999px; background: #fff; color: #1E2340; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+#lot-pin .pin-add.on { border-color: #D9D6CC; color: #6B6F80; font-weight: 500; }
 #lot-pin .pin-bar button { border: 0; background: none; cursor: pointer; color: #6B6F80; font: inherit; line-height: 1; padding: 2px 4px; }
 #lot-pin .x { font-size: 20px !important; } #lot-pin-full { font-size: 15px !important; }
 #lot-pin-go { margin-right: auto; font-size: 12px !important; color: var(--grape) !important; border: 1px solid #D5D2CA !important; border-radius: 999px; padding: 2px 8px !important; }
@@ -1211,7 +1213,7 @@ body.site-picker .apply-skip { display: block; margin: 8px 0 2px; font-size: 13p
 
   <div class="map-wrap">
     <div id="map" role="region" aria-label="Map"></div>
-    <div id="lot-pin" hidden><div class="pin-bar"><span class="pin-ico" data-i18n-title="lotPinHint" title="Pinned. A click on another lot shows it here.">📌</span><b id="lot-pin-title"></b><button type="button" id="lot-pin-full" data-i18n-title="lotPinFull" title="Full screen" aria-label="Full screen">⛶</button><button type="button" class="x" data-i18n-title="lotUnpin" title="Unpin" aria-label="Unpin">×</button></div><button type="button" id="lot-pin-go" hidden data-i18n="lotPinGo">◎ Back to the lot</button><div id="lot-pin-body"></div></div>
+    <div id="lot-pin" hidden><div class="pin-bar"><span class="pin-ico" data-i18n-title="lotPinHint" title="Pinned. A click on another lot shows it here.">📌</span><b id="lot-pin-title"></b><button type="button" id="lot-pin-full" data-i18n-title="lotPinFull" title="Full screen" aria-label="Full screen">⛶</button><button type="button" class="x" data-i18n-title="lotUnpin" title="Unpin" aria-label="Unpin">×</button></div><button type="button" id="lot-pin-go" hidden data-i18n="lotPinGo">◎ Back to the lot</button><button type="button" id="lot-pin-add" class="pin-add" hidden></button><div id="lot-pin-body"></div></div>
     <div class="busy-pill" id="busy" hidden aria-live="polite"></div>
     <div class="map-loading" id="map-loading"><span class="spin" aria-hidden="true"></span><span id="map-loading-text" data-i18n="loading">Loading streets…</span></div>
     <div class="map-ui" id="map-ui">
@@ -1677,7 +1679,7 @@ window.GoogleDrive = (() => {
 
 </script>
 <script>
-const _BUILD_VERSION = 'v180';
+const _BUILD_VERSION = 'v181';
 // airmapper-lib (burritojustice/airmapper-lib), shared with Airmapper: how a row picks its shape, CNNs or
 // lat / lon (geometryOf), and the switch from dots to shapes by zoom (autoZoom). Pinned to a commit, with
 // the same commit in vendor/airmapper-lib.js for when jsDelivr can't be reached.
@@ -1985,7 +1987,8 @@ const I18N = {
     lotNoPrices: 'The roll has no sale prices, only the date of the latest sale each year. "Assessed after" is the next year\'s value, which a sale resets to about the price paid. Two sales within one year show as one.',
     lotHox: 'Whether owners live there (the homeowner\'s exemption) is only shown as a share for whole blocks and areas, never for one place.',
     lotsBtn: 'Lots', lotsOffTitle: 'Stop coloring lots', lotsGrpLu: 'Planning, 2023', lotsGrpA: 'Assessor\'s roll', lotsLegendLu: 'Colors as in the card\'s Land use and Zoning lists.',
-    lotsUnder: 'under {v}', lotsOver: '{v} and up', lotsBefore: 'before {v}', lotsSince: '{v} on', lotPin: 'Pin', lotPinTitle: 'Keep this record at the side; a click on another lot shows it there', lotPinHint: 'Pinned. A click on another lot shows it here.', lotUnpin: 'Unpin',
+    lotsUnder: 'under {v}', lotsOver: '{v} and up', lotsBefore: 'before {v}', lotsSince: '{v} on', lotPin: 'Pin', pinAdd: '＋ Add as a card', pinAddTitle: 'Keep it on your list of cards: it goes in the link, Copy / Save and the Table', pinOnList: '✓ On your list', pinOnListTitle: 'Show its card',
+    pinAdded: 'Added {what} to your cards', pinAddedPhone: 'Added {what} · see your list below', pinAddedReplaced: 'Added {what}. Cards hold lots or blocks, not both, so it replaced {old}. Undo is in Select blocks.', pinRepBlk1: 'the block card', pinRepBlk: 'the {n} block cards', pinRepLot1: 'the lot card', pinRepLot: 'the {n} lot cards', pinRepArea1: 'the area card', pinRepArea: 'the {n} area cards', pinAddFailed: "Couldn't find that lot's outline to add it", lotPinTitle: 'Keep this record at the side; a click on another lot shows it there', lotPinHint: 'Pinned. A click on another lot shows it here.', lotUnpin: 'Unpin',
     lotsKeyShow: 'Key', lotsMedian: 'Median {v}', lotsMean: 'Mean {v}', lotsStripTitle: '{n} lots: {min} to {max}, median {med}, mean {mean}', lotsNudge: 'The filter keeps these lots. Pick another field above to color them by, e.g. {f}.', lotsFilters: 'Filters', lotsFiltersN: 'Filters · {n} of {of} lots', lotsColoringBy: 'Coloring by {f}', lotsColoringBlocks: 'Blocks: {f}', lotsFilteringBy: 'Filtering by {f}', lotsFilterBy: '＋ Filter by…', lotsFilterOf: 'Filter: {f}', lotsFilterDone: 'Done', lotsChipEdit: 'Change this filter', lotsChipClear: 'Clear this filter', lotsChipN: '{n} of {of}', lotsCountFiltered: 'filtered', lotsLuNeedsBuild: 'Land use and zoning filters need the next Assessor build (sf-blocks #244).', lotCopyUrl: 'Copy URL', lotUrlCopied: 'Link to this lot copied', lotsCondoShort: 'units', lotsColorBy: 'Color lots by', lotsShowOnly: 'Only lots', lotsShowAll: 'Everything', lotCopyData: 'Copy data', lotCsv: 'CSV', lotCopied: 'Copied {n} rows (a lot and year each)', lotUnit1: '1 unit', lotStory1: '1 story', lotsZoomIn: 'Zoomed out, the map shows assessor blocks. Zoom in (14 and closer) to see each lot.', lotsCountView: 'Counts: lots in view', lotsCountCards: 'Counts: your streets\' lots', lotPinGo: '◎ Back to the lot', lotPinFull: 'Full screen', lotsKeyHide: 'Hide the key', lotTipBuilt: 'Built', lotTipSold: 'Last sale', lotTipNoSale: 'none on record', lotsYb1900: '1900 (often for "old")',
     lotsNoData: 'no data', lotsNoSale: 'no sale on record', lotsOther: 'other',
     lp_landuse: 'Land use', lp_zoning: 'Zoning', lp_value: 'Assessed value', lp_land: 'Land value', lp_impr: 'Building value', lp_lpsf: 'Land value per sq ft', lp_yb: 'Year built',
@@ -7485,7 +7488,7 @@ const CardLots = (() => {
   // Land use and Zoning filters on the Assessor's lots need those fields in its tiles (sf-blocks #244)
   const luReady = () => aHasLu !== false;
   // v163: the key sits at the lower right of the map, or at the foot of a pinned record; ▴ folds it
-  let pinned = false, wasOn = false, fromHashFn = null, openAtFn = null, selectFn = null, openBlockFn = null;
+  let pinned = false, wasOn = false, fromHashFn = null, openAtFn = null, selectFn = null, openBlockFn = null, syncAddFn = null;
   // v164: the key is a Lots section at the top of the map key: a menu to pick the field (handy once a filter leaves
   // one color), the rows with counts, and "Only lots" / "Everything" (the map key's in-between view)
   function rowsHTML(k, filterOnly) {
@@ -7735,14 +7738,35 @@ const CardLots = (() => {
       pinBlk = n; select(null); AsrMap.selectBlock(n); pinLL = ll; pop.remove();
       pinned = true; pinEl.hidden = false; pinBody.innerHTML = blockHTML(n); pinTitle(); syncMenu(); goBtn(); placePin();
     };
+    // v181: look in the panel, keep as a card
+    const addBtn = $('lot-pin-add');
+    const cardOf = () => pinBlk ? ['ablk', pinBlk, t('blkChip') + ' ' + pinBlk] : selLot ? ['parcel', selLot, t('parcelLot', { lot: selLot })] : null;
+    function syncAdd() {
+      const c = pinned && cardOf(); addBtn.hidden = !c; if (!c) return;
+      const on = SelAreas.hasCard(c[0], c[1]); addBtn.classList.toggle('on', on);
+      addBtn.textContent = on ? t('pinOnList') : t('pinAdd'); addBtn.title = on ? t('pinOnListTitle') : t('pinAddTitle');
+    }
+    syncAddFn = syncAdd;
+    addBtn.addEventListener('click', async () => {
+      const c = cardOf(); if (!c) return;
+      const [k, n, name] = c, li = () => document.querySelector(`#seg-list li[data-blk="${CSS.escape(n)}"]`);
+      if (!SelAreas.hasCard(k, n)) {
+        addBtn.disabled = true; const r = await SelAreas.addCard(k, n).catch(e => { console.warn('[block-party] add card', e); return null; }); addBtn.disabled = false;
+        if (!r) { toast(t('pinAddFailed')); return; }
+        const kind = { ablk: 'Blk', parcel: 'Lot' }[r.was] || 'Area';
+        toast(r.replaced ? t('pinAddedReplaced', { what: name, old: t('pinRep' + kind + (r.replaced === 1 ? '1' : ''), { n: r.replaced }) }) : PHONE ? t('pinAddedPhone', { what: name }) : t('pinAdded', { what: name }));
+      }
+      syncAdd();
+      const el = li(); if (el) { el.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: PHONE ? 'start' : 'nearest' }); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
+    });
     pinEl.addEventListener('click', e => { const b = e.target.closest('[data-blk-yb]'); if (b && pinBlk && pinBody.querySelector('.blkrec')) { AsrBlocks.setYb(b.dataset.blkYb); pinBody.innerHTML = blockHTML(pinBlk); } });
     function pin() {
       const rec = pop.getElement() && pop.getElement().querySelector('.lotrec'); if (!rec) return;
       pinned = true; pinBody.innerHTML = rec.outerHTML; pinEl.hidden = false; pop.remove(); pinTitle(); syncMenu(); goBtn(); placePin();
     }
     // the record's address goes up into the bar, beside the pin
-    function pinTitle() { const a = pinBody.querySelector('.lot-addr'); $('lot-pin-title').textContent = a ? a.textContent : ''; }
-    function unpin() { pinned = false; pinEl.hidden = true; pinBody.innerHTML = ''; select(null); pinBlk = null; AsrMap.selectBlock(null); syncMenu(); }
+    function pinTitle() { const a = pinBody.querySelector('.lot-addr'); $('lot-pin-title').textContent = a ? a.textContent : ''; syncAdd(); }
+    function unpin() { pinned = false; pinEl.hidden = true; pinBody.innerHTML = ''; select(null); pinBlk = null; AsrMap.selectBlock(null); syncAdd(); syncMenu(); }
     // phones: the pinned record sits above the map key's bar (and above the open key, if there's room)
     function placePin() {
       if (!PHONE || pinEl.hidden) { pinEl.style.bottom = ''; pinEl.style.maxHeight = ''; return; }
@@ -7872,7 +7896,7 @@ const CardLots = (() => {
   // v169: the filters in a line, for the table's head
   const filterText = () => filters().map(([k]) => t('lp_' + k) + ': ' + chipText(k)).join(' · ');
   return { tableLots, filterText, openAt: (lot, ll) => openAtFn && openAtFn(lot, ll), selectLot: lot => selectFn && selectFn(lot),
-    toggle, sync, refresh, wire, off, setBy, legendRows, pick, rowOff, countOf, recount, labelsOn, fromHash: h => fromHashFn && fromHashFn(h), openBlock: (n, ll) => openBlockFn && openBlockFn(n, ll), syncKey: () => syncMenu(), get active() { return active; }, get by() { return by; }, get aBy() { return aBy; }, get ids() { return ids; } };
+    toggle, sync, refresh, wire, off, setBy, legendRows, pick, rowOff, countOf, recount, labelsOn, fromHash: h => fromHashFn && fromHashFn(h), openBlock: (n, ll) => openBlockFn && openBlockFn(n, ll), syncAdd: () => syncAddFn && syncAddFn(), syncKey: () => syncMenu(), get active() { return active; }, get by() { return by; }, get aBy() { return aBy; }, get ids() { return ids; } };
 })();
 const LotRec = (() => {
   const files = new Map();
@@ -11896,6 +11920,7 @@ const SelAreas = (() => {
   // pickSet: the set the picks are from; clicking: whether map clicks pick (Off stops that, the picks stay)
   let pickSet = '', picks = new Set(), clicking = false;
   function drawPicks() {
+    CardLots.syncAdd();   // v181: the pinned record's ＋ Add / ✓ On your list
     $('pick-row').hidden = !pickSet || (!clicking && !picks.size);
     $('pick-on').hidden = !clicking;
     $('pick-count').textContent = pickSet && picks.size ? t('pickCount', { what: SelAreas.countText() }) : '';
@@ -12424,13 +12449,28 @@ const SelAreas = (() => {
     render(); writeHash(); fitSegs(items);
     $('area-status').textContent = t('areaEditing', { name: (f.properties || {}).name || '', n: items.length });
   }
+  // v181: "＋ Add as a card" from the pinned record. Lots are parcel picks and blocks ablk picks; one kind at a
+  // time, so adding the other kind replaces those cards (the toast says so).
+  async function addCard(k, n) {
+    remember();
+    const replaced = pickSet && pickSet !== k ? picks.size : 0, was = pickSet;
+    if (pickSet !== k) { picks = new Set(); pickSet = k; }
+    if (k === 'parcel') {
+      await Areas.need('ablk');
+      const r = await Parcels.findLot(n, Areas.geom('ablk', n.slice(0, -3))); if (!r) return null;
+      lotStore.set(n, { geom: r.geom, l: r.l });
+    } else await needSet(k);
+    picks.add(n); drawPicks(); render(); writeHash();
+    return { replaced, was };
+  }
+  const hasCard = (k, n) => pickSet === k && picks.has(n);
   // a lot from Address / Places: picked as a parcel (other kinds of picks give way)
   async function addLot(lot, r) {
     if (pickSet !== 'parcel') { picks = new Set(); pickSet = 'parcel'; }
     lotStore.set(lot, { geom: r.geom, l: r.l }); picks.add(lot);
     await needSet('parcel'); showSet('parcel'); drawPicks();
   }
-  return { addLot, around, save, open, pick, undo, remember, forget, pickMode, onMapClick, onMapMove, hoverArea, alongStreets, reset, clearPicks, dropPick, goPick, streetsAround, previewOutline, picking: () => false,
+  return { addLot, addCard, hasCard, around, save, open, pick, undo, remember, forget, pickMode, onMapClick, onMapMove, hoverArea, alongStreets, reset, clearPicks, dropPick, goPick, streetsAround, previewOutline, picking: () => false,
     active: () => clicking || picks.size > 0, armed: () => clicking, cardsHTML, exportRows,
     countText: () => t(({ ablk: 'cntAblk', cblk: 'cntCblk', ctract: 'cntCtract', parcel: 'cntParcel' }[pickSet] || 'cntArea') + (picks.size === 1 ? '1' : ''), { n: picks.size }), cardClick, restore, pickHash, count: () => picks.size,
     picks: () => ({ set: pickSet, names: [...picks] }) };
