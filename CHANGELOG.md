@@ -2,6 +2,14 @@
 
 All changes are in `index.html` unless noted. `data/streets.json` and `scripts/build_data.py` are unchanged since v1.
 
+## v180
+
+- **Clicking a block shows its record.** Zoomed out, a click on an assessor block pins its totals and charts (year built, sales, building work) in the record panel and outlines the block in yellow.
+- **Records pin on desktop too.** Clicking a lot opens its record in the pinned panel at the side of the map, the way phones already did, instead of a popup that could sit off the edge of the map.
+- **The folded map key says what's showing.** Zoomed out it reads "Blocks: …" with the blocks' colors; zoomed in it says what the lots are colored by.
+- **Switching between blocks and lots.** When blocks and lots show the same thing in the same colors, they still fade into each other between zoom 14 and 15. When they show different things, the map switches at zoom 14 with no crossfade.
+- **One triangle in the map key.** Desktop browsers showed their own triangle next to ours.
+
 ## v179
 
 - **Lot links work again.** A copied lot link ("Copy URL" on a lot record) opened on just the street. Two things were wrong:
