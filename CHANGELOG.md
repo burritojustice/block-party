@@ -2,6 +2,14 @@
 
 All changes are in `index.html` unless noted. `data/streets.json` and `scripts/build_data.py` are unchanged since v1.
 
+## v179
+
+- **Lot links work again.** A copied lot link ("Copy URL" on a lot record) opened on just the street. Two things were wrong:
+  - The page rewrote the link's address while starting up and dropped the lot, color and filter before reading them.
+  - The link never turned the Lots layer on; that setting was only saved in the browser it was copied from.
+
+  Now the link opens with Parcels on in the right mode (Assessor for assessor fields; Land use or Zoning for those), colored the same way, with the lot's record pinned.
+
 ## v178
 
 - **Year built and last sale have their own palettes.** Year built is viridis (dark purple for the oldest, yellow for the newest), and last sale is cividis (navy to yellow). Neither shares colors with the money fields.
