@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build: v178 -->
+<!-- build: v179 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -1674,7 +1674,7 @@ window.GoogleDrive = (() => {
 
 </script>
 <script>
-const _BUILD_VERSION = 'v178';
+const _BUILD_VERSION = 'v179';
 // airmapper-lib (burritojustice/airmapper-lib), shared with Airmapper: how a row picks its shape, CNNs or
 // lat / lon (geometryOf), and the switch from dots to shapes by zoom (autoZoom). Pinned to a commit, with
 // the same commit in vendor/airmapper-lib.js for when jsDelivr can't be reached.
@@ -7760,7 +7760,13 @@ const CardLots = (() => {
     // a link with lot=<id>,<lng>,<lat>: go there and pin its record
     fromHashFn = h => {
       for (const part of (h.lotf || '').split(';')) { const [k, v] = part.split(':'); if (prop(k) && v) picks[k] = new Set(v.split('.').map(Number).filter(Number.isFinite)); }
-      const m = /^([0-9A-Z]+),(-?[\d.]+),(-?[\d.]+)$/.exec(h.lot || ''); if (h.lots && prop(h.lots)) setBy(h.lots); else if (h.lotf) refresh();
+      const m = /^([0-9A-Z]+),(-?[\d.]+),(-?[\d.]+)$/.exec(h.lot || '');
+      // v179: the link turns the Lots layer on. It used to set only the color and the pin, and the layer's on / off
+      // lives in this browser, so a link opened elsewhere showed just the street. Assessor fields → Assessor;
+      // Land use / Zoning → that mode; a lot with no field → Assessor.
+      const lp = h.lots && prop(h.lots), mode = lp ? (lp.grp === 'a' ? 'assessor' : h.lots) : m ? 'assessor' : null;
+      if (mode && OVERLAYS.landuse && overlayMode.landuse !== mode) setOverlay('landuse', mode);
+      if (lp) setBy(h.lots); else if (h.lotf) refresh();
       if (!m) return;
       const ll = new maplibregl.LngLat(+m[2], +m[3]);
       setTimeout(() => {
@@ -14118,6 +14124,7 @@ function drawBunting() {
    BOOT
    ===================================================================== */
 (async function boot() {
+  const bootHash = location.hash;   // v179: applyHash() rewrites the hash, dropping lot= / lots= / lotf=, so read them from this
   const h = readHash();
   const nav = (navigator.language || 'en').slice(0, 2);
   LANG = (h.lang && I18N[h.lang]) ? h.lang : (I18N[nav] ? nav : 'en');
@@ -14192,7 +14199,7 @@ function drawBunting() {
   await Promise.race([AMLib.ready, new Promise(r => setTimeout(r, 3000))]);
   factsP.then(() => render());
   applyHash();
-  try { const q = new URLSearchParams(location.hash.slice(1)); CardLots.fromHash({ lot: q.get('lot'), lots: q.get('lots'), lotf: q.get('lotf') }); } catch (e) { console.warn('[block-party] lot link', e); }
+  try { const q = new URLSearchParams(bootHash.slice(1)); CardLots.fromHash({ lot: q.get('lot'), lots: q.get('lots'), lotf: q.get('lotf') }); } catch (e) { console.warn('[block-party] lot link', e); }
   try { Ride.restoreTrace(); } catch (e) { console.warn('[block-party] trace', e); }
   // a copy's own files (SITES), unless the link already says which files to show
   if (SITE.files.length && (h.sources || !h.urls.length)) {
