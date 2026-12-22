@@ -2,6 +2,16 @@
 
 All changes are in `index.html` unless noted. `data/streets.json` and `scripts/build_data.py` are unchanged since v1.
 
+## v185
+
+- **Labels** in the Lots key (#182): Off, Same as color, or Pick up to three fields (street number, year built, units, assessed value, last sale, use), one per line. A fourth replaces the first one picked, but never the street number. Labels start at zoom 17 when every field is short, else 18.
+- **Blocks get labels too**, from zoom 14, with the same choices: the block number instead of the street number, the block's total units, and the median of its lots for the rest. A block split by an alley is labeled on each piece.
+- **Map shows: By zoom / Blocks only.** Blocks only keeps the assessor blocks on the map when you zoom in, with their hover, click and labels.
+- **Show: Colors / Outlines only.** Outlines only turns the colors off and leaves lot or block outlines and labels.
+- Land use and Zoning can have labels and outlines too.
+- A lot's Copy URL keeps the labels and outlines (`lotl=num,yb`, `lotv=outline`).
+- Fixed from v184: the stripes for "no data" weren't drawn, only white.
+
 ## v184
 
 - Lots and blocks with no data are white with light diagonal stripes, so they no longer look like water on the white map. The key's "no data" swatch matches.
