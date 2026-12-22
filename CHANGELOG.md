@@ -2,6 +2,15 @@
 
 All changes are in `index.html` unless noted. `data/streets.json` and `scripts/build_data.py` are unchanged since v1.
 
+## v183
+
+- **The 1906 fire.** Layers → History, shoreline and sea level has a new row, **Fire of 1906**: the area that burned after the April 18 earthquake (DataSF's "Areas Damaged by Fire Following 1906 Earthquake", through sf-blocks). Choose one of:
+  - **Line**: the outline.
+  - **Area**: the outline, lightly filled.
+  - **Blocks**: today's assessor blocks colored by how much of each lies inside: all (90%+), most (50–90%) or part (5–50%). Hovering a block gives the share.
+  - The map key shows the row, with the three bands in Blocks.
+- The Layers section is renamed "History, shoreline and sea level".
+
 ## v182
 
 - **Land use and Zoning get the same map key as Assessor.** Choosing Parcels → Land use or Zoning in Layers now shows the Lots key straight away: "Color lots by", the categories with counts for the lots in view, and Filters. The folded key also says "Coloring by Land use" (or Zoning) with its colors, and the toolbar shows "Lots: Land use ▾ ✕".

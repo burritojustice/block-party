@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build: v182 -->
+<!-- build: v183 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -530,6 +530,7 @@ li.seg.compact .ctiles, li.seg.compact .facts.csecs { display: none; }
 .blkrec .lot-addr { font-weight: 700; margin-bottom: 2px; }
 .blk-wide { grid-column: 1 / -1; } dd.blk-wide { margin-left: 0; } dd.blk-wide .asr { max-width: 100%; overflow-x: hidden; }
 .blk-charts > summary { font-size: 13px; }
+.lg-fire-bands:not([hidden]) { display: flex; } .lg-fire-bands { align-items: center; gap: 3px; margin-top: 2px; white-space: nowrap; font-size: 11px; color: #6B6F80; } .lg-fire-bands i { width: 9px; height: 9px; border-radius: 2px; display: inline-block; margin-left: 6px; } .lg-fire-bands i:first-child { margin-left: 0; }
 .asr-blk-cats { display: flex; flex-wrap: wrap; gap: 2px 10px; font-size: 11.5px; margin-top: 4px; } .asr-blk-cats i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
 .asr-blk-ends { display: flex; justify-content: space-between; font-size: 10.5px; color: #6B6F80; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -1326,6 +1327,7 @@ body.site-picker .apply-skip { display: block; margin: 8px 0 2px; font-size: 13p
         <li class="lg-shore lg-has-box" data-shore="1850–52" hidden><input type="checkbox" class="lg-onoff" data-lg-shore="1850–52" checked><span class="sw"><svg viewBox="0 0 24 12"><line x1="1" y1="6" x2="23" y2="6" stroke="#7048E8" stroke-width="2.2"/></svg><svg viewBox="0 0 16 16" class="dot"></svg></span><span></span></li>
         <li class="lg-shore lg-has-box" data-shore="1853" hidden><input type="checkbox" class="lg-onoff" data-lg-shore="1853" checked><span class="sw"><svg viewBox="0 0 24 12"><line x1="1" y1="6" x2="23" y2="6" stroke="#E8590C" stroke-width="2.2"/></svg><svg viewBox="0 0 16 16" class="dot"></svg></span><span></span></li>
         <li class="lg-shore lg-has-box" data-shore="1857" hidden><input type="checkbox" class="lg-onoff" data-lg-shore="1857" checked><span class="sw"><svg viewBox="0 0 24 12"><line x1="1" y1="6" x2="23" y2="6" stroke="#A61E4D" stroke-width="2.2"/></svg><svg viewBox="0 0 16 16" class="dot"></svg></span><span></span></li>
+        <li id="lg-lyr-fire1906" hidden><span class="sw"><svg viewBox="0 0 24 12"><rect x="1" y="1" width="22" height="10" rx="2" fill="#D9480F" fill-opacity=".22" stroke="#8F1D12" stroke-width="1.6"/></svg></span><span><span id="lg-fire1906-text" data-i18n="lgFire">Burned in 1906</span><span id="lg-fire-bands" class="lg-fire-bands" hidden><i style="background:#B0281A"></i><span data-i18n="fireAll">all</span><i style="background:#E0632B"></i><span data-i18n="fireMost">most</span><i style="background:#F2B05E"></i><span data-i18n="firePart">part</span></span></span></li>
         <li id="lg-lyr-water1850" hidden><span class="sw"><svg viewBox="0 0 24 12"><rect width="24" height="12" rx="2" fill="#A6C8E0" class="lg-water1850"/></svg><svg viewBox="0 0 16 16" class="dot"></svg></span><span data-i18n="lgWater1850">Water in 1850–52</span></li>
         <li id="lg-lyr-chart" hidden><span class="sw"><svg viewBox="0 0 24 12"><rect width="24" height="12" rx="2" fill="#E9DFC6"/><path d="M1 8 C6 5 10 10 15 6 S21 7 23 5" fill="none" stroke="#8C7A55" stroke-width="1.2"/></svg><svg viewBox="0 0 16 16" class="dot"></svg></span><span id="lg-chart-text"></span><span class="lg-pick" role="group" data-lg-chart></span></li>
         <li id="lg-marsh" hidden><span class="sw"><svg viewBox="0 0 24 12"><rect width="24" height="12" rx="2" fill="#D9DCB4"/><path d="M3 3.5h7M14 3.5h7M8 8.5h7M19 8.5h3" stroke="#6B6B2E" stroke-width="1.2" stroke-linecap="round"/></svg><svg viewBox="0 0 16 16" class="dot"></svg></span><span data-i18n="lgMarsh">Marsh</span></li>
@@ -1679,7 +1681,7 @@ window.GoogleDrive = (() => {
 
 </script>
 <script>
-const _BUILD_VERSION = 'v182';
+const _BUILD_VERSION = 'v183';
 // airmapper-lib (burritojustice/airmapper-lib), shared with Airmapper: how a row picks its shape, CNNs or
 // lat / lon (geometryOf), and the switch from dots to shapes by zoom (autoZoom). Pinned to a commit, with
 // the same commit in vendor/airmapper-lib.js for when jsDelivr can't be reached.
@@ -2005,7 +2007,9 @@ const I18N = {
     land_puc: 'Water and sewer', land_housing: 'Housing Authority', land_realestate: 'Real Estate',
     land_ocii: 'Former Redevelopment', land_other: 'Other',
     lyr_muni: 'Muni routes', lyr_bike: 'Bike network', lyr_slow: 'Slow Streets', lgSlow: 'Slow Streets',
-    grpWater: 'Shoreline and sea level',
+    grpWater: 'History, shoreline and sea level',
+    lyr_fire1906: 'Fire of 1906', lyr_fire1906Hint: 'Burned after the earthquake, April 18–21, 1906', fireLine: 'Line', fireArea: 'Area', fireBlocks: 'Blocks',
+    lgFire: 'Burned in 1906', lgFireBlocks: 'Blocks burned in 1906', fireAll: 'all', fireMost: 'most', firePart: 'part', fireBlkTip: '{p}% of this block is inside the area that burned in 1906',
     lyr_shoreline: 'Shoreline 1850–1857', lyr_shorelineHint: 'NOAA surveys', lgShoreline: 'Shoreline (1850–52 · 1853 · 1857)',
     shoreY1850: '1850–52', shoreY1853: '1853', shoreY1857: '1857', shoreAll: 'All', lgShoreY: 'Shoreline {y}',
     lyr_slr: 'Sea level rise', lyr_slrHint: '24″ and 66″ with a 100-year storm; SFPUC’s 108″ zone', slrBtn24: '24″', slrBtn66: '66″', slrBtn108: '108″',
@@ -6042,8 +6046,8 @@ let basemapLabelIds = [], satOn = false;
 //   3D           buildings, when tilted
 //   labels       all of them, the basemap's (street and place names) included, so nothing above covers a name
 const LAYER_ORDER = [
-  ['shading', id => id === 'bp-place-lot-fill' || id === 'bp-pick-fill' || id === 'bp-near-fill' || id === 'bp-pick-hover-fill' || /^bp-drop-\d+-fill$/.test(id) || /^bp-area-.*-fill$/.test(id) || /^bp-water-over-/.test(id) || /^bp-lyr-slr\d+-fill$/.test(id) || ['bp-chart', 'bp-lyr-water1850', ...MARSH_LAYERS, 'bp-lyr-landuse-fill', 'bp-lyr-lands-fill', 'bp-lyr-buildings-fill', 'bp-card-lots-fill', 'bp-card-lots-afill', 'bp-lyr-assessor-fill', 'bp-asr-blk-fill'].includes(id)],
-  ['edges', id => id === CONTOUR_LINE || id === 'bp-asr-blk-line' || id === 'bp-asr-blk-sel' || /^bp-lyr-slr\d+-line$/.test(id) || ['bp-lyr-shoreline', 'bp-lyr-curbs', 'bp-lyr-landuse-line', 'bp-adj-lots-casing', 'bp-adj-lots', 'bp-card-lots-line', 'bp-lyr-lands-line', 'bp-lyr-lands-park', 'bp-lyr-buildings-line'].includes(id)
+  ['shading', id => id === 'bp-lyr-fire1906-fill' || id === 'bp-lyr-fire1906-blk' || id === 'bp-place-lot-fill' || id === 'bp-pick-fill' || id === 'bp-near-fill' || id === 'bp-pick-hover-fill' || /^bp-drop-\d+-fill$/.test(id) || /^bp-area-.*-fill$/.test(id) || /^bp-water-over-/.test(id) || /^bp-lyr-slr\d+-fill$/.test(id) || ['bp-chart', 'bp-lyr-water1850', ...MARSH_LAYERS, 'bp-lyr-landuse-fill', 'bp-lyr-lands-fill', 'bp-lyr-buildings-fill', 'bp-card-lots-fill', 'bp-card-lots-afill', 'bp-lyr-assessor-fill', 'bp-asr-blk-fill'].includes(id)],
+  ['edges', id => id === CONTOUR_LINE || id === 'bp-lyr-fire1906-line' || id === 'bp-asr-blk-line' || id === 'bp-asr-blk-sel' || /^bp-lyr-slr\d+-line$/.test(id) || ['bp-lyr-shoreline', 'bp-lyr-curbs', 'bp-lyr-landuse-line', 'bp-adj-lots-casing', 'bp-adj-lots', 'bp-card-lots-line', 'bp-lyr-lands-line', 'bp-lyr-lands-park', 'bp-lyr-buildings-line'].includes(id)
     || /^bp-area-.*-(case|line)$/.test(id)],
   ['streets', id => ['bp-lyr-muni', 'bp-all', 'bp-sweep-soon', 'bp-lyr-osm', 'bp-lyr-osm-steps', 'bp-lyr-osm-hit', 'bp-lyr-bike', 'bp-lyr-bike-dash', 'bp-lyr-slow', 'bp-quiet', 'bp-oneway', 'bp-all-hit'].includes(id)],
   ['points', id => ['bp-lyr-trees', 'bp-lyr-businesses', 'bp-quiet-int', 'bp-quiet-angle-fill', 'bp-quiet-angle', 'bp-quiet-angle-90', ...POI_LAYERS].includes(id)],
@@ -6256,11 +6260,15 @@ const OVERLAYS = {
   chart: { raster: true, layers: ['bp-chart'], minzoom: 0, modes: [['off', 'lyrOff'], ['c1853', 'chartY1853'], ['c1857', 'chartY1857']] },
   water1850: { url: 'shoreline_water.geojson', layers: ['bp-lyr-water1850', ...MARSH_LAYERS], minzoom: 0,
     modes: [['off', 'lyrOff'], ['y1850', 'shoreY1850'], ['y1853', 'shoreY1853'], ['y1857', 'shoreY1857']] },
+  // v183: the area burned after the 1906 earthquake (sf-blocks data/tiles/fire_1906, DataSF ff3a-iqhv): as a line,
+  // a filled area, or today's assessor blocks colored by how much of each lies inside (data/layers/fire_1906_blocks)
+  fire1906: { path: 'data/tiles/fire_1906.geojson', layers: ['bp-lyr-fire1906-fill', 'bp-lyr-fire1906-blk', 'bp-lyr-fire1906-line'], minzoom: 0,
+    modes: [['off', 'lyrOff'], ['line', 'fireLine'], ['area', 'fireArea'], ['blocks', 'fireBlocks']] },
   schools:  { url: 'schools.geojson',  layers: ['bp-lyr-schools'] },
   stations: { url: 'stations.geojson', layers: ['bp-lyr-stations'] },
   health:   { url: 'health.geojson',   layers: ['bp-lyr-health'] },
 };
-const OVERLAY_DEFAULT = { muni: 'close', bike: 'close', slow: 'close', osm: 'off', landuse: 'off', lands: 'close', schools: 'close', stations: 'close', health: 'close', shoreline: 'off', water1850: 'off', chart: 'off', contours: 'off', hillshade: 'on' };
+const OVERLAY_DEFAULT = { muni: 'close', bike: 'close', slow: 'close', osm: 'off', landuse: 'off', lands: 'close', schools: 'close', stations: 'close', health: 'close', shoreline: 'off', water1850: 'off', chart: 'off', fire1906: 'off', contours: 'off', hillshade: 'on' };
 const overlayMode = { ...OVERLAY_DEFAULT };
 const overlayLoaded = new Set();
 const POI_LAYERS = ['bp-lyr-schools', 'bp-lyr-stations', 'bp-lyr-health'];
@@ -6280,7 +6288,7 @@ const LAYER_SECTIONS = [
   ['grpLand', ['landuse', 'lands', 'buildings', 'curbs'], 'land'],
   ['grpAround', ['muni', 'bike', 'slow', 'osm'], 'around'],
   ['grpStreet', ['businesses', 'schools', 'stations', 'health', 'trees'], 'places'],
-  ['grpWater', ['chart', 'shoreline', 'water1850', 'slr'], 'water'],   // slr: one pill for slr24 / slr66 / slr108 (v112)
+  ['grpWater', ['fire1906', 'chart', 'shoreline', 'water1850', 'slr'], 'water'],   // slr: one pill for slr24 / slr66 / slr108 (v112)
 ];
 const MAP_MENU_KEYS = ['contours', 'hillshade', 'basemap'];
 // 3D on (the default: tilt, terrain, 3D buildings) or off (Layers > Basemap): a flat map for older devices.
@@ -6569,10 +6577,14 @@ function rideOsm(m) {
   if (typeof setupMapMenusRows === 'function') setupMapMenusRows();
 }
 // v124: historic maps (1850s shorelines, water and marsh, Coast Survey charts) can be left out of a copy
-const HISTORY_KEYS = ['shoreline', 'water1850', 'chart'];
+const HISTORY_KEYS = ['shoreline', 'water1850', 'chart', 'fire1906'];
 const layerHidden = k => (HISTORY_KEYS.includes(k) && !feat('history')) || (k === 'osm' && !osmAllowed());
 // over satellite the 1850s water and the marsh are a little see-through (v119)
 const HIST_SAT_OPACITY = 0.75;
+// v183: the 1906 fire's colors (the burned blocks' bands match sf-blocks' fire_1906_blocks colors)
+const FIRE_COLORS = { line: '#8F1D12', area: '#D9480F', all: '#B0281A', most: '#E0632B', part: '#F2B05E' };
+const firePop = new maplibregl.Popup({ closeButton: false, closeOnClick: false, className: 'bp-pop', offset: 10 });
+let fireBlocksLoaded = false;
 function histOpacity() {
   for (const id of ['bp-lyr-water1850', 'bp-lyr-marsh-fill', 'bp-lyr-marsh-water']) if (map.getLayer(id)) map.setPaintProperty(id, 'fill-opacity', satOn ? HIST_SAT_OPACITY : 1);
   if (map.getLayer('bp-lyr-marsh-pat')) map.setPaintProperty('bp-lyr-marsh-pat', 'fill-opacity', ['step', ['zoom'], 0, 15, satOn ? HIST_SAT_OPACITY : 1]);
@@ -6734,6 +6746,21 @@ function addOverlayLayers(popup) {
     attribution: 'Coast Survey charts: <a href="https://www.davidrumsey.com/" target="_blank" rel="noopener">David Rumsey Map Collection</a> (CC BY-NC-SA), tiles by <a href="https://allmaps.org/" target="_blank" rel="noopener">Allmaps</a>' });
   map.addLayer({ id: 'bp-chart', type: 'raster', source: 'chart', layout: { visibility: 'none' }, paint: { 'raster-opacity': chartOpacity, 'raster-fade-duration': 0 } },
     map.getLayer('bp-lyr-water1850') ? 'bp-lyr-water1850' : landBelow);
+  // v183: 1906 fire. Line: the outline. Area: a light fill under it. Blocks: today's assessor blocks by share burned.
+  map.addSource('lyr-fire1906-blocks', { type: 'geojson', data: EMPTY, attribution: 'Layers: <a href="https://data.sf.gov">DataSF</a>' });
+  map.addLayer({ id: 'bp-lyr-fire1906-fill', type: 'fill', source: 'lyr-fire1906', layout: { visibility: 'none' },
+    paint: { 'fill-color': FIRE_COLORS.area, 'fill-opacity': 0 } });
+  map.addLayer({ id: 'bp-lyr-fire1906-blk', type: 'fill', source: 'lyr-fire1906-blocks', layout: { visibility: 'none' },
+    paint: { 'fill-color': ['match', ['get', 'burned'], 'all', FIRE_COLORS.all, 'most', FIRE_COLORS.most, FIRE_COLORS.part], 'fill-opacity': 0,
+      'fill-outline-color': 'rgba(255,255,255,0.6)' } });
+  map.addLayer({ id: 'bp-lyr-fire1906-line', type: 'line', source: 'lyr-fire1906', layout: { visibility: 'none', 'line-join': 'round' },
+    paint: { 'line-color': FIRE_COLORS.line, 'line-width': ['interpolate', ['linear'], ['zoom'], 11, 1.6, 16, 3.2] } });
+  map.on('mousemove', 'bp-lyr-fire1906-blk', e => {
+    if (overlayMode.fire1906 !== 'blocks' || !e.features[0]) return;
+    const pr = e.features[0].properties;
+    firePop.setLngLat(e.lngLat).setHTML(`<b>${esc(t('blkChip'))} ${esc(pr.block_num)}</b><br>${esc(t('fireBlkTip', { p: Math.round(pr.share * 100) }))}`).addTo(map);
+  });
+  map.on('mouseleave', 'bp-lyr-fire1906-blk', () => firePop.remove());
   addMarshImages(); map.addSource('lyr-marsh', { type: 'geojson', data: EMPTY });
   const mBelow = ['bp-lyr-landuse-fill', 'bp-lyr-lands-fill'].find(id => map.getLayer(id)) || landBelow;
   map.addLayer({ id: 'bp-lyr-marsh-fill', type: 'fill', source: 'lyr-marsh', filter: ['==', ['get', 'kind'], 'marsh'], layout: { visibility: 'none' },
@@ -6924,6 +6951,20 @@ function applyOverlay(k) {
     map.setFilter('bp-lyr-water1850', ['all', ['==', ['get', 'survey'], y], ['literal', !(MARSH_SURVEYS.includes(y) && marshOutside.has(y))]]);
     if (overlayMode.water1850 !== 'off') loadMarsh();
     const lab = $('lg-lyr-water1850')?.lastElementChild; if (lab) lab.textContent = t('lgWaterY', { y });
+  }
+  if (k === 'fire1906' && map.getLayer('bp-lyr-fire1906-line')) {
+    const m = overlayMode.fire1906;
+    map.setPaintProperty('bp-lyr-fire1906-fill', 'fill-opacity', m === 'area' ? 0.22 : 0);
+    map.setPaintProperty('bp-lyr-fire1906-blk', 'fill-opacity', m === 'blocks' ? 0.62 : 0);
+    map.setPaintProperty('bp-lyr-fire1906-line', 'line-dasharray', m === 'blocks' ? [2, 1.5] : [1, 0]);
+    if (m === 'blocks' && !fireBlocksLoaded) {
+      fireBlocksLoaded = true;
+      SFBlocks.ready.then(reg => SFBlocks.json(reg.layers + 'fire_1906_blocks.geojson')).then(d => map.getSource('lyr-fire1906-blocks').setData(d))
+        .catch(err => { fireBlocksLoaded = false; console.warn('[block-party] 1906 burned blocks', err); });
+    }
+    if (m !== 'blocks') firePop.remove();
+    const lab = $('lg-fire1906-text'); if (lab) lab.textContent = t(m === 'blocks' ? 'lgFireBlocks' : 'lgFire');
+    const b = $('lg-fire-bands'); if (b) b.hidden = m !== 'blocks';
   }
   if (k === 'chart' && map.getSource('chart')) {
     // one raster source; its tiles follow the chart picked (v120)
@@ -13600,6 +13641,7 @@ function setupMapMenus() {
     stations: '<svg viewBox="0 0 26 16"><circle cx="7" cy="8" r="6.5" fill="#C92A2A"/><text x="7" y="11" font-size="8" font-weight="700" text-anchor="middle" fill="#fff">F</text><circle cx="19" cy="8" r="6.5" fill="#1E3A8A"/><text x="19" y="11" font-size="8" font-weight="700" text-anchor="middle" fill="#fff">P</text></svg>',
     health: '<svg viewBox="0 0 26 16"><rect x="0.5" y="1.5" width="13" height="13" rx="3" fill="#0B7285"/><text x="7" y="11.5" font-size="9" font-weight="700" text-anchor="middle" fill="#fff">H</text><circle cx="20" cy="8" r="5.5" fill="#0B7285"/><path d="M20 5v6M17 8h6" stroke="#fff" stroke-width="1.8"/></svg>',
     shoreline: '<svg viewBox="0 0 26 16"><path d="M2 4 C8 6 12 2 24 5" fill="none" stroke="#7048E8" stroke-width="1.6"/><path d="M2 8 C8 10 12 6 24 9" fill="none" stroke="#E8590C" stroke-width="1.6"/><path d="M2 12 C8 14 12 10 24 13" fill="none" stroke="#A61E4D" stroke-width="1.6"/></svg>',
+    fire1906: '<svg viewBox="0 0 26 16"><rect width="26" height="16" rx="3" fill="#EEECE8"/><path d="M3 13 L5 5 L10 3 L15 6 L22 4 L23 13Z" fill="#D9480F" fill-opacity=".3" stroke="#8F1D12" stroke-width="1.4"/></svg>',
     water1850: '<svg viewBox="0 0 26 16"><rect width="26" height="16" rx="3" fill="#EEECE8"/><path d="M0 16 V7 C6 4 10 10 16 6 S24 8 26 5 V16Z" fill="#A6C8E0"/></svg>',
     chart: '<svg viewBox="0 0 26 16"><rect width="26" height="16" rx="3" fill="#E9DFC6"/><path d="M0 11 C6 8 10 13 16 9 S24 10 26 8" fill="none" stroke="#8C7A55" stroke-width="1.2"/><path d="M4 3h7M14 5h6M6 13h5" stroke="#B3A27D" stroke-width="1"/></svg>',
     slr: '<svg viewBox="0 0 26 16"><rect x="1" y="2" width="24" height="12" rx="2" fill="#7048E8" fill-opacity=".18" stroke="#7048E8" stroke-width="1"/><path d="M1 10 C7 7 12 12 25 8" fill="none" stroke="#0B7285" stroke-width="1.6"/></svg>',
