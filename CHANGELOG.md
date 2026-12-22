@@ -2,6 +2,14 @@
 
 All changes are in `index.html` unless noted. `data/streets.json` and `scripts/build_data.py` are unchanged since v1.
 
+## v184
+
+- Lots and blocks with no data are white with light diagonal stripes, so they no longer look like water on the white map. The key's "no data" swatch matches.
+- With Focus on lots, a lot's hover also shows the building under the pointer, below the lot, instead of two hovers covering each other.
+- The folded key says "Coloring lots by year built" or "Coloring blocks by median year built", and the blocks bar has end labels like the lots bar.
+- The open key marks which of lots and blocks is on the map now ("On the map now" / "Zoom in to see" / "Zoom out to see") and fades the one that isn't. When the blocks follow the lots' field, the menu says "Color lots and blocks by": one menu for both.
+- Lot labels at zoom 18 start with the street number, once sf-blocks' lots tiles carry it (sf-blocks #262 and a new Assessor build).
+
 ## v183
 
 - **The 1906 fire.** Layers → History, shoreline and sea level has a new row, **Fire of 1906**: the area that burned after the April 18 earthquake (DataSF's "Areas Damaged by Fire Following 1906 Earthquake", through sf-blocks). Choose one of:
