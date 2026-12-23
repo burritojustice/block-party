@@ -2,12 +2,38 @@
 
 All changes are in `index.html` unless noted. `data/streets.json` and `scripts/build_data.py` are unchanged since v1.
 
-## v184
+## v187
 
 - **The first step of an application, for Squarespace or any web page** (`pick/start.js`): name, organization and location, then on to the Airtable form with all of it filled in. Two lines to paste, set up for Civic Joy Fund's 2027 grants and the 2027 Block Party Fund. See `pick/SQUARESPACE.md`.
 - **Picking a location without a map:** type a street, choose a cross street, then choose the next cross street, one farther along, or just the corner. Each menu only offers what fits the one before. A street address finds its block. It works alone, and stays if the map can't load. On its own page: `pick/?map=off`.
 - **The map and the menus share one list:** a click on the map adds or takes out a block, and a menu choice shows on the map. The picker has a map-only embed for this (`?site=cjf-apply&embed=1&ui=map`), where one finger or the mouse wheel scrolls the page rather than the map.
 - `pick/logic.js` is Block Party's own street lookup, copied out of `index.html` by `scripts/build_pick_logic.mjs`.
+
+## v186
+
+- **Links open at a sensible zoom.** A link to lots, assessor blocks or census areas (`#pick=…`) used to stay on the whole city; now the map goes to them. Every link fits what it names, and no closer than zoom 17.5, so one lot or a short street shows with the blocks around it. A lot number that's gone shows its block.
+- A link with both streets and picked lots or blocks fits all of them.
+- A corner link could stop partway, around zoom 13, on phones. Links now jump to their place instead of gliding there.
+- On computers, a link's place is kept clear of the open map key.
+- A file in a link (or a site's own files) no longer moves the map away from the place the link names.
+
+## v185
+
+- **Labels** in the Lots key (#182): Off, Same as color, or Pick up to three fields (street number, year built, units, assessed value, last sale, use), one per line. A fourth replaces the first one picked, but never the street number. Labels start at zoom 17 when every field is short, else 18.
+- **Blocks get labels too**, from zoom 14, with the same choices: the block number instead of the street number, the block's total units, and the median of its lots for the rest. A block split by an alley is labeled on each piece.
+- **Map shows: By zoom / Blocks only.** Blocks only keeps the assessor blocks on the map when you zoom in, with their hover, click and labels.
+- **Show: Colors / Outlines only.** Outlines only turns the colors off and leaves lot or block outlines and labels.
+- Land use and Zoning can have labels and outlines too.
+- A lot's Copy URL keeps the labels and outlines (`lotl=num,yb`, `lotv=outline`).
+- Fixed from v184: the stripes for "no data" weren't drawn, only white.
+
+## v184
+
+- Lots and blocks with no data are white with light diagonal stripes, so they no longer look like water on the white map. The key's "no data" swatch matches.
+- With Focus on lots, a lot's hover also shows the building under the pointer, below the lot, instead of two hovers covering each other.
+- The folded key says "Coloring lots by year built" or "Coloring blocks by median year built", and the blocks bar has end labels like the lots bar.
+- The open key marks which of lots and blocks is on the map now ("On the map now" / "Zoom in to see" / "Zoom out to see") and fades the one that isn't. When the blocks follow the lots' field, the menu says "Color lots and blocks by": one menu for both.
+- Lot labels at zoom 18 start with the street number, once sf-blocks' lots tiles carry it (sf-blocks #262 and a new Assessor build).
 
 ## v183
 
