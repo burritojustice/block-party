@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build: v187 -->
+<!-- build: v188 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -1124,7 +1124,7 @@ body.picker-embed .lookup { padding-top: 12px; }
   body.picker-embed .map-wrap { height: 360px; }
 }
 body.site-picker #seg-list .seg-ft { display: none !important; }
-/* v187: only the map; the page around it has the menus and the list */
+/* v188: only the map; the page around it has the menus and the list */
 body.picker-maponly .lookup, body.picker-maponly .results, body.picker-maponly #results { display: none !important; }
 body.picker-maponly .app, body.picker-maponly .app:has(#tools:not(.no-sel)) { display: block; min-height: 0; }
 body.picker-maponly .map-wrap { height: 100vh; border: 0; }
@@ -1694,7 +1694,7 @@ window.GoogleDrive = (() => {
 
 </script>
 <script>
-const _BUILD_VERSION = 'v187';
+const _BUILD_VERSION = 'v188';
 // airmapper-lib (burritojustice/airmapper-lib), shared with Airmapper: how a row picks its shape, CNNs or
 // lat / lon (geometryOf), and the switch from dots to shapes by zoom (autoZoom). Pinned to a commit, with
 // the same commit in vendor/airmapper-lib.js for when jsDelivr can't be reached.
@@ -1832,7 +1832,7 @@ const feat = k => SITE.features[k] !== false;
 // v156: a picker inside another page's iframe (?site=cjf-apply&embed=1): no header or Continue button; each change
 // posts { type: 'bp-pick', cnns, places } to the parent page, and the page's height as { type: 'bp-height' }
 SITE.embed = !!SITE.picker && (() => { try { return new URLSearchParams(location.search).get('embed') === '1' && window.parent !== window; } catch (e) { return false; } })();
-// v187: &ui=map leaves only the map (pick/start.js has the menus). The page around it can set what's picked with
+// v188: &ui=map leaves only the map (pick/start.js has the menus). The page around it can set what's picked with
 // { type: 'bp-set', cnns: [...] }, and gets { type: 'bp-ready' } once the map can take one
 SITE.mapOnly = SITE.embed && new URLSearchParams(location.search).get('ui') === 'map';
 const Embed = (() => {
@@ -5579,7 +5579,18 @@ function readHash() {
 const LINK_MAX_ZOOM = 17.5;
 let fitMaxZoom = 18, linkFit = false, linkHasPlace = false, handMoves = 0;
 function atLinkZoom(fn) { fitMaxZoom = LINK_MAX_ZOOM; linkFit = true; try { return fn(); } finally { fitMaxZoom = 18; linkFit = false; } }
-function applyHash() { atLinkZoom(applyLink); }
+function applyHash() { atLinkZoom(applyLink); scrollToMap(); }
+// v187: on a phone a link opens at the map, not the search above it. Twice, since the page is still laying itself out
+// the first time; not once you've touched the page, nor on a reload that comes back partway down.
+let pageTouched = false;
+for (const ev of ['touchstart', 'wheel', 'keydown']) addEventListener(ev, () => { pageTouched = true; }, { passive: true, once: true });
+function scrollToMap() {
+  if (!PHONE || SITE.picker || !(linkHasPlace || readHash().urls.length) || pageTouched || scrollY > 10) return;
+  scrolledToMap = true; mapToTop(); setTimeout(mapToTop, 1500);
+}
+let scrolledToMap = false;
+// again once a lot's card is in: before that the page can be too short to scroll that far
+function mapToTop() { if (scrolledToMap && !pageTouched) document.querySelector('.map-wrap').scrollIntoView({ block: 'start' }); }
 function applyLink() {
   const h = readHash();
   linkHasPlace = !!(h.cnn.length || h.pick || h.street.length || /[#&]lot=/.test(location.hash));
@@ -5593,7 +5604,7 @@ function applyLink() {
   if (!SITE.picker) for (const u of h.urls) Drops.addURL(u, true);
   if (h.pick) {
     const n = handMoves;
-    SelAreas.restore(h.pick).then(shapes => { if (shapes && shapes.length && n === handMoves) atLinkZoom(() => fitSegs([...checkedSegs(), ...shapes])); })
+    SelAreas.restore(h.pick).then(shapes => { if (shapes && shapes.length && n === handMoves) atLinkZoom(() => fitSegs([...checkedSegs(), ...shapes])); setTimeout(mapToTop, 100); })
       .catch(e => console.warn('[block-party] pick link', e));
   }
   state.route = h.route;
@@ -6173,6 +6184,7 @@ function setBasemap(sat) {
   try { MapMenu.sync(); } catch (e) { }
   if (!mapReady) return;
   arrangeLayers();
+  syncLabelFlavor();
   Areas.apply();
   updateContourLegend();
   map.setLayoutProperty('bp-sat', 'visibility', sat ? 'visible' : 'none');
@@ -6348,17 +6360,29 @@ const FLAVORS = ['light', 'white', 'grayscale', 'dark', 'black'], FLAVOR_KEY = '
 const FLAVOR_DEF = FLAVORS.includes(SITE.flavor) ? SITE.flavor : 'light';   // v143: a site can pick its own (Pathfinder: White)
 let basemapFlavor = (() => { try { const v = localStorage.getItem(FLAVOR_KEY); return FLAVORS.includes(v) ? v : FLAVOR_DEF; } catch (e) { return FLAVOR_DEF; } })();
 const flavorStyles = new Map();
+async function flavorStyle(v) {
+  if (!flavorStyles.has(v)) flavorStyles.set(v, await (await fetch(CONFIG.styleUrl(SFBlocks.basemapKey(CONFIG.PROTOMAPS_KEY), v))).json());
+  return flavorStyles.get(v);
+}
+// v187: over satellite the basemap's labels take the Light style's colors (dark text, white halo), whatever style was on
+// before: Dark and Black left dark grey names with a black halo. Leaving satellite puts the style's own colors back.
+let labelFlavor = basemapFlavor;
+async function syncLabelFlavor() {
+  const want = () => satOn ? 'light' : basemapFlavor, v = want();
+  if (!mapReady || labelFlavor === v) return;
+  let st; try { st = await flavorStyle(v); } catch (e) { toast(t('flavorFail')); return; }
+  if (want() !== v) return;   // changed again meanwhile
+  labelFlavor = v;
+  for (const l of st.layers) if (l.type === 'symbol' && map.getLayer(l.id))
+    for (const k of ['text-color', 'text-halo-color', 'text-halo-width']) try { map.setPaintProperty(l.id, k, (l.paint || {})[k]); } catch (e) { }
+}
 async function setFlavor(v) {
   if (!FLAVORS.includes(v)) return;
   const was = basemapFlavor; basemapFlavor = v;
   try { v === FLAVOR_DEF ? localStorage.removeItem(FLAVOR_KEY) : localStorage.setItem(FLAVOR_KEY, v); } catch (e) { }
   document.querySelectorAll('button[data-flavor]').forEach(b => b.setAttribute('aria-pressed', b.dataset.flavor === v));
   if (!mapReady || v === was) return;
-  let st = flavorStyles.get(v);
-  if (!st) {
-    try { st = await (await fetch(CONFIG.styleUrl(SFBlocks.basemapKey(CONFIG.PROTOMAPS_KEY), v))).json(); flavorStyles.set(v, st); }
-    catch (e) { toast(t('flavorFail')); return; }
-  }
+  let st; try { st = await flavorStyle(v); } catch (e) { toast(t('flavorFail')); return; }
   if (basemapFlavor !== v) return;
   const now = new Map(map.getStyle().layers.map(l => [l.id, l]));
   for (const l of st.layers) {
@@ -6373,6 +6397,7 @@ async function setFlavor(v) {
   if (st.sprite && map.setSprite) try { map.setSprite(st.sprite); } catch (e) { }
   for (const id of ['bp-lyr-water1850', 'bp-lyr-marsh-water']) if (map.getLayer(id)) map.setPaintProperty(id, 'fill-color', basemapWater(st));
   document.querySelector('.lg-water1850')?.setAttribute('fill', basemapWater(st));
+  labelFlavor = v; syncLabelFlavor();   // still on satellite: its labels stay light
   document.documentElement.dataset.mapFlavor = v;   // not data-flavor: the menus look for buttons with that (v113)
 }
 const FLAT_KEY = 'bp-flat';

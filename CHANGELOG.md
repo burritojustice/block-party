@@ -2,12 +2,17 @@
 
 All changes are in `index.html` unless noted. `data/streets.json` and `scripts/build_data.py` are unchanged since v1.
 
-## v187
+## v188
 
 - **The first step of an application, for Squarespace or any web page** (`pick/start.js`): name, organization and location, then on to the Airtable form with all of it filled in. Two lines to paste, set up for Civic Joy Fund's 2027 grants and the 2027 Block Party Fund. See `pick/SQUARESPACE.md`.
 - **Picking a location without a map:** type a street, choose a cross street, then choose the next cross street, one farther along, or just the corner. Each menu only offers what fits the one before. A street address finds its block. It works alone, and stays if the map can't load. On its own page: `pick/?map=off`.
 - **The map and the menus share one list:** a click on the map adds or takes out a block, and a menu choice shows on the map. The picker has a map-only embed for this (`?site=cjf-apply&embed=1&ui=map`), where one finger or the mouse wheel scrolls the page rather than the map.
 - `pick/logic.js` is Block Party's own street lookup, copied out of `index.html` by `scripts/build_pick_logic.mjs`.
+
+## v187
+
+- On a phone, a link to a place or a file opens scrolled to the map. It stays put if you've already touched the page.
+- Street names over satellite are right after the Dark or Black style: they kept that style's dark grey text and black halo. They now always use the Light style's colors there, and the style's own come back when satellite is turned off.
 
 ## v186
 
