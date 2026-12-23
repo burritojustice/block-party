@@ -2,6 +2,15 @@
 
 All changes are in `index.html` unless noted. `data/streets.json` and `scripts/build_data.py` are unchanged since v1.
 
+## v189
+
+- **Assessor blocks work again.** With the newest Assessor data, a block's number was overwritten by its median unit count, so labels said "1", a click outlined every block, and the panel stayed on "Checking…".
+- **The page's address keeps the Lots settings:** what lots and blocks are colored by, filters, labels, outlines, and blocks only (`lots=`, `blks=`, `lotf=`, `lotl=`, `lotv=`, `lotb=1`). Opening it shows the same map.
+- **Street names are easier to read:** a 2 px halo (was 1), and somewhat stronger color: darker on light maps, lighter on Dark, Black and satellite. Map menu → Street names has sliders for size, halo and contrast.
+- On Dark and Black, the Muni band is a muted brown instead of bright pink, and bike lanes, Slow Streets and their names use their lighter colors with a dark halo.
+- Block charts: sales are green, year built stays blue, and building work uses neither.
+- Blocks can be colored by the spread for homes only (houses and condo units), once sf-blocks' Assessor data has it (sf-blocks #265).
+
 ## v187
 
 - On a phone, a link to a place or a file opens scrolled to the map. It stays put if you've already touched the page.
