@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build: v187 -->
+<!-- build: v189 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -475,6 +475,10 @@ td.tbl-num { text-align: right; font-variant-numeric: tabular-nums; }
 .mm-pills { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 2px; }
 .mm-pill { border: 1px solid #D5D2CA; background: #fff; border-radius: 999px; padding: 2px 10px; font: inherit; font-size: 12.5px; cursor: pointer; }
 .mm-pill[aria-pressed="true"] { background: #1E2340; color: #fff; border-color: #1E2340; }
+.mm-roads { display: grid; grid-template-columns: auto minmax(0, 1fr) 42px; align-items: center; gap: 4px 8px; font-size: 12.5px; } .mm-roads input { width: 100%; margin: 0; accent-color: var(--ink); } .mm-roads output { font-variant-numeric: tabular-nums; text-align: right; }
+.mm-peek { background: transparent !important; box-shadow: none !important; } .mm-peek > :not(.mm-roads) { opacity: 0; } .mm-peek .mm-roads { background: rgba(255,255,255,.92); border-radius: 8px; }
+.mm-reset { float: right; border: 0; background: none; font: inherit; font-size: 11.5px; text-decoration: underline; cursor: pointer; color: inherit; padding: 0; text-transform: none; letter-spacing: 0; }
+@media (max-width: 860px) { .mm-roads input { height: 32px; } }
 .mm-note { font-size: 11.5px; color: #6B6F80; margin: 3px 0 0; }
 #map-panel .mm-3d { margin: 0; display: inline-flex; width: fit-content; max-width: 100%; }
 .mm-filter { display: flex; align-items: center; gap: 6px; width: 100%; border: 1px solid #D5D2CA; background: #fff; border-radius: 10px; padding: 5px 10px; font: inherit; font-size: 12.5px; cursor: pointer; text-align: left; }
@@ -1690,7 +1694,7 @@ window.GoogleDrive = (() => {
 
 </script>
 <script>
-const _BUILD_VERSION = 'v187';
+const _BUILD_VERSION = 'v189';
 // airmapper-lib (burritojustice/airmapper-lib), shared with Airmapper: how a row picks its shape, CNNs or
 // lat / lon (geometryOf), and the switch from dots to shapes by zoom (autoZoom). Pinned to a commit, with
 // the same commit in vendor/airmapper-lib.js for when jsDelivr can't be reached.
@@ -1946,7 +1950,7 @@ const I18N = {
     typeMore: 'Keep typing to see more streets',
     furtherAlong: 'Further along',
     btn3d: '3D', btnContours: 'Contours', btnLayers: 'Layers', btnMap: 'Map',
-    mmStyle: 'Style', mmSat: 'Satellite', mmPois: 'Places', mmBuildings: 'Buildings', mmAddresses: 'Addresses', mmShields: 'Highway shields', mmOnBasemap: 'On the basemap', mmHills: 'Hills', mmHillsNote: 'Either or both, flat or tilted.',
+    mmStyle: 'Style', mmSat: 'Satellite', mmPois: 'Places', mmBuildings: 'Buildings', mmAddresses: 'Addresses', mmShields: 'Highway shields', mmOnBasemap: 'On the basemap', mmRoads: 'Street names', mmRoad_size: 'Size', mmRoad_halo: 'Halo', mmRoad_contrast: 'Contrast', mmRoadReset: 'Reset', mmRoadNote: 'Size applies from zoom 17 in. Contrast 0% is the map style’s own color.', mmHills: 'Hills', mmHillsNote: 'Either or both, flat or tilted.',
     mm3d: '3D', mm3dFlat: 'Flat', mm3dHills: 'Hills', mm3dBldg: 'Hills + buildings',
     mm3dNote_flat: 'No terrain: lightest on memory. The 3D button still tilts.', mm3dNote_hills: 'Raised hills when you tilt (the 3D button).', mm3dNote_bldg: 'Raised hills, and buildings when you tilt with Buildings on.',
     mmFilter: 'Filter streets', mmFilterBtn: 'Quiet streets, dead ends, corners…',
@@ -1954,7 +1958,7 @@ const I18N = {
     asrBlk1900: '{n} of {of} parcels say 1900, which often just means old (year not known).', asrBlkHead: 'Zoomed out, blocks show', asrBlocksRow: 'Assessor blocks', blkChartLots: '{n} lots', blkChartBuilt: 'built ~{y}', asrBlkAuto: 'Same as the lots: {f}', asrBlkTotals: 'Whole block: {v} ({l} land, {i} structures)', perSqft: '/sq ft',
     asrBy_value: 'median assessed value', asrBy_land: 'median land value', asrBy_impr: 'median structure value', asrBy_sold: 'median last sale', asrBy_units: 'median units', asrBy_stories: 'median stories',
     asrBy_bldg: 'median building sq ft', asrBy_n: 'median condos on a lot', asrBy_use: 'most common use', asrBy_vtot: 'total assessed value', asrBy_ltot: 'total land value', asrBy_itot: 'total structure value', asrBy_lpsf: 'median land $/sq ft', asrBy_lpsfr: 'median land $/sq ft, recent sales', asrBy_yb: 'median year built',
-    asrBy_vspread: 'spread in assessed value (highest − lowest)', asrBy_lspread: 'spread in land $/sq ft (highest − lowest)', asrBy_hox: 'homeowner\'s exemption share',
+    asrBy_vspread: 'spread in assessed value, all parcels (highest − lowest)', asrBy_lspread: 'spread in land $/sq ft, all parcels (highest − lowest)', asrBy_hvspread: 'spread in assessed value, homes only', asrBy_hlspread: 'spread in land $/sq ft, homes only', asrBy_hox: 'homeowner\'s exemption share',
     asrParcels: 'parcels', asrUnits: 'units', asrBuiltMedian: 'median year built', asrLandPsf: 'land per sq ft (median)', asrLandPsfRecent: 'land per sq ft, recent sales', asrHox: 'homeowner\'s exemption',
     asrBuilt: 'Year built (parcels)', asrDecades: 'Decades', asrYears: 'Years', asr1900s: 'The 1900s', asr1900: '1900, often a placeholder for "old"',
     asr1900Note: '1900, often a placeholder for "old" ({n} here).', asr1906: '1906 earthquake and fire.', asrYbDecNote: 'The 1900s are split into 1900, 1901–05 and 1906–09; the dashed outline is the whole decade.', asrYbYrNote: '',
@@ -5537,6 +5541,7 @@ function writeHash() {
     if (src.length) parts.push('sources=' + src.join(','));
   }
   try { const pk = SelAreas.pickHash(); if (pk) parts.push('pick=' + pk); } catch (e) { }
+  try { parts.push(...CardLots.hashParts()); } catch (e) { }   // v189
   const h = parts.length ? '#' + parts.join('&') : '';
   if (h !== location.hash) { writingHash = true; history.replaceState(null, '', baseUrl() + location.search + h); writingHash = false; }
 }
@@ -5637,7 +5642,12 @@ function applyLink() {
     }
   }
 }
-window.addEventListener('hashchange', () => { if (!writingHash && Logic.db) applyHash(); });
+window.addEventListener('hashchange', () => { if (writingHash || !Logic.db) return; const was = location.hash; applyHash(); lotsFromHash(was); });
+// the lots part of a link: what they're colored by, filters, labels, outlines, blocks only, and a pinned lot
+function lotsFromHash(hash) {
+  try { const q = new URLSearchParams(hash.slice(1)); CardLots.fromHash(Object.fromEntries(['lot', 'lots', 'lotf', 'lotl', 'lotv', 'lotb', 'blks'].map(k => [k, q.get(k)]))); }
+  catch (e) { console.warn('[block-party] lot link', e); }
+}
 
 /* =====================================================================
    MAP
@@ -5982,6 +5992,7 @@ function addMapLayers() {
   arrangeLayers();
   refreshMapFilter();
   Areas.apply();
+  applyRoadLabels();
 }
 // Terrain is always on. Up to CONFIG.LABEL_3D_PITCH, labels follow the streets, printed on the ground.
 // Past it, they're swapped for flat-on-screen labels at each block's midpoint.
@@ -6178,6 +6189,7 @@ function setBasemap(sat) {
   map.setPaintProperty('bp-all', 'line-color', sat ? '#FFFFFF' : '#7D86B5');
   map.setPaintProperty('bp-all', 'line-opacity', sat ? 0.5 : 0.45);
   document.querySelector('.lg-other').setAttribute('stroke', sat ? '#B8BCD6' : '#7D86B5');
+  applyDarkMap();
 }
 function refreshMapFilter() {
   if (!mapReady) return;
@@ -6196,7 +6208,7 @@ function refreshMapFilter() {
 // Each layer is Off, Close up (from CLOSE_ZOOM in), or Always. Data loads the first time a layer is needed.
 // Built from the raw downloads in layers/ by scripts/build_layers.py.
 const CLOSE_ZOOM = 16;
-const MUNI_BAND = { map: '#F4C8B7', sat: '#FF8A50', satOpacity: 0.3 };
+const MUNI_BAND = { map: '#F4C8B7', dark: '#6E4639', sat: '#FF8A50', satOpacity: 0.3 };
 const BIKE_COLOR = { map: '#1A7F37', sat: '#6EE7A0' };   // lighter green over satellite
 const SLOW_COLOR = { map: '#2457D6', sat: '#8FB4FF' };
 // City-owned land categories (build_layers.py LAND_CATS): [key, color, on by default]
@@ -6344,17 +6356,62 @@ async function flavorStyle(v) {
   if (!flavorStyles.has(v)) flavorStyles.set(v, await (await fetch(CONFIG.styleUrl(SFBlocks.basemapKey(CONFIG.PROTOMAPS_KEY), v))).json());
   return flavorStyles.get(v);
 }
-// v187: over satellite the basemap's labels take the Light style's colors (dark text, white halo), whatever style was on
-// before: Dark and Black left dark grey names with a black halo. Leaving satellite puts the style's own colors back.
+// v189: over satellite the basemap's labels are light with a dark halo, like on Dark; leaving satellite puts the style's
+// own colors back. The styles come one at a time from Protomaps, so labelFlavor says whose colors are on the map now.
 let labelFlavor = basemapFlavor;
+const SAT_LABEL = { 'text-color': '#E4E2DC', 'text-halo-color': 'rgba(20,20,20,0.85)', 'text-halo-width': 1.5 };
 async function syncLabelFlavor() {
-  const want = () => satOn ? 'light' : basemapFlavor, v = want();
-  if (!mapReady || labelFlavor === v) return;
-  let st; try { st = await flavorStyle(v); } catch (e) { toast(t('flavorFail')); return; }
-  if (want() !== v) return;   // changed again meanwhile
-  labelFlavor = v;
-  for (const l of st.layers) if (l.type === 'symbol' && map.getLayer(l.id))
-    for (const k of ['text-color', 'text-halo-color', 'text-halo-width']) try { map.setPaintProperty(l.id, k, (l.paint || {})[k]); } catch (e) { }
+  const want = () => satOn ? 'sat' : basemapFlavor, v = want();
+  if (!mapReady) return;
+  if (labelFlavor !== v) {
+    let st = null; if (v !== 'sat') try { st = await flavorStyle(v); } catch (e) { toast(t('flavorFail')); return; }
+    if (want() !== v) return;   // changed again meanwhile
+    labelFlavor = v;
+    const list = st ? st.layers : map.getStyle().layers.filter(l => !l.id.startsWith('bp-'));
+    for (const l of list) if (l.type === 'symbol' && map.getLayer(l.id) && !/shield|oneway/.test(l.id))
+      for (const k of Object.keys(SAT_LABEL)) try { map.setPaintProperty(l.id, k, st ? (l.paint || {})[k] : SAT_LABEL[k]); } catch (e) { }
+  }
+  applyRoadLabels();
+}
+/* v189: street names (and the basemap's house numbers). Protomaps draws them 12 px at every zoom, faint, with a 1 px
+   halo, so our street, bike and Muni lines showed between the letters. ROAD_LAB: the style's own color for small and
+   main streets → a stronger one; `contrast` says how far to go (0 the style's own, 100 all the way). size: from 12 px
+   at zoom 15 to this at 17 and closer. Map menu → Street names; localStorage bp-road-labels. */
+const ROAD_LAB = {
+  light: ['#91888b', '#938a8d', '#4d464a', '#ffffff'], white: ['#adadad', '#999999', '#5a5a5a', '#ffffff'], grayscale: ['#999999', '#8f8f8f', '#4a4a4a', '#ebebeb'],
+  dark: ['#525252', '#666666', '#c4c4c4', '#1f1f1f'], black: ['#525252', '#5c5c5c', '#b8b8b8', '#141414'], sat: ['#c9c7c1', '#d2d0ca', '#ffffff', 'rgba(20,20,20,0.85)'] };
+const ROAD_KEY = 'bp-road-labels', ROAD_DEF = { size: 12, halo: 2, contrast: 50 }, ROAD_RANGE = { size: [10, 18, 1], halo: [0, 4, 0.5], contrast: [0, 100, 10] };
+const roadClean = o => Object.fromEntries(Object.entries(ROAD_DEF).map(([k, d]) => { const v = o && o[k], [a, b] = ROAD_RANGE[k]; return [k, typeof v === 'number' && v >= a && v <= b ? v : d]; }));
+let roadLook = (() => { try { return roadClean(JSON.parse(localStorage.getItem(ROAD_KEY))); } catch (e) { return { ...ROAD_DEF }; } })();
+function setRoadLook(o) {
+  roadLook = roadClean({ ...roadLook, ...o });
+  try { JSON.stringify(roadLook) === JSON.stringify(ROAD_DEF) ? localStorage.removeItem(ROAD_KEY) : localStorage.setItem(ROAD_KEY, JSON.stringify(roadLook)); } catch (e) { }
+  applyRoadLabels();
+}
+function mixHex(a, b, f) { const c = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), A = c(a), B = c(b); return '#' + A.map((x, i) => Math.round(x + (B[i] - x) * f).toString(16).padStart(2, '0')).join(''); }
+function applyRoadLabels() {
+  if (!mapReady) return;
+  const [minor, major, to, halo] = ROAD_LAB[satOn ? 'sat' : basemapFlavor] || ROAD_LAB.light, { size, halo: w, contrast } = roadLook;
+  for (const [id, from] of [['roads_labels_minor', minor], ['roads_labels_major', major], ['address_label', minor]]) {
+    if (!map.getLayer(id)) continue;
+    map.setPaintProperty(id, 'text-color', mixHex(from, to, contrast / 100));
+    map.setPaintProperty(id, 'text-halo-color', halo);
+    map.setPaintProperty(id, 'text-halo-width', w);
+    if (id !== 'address_label') map.setLayoutProperty(id, 'text-size', size === 12 ? 12 : ['interpolate', ['linear'], ['zoom'], 15, 12, 17, size]);
+  }
+  applyDarkMap();
+}
+// our own lines and labels on the Dark and Black styles: the Muni band was bright pink there, and the bike lane and
+// Slow Street names had white halos
+function applyDarkMap() {
+  const dark = !satOn && (basemapFlavor === 'dark' || basemapFlavor === 'black');
+  const set = (id, k, v) => { if (map.getLayer(id)) map.setPaintProperty(id, k, v); };
+  set('bp-lyr-muni', 'line-color', satOn ? MUNI_BAND.sat : dark ? MUNI_BAND.dark : MUNI_BAND.map);
+  for (const id of ['bp-lyr-bike', 'bp-lyr-bike-dash']) set(id, 'line-color', satOn || dark ? BIKE_COLOR.sat : BIKE_COLOR.map);
+  set('bp-lyr-slow', 'line-color', satOn || dark ? SLOW_COLOR.sat : SLOW_COLOR.map);
+  const h = satOn || dark ? 'rgba(20,20,20,0.85)' : '#FFFFFF';
+  set('bp-lyr-bike-label', 'text-color', satOn || dark ? BIKE_COLOR.sat : BIKE_COLOR.map); set('bp-lyr-bike-label', 'text-halo-color', h);
+  set('bp-lyr-slow-label', 'text-color', satOn || dark ? SLOW_COLOR.sat : SLOW_COLOR.map); set('bp-lyr-slow-label', 'text-halo-color', h);
 }
 async function setFlavor(v) {
   if (!FLAVORS.includes(v)) return;
@@ -6377,7 +6434,7 @@ async function setFlavor(v) {
   if (st.sprite && map.setSprite) try { map.setSprite(st.sprite); } catch (e) { }
   for (const id of ['bp-lyr-water1850', 'bp-lyr-marsh-water']) if (map.getLayer(id)) map.setPaintProperty(id, 'fill-color', basemapWater(st));
   document.querySelector('.lg-water1850')?.setAttribute('fill', basemapWater(st));
-  labelFlavor = v; syncLabelFlavor();   // still on satellite: its labels stay light
+  labelFlavor = v; syncLabelFlavor();   // still on satellite: its labels stay as they were
   document.documentElement.dataset.mapFlavor = v;   // not data-flavor: the menus look for buttons with that (v113)
 }
 const FLAT_KEY = 'bp-flat';
@@ -7544,9 +7601,9 @@ const CardLots = (() => {
     else if (cur.size === 1 && cur.has(i)) next = new Set(all.filter(x => x !== i));
     else { next = new Set(cur); next.has(i) ? next.delete(i) : next.add(i); }
     picks[k] = !next.size || next.size === all.length ? null : next;
-    countSig = ''; draw(); updateLanduseLegend();
+    countSig = ''; draw(); updateLanduseLegend(); toHash();
   }
-  function clearPick(k) { picks[k] = null; countSig = ''; draw(); updateLanduseLegend(); }
+  function clearPick(k) { picks[k] = null; countSig = ''; draw(); updateLanduseLegend(); toHash(); }
   const passAll = except => { const f = filters().filter(([k]) => k !== except); return f.length ? ['all', ...f.map(([k, v]) => ['in', bucket(prop(k)), ['literal', [...v]]])] : true; };
   // hidden rows draw nothing at all: condo outlines are in the tiles once per unit (a 34-unit building is 34 copies),
   // so any see-through fill stacks up toward solid. Shown ones are nearly solid for the same reason.
@@ -7629,10 +7686,23 @@ const CardLots = (() => {
   // blocks only: the lots under them draw nothing and take no hover or click
   const blkOnly = () => asr() && view.area === 'blocks' && AsrMap.shown();
   const lotsLabeled = () => view.lab !== 'off' && !(view.lab === 'pick' && !view.fields.length) && (active || (asr() && !blkOnly()) || (pl() && view.lab === 'pick'));
+  // v189: the page's own link keeps all this while Lots (Assessor) shows, so a copied address opens the same map
+  function hashParts() {
+    if (!asr()) return [];
+    const p = ['lots=' + aBy], b = AsrMap.pick;
+    if (b && b !== 'auto') p.push('blks=' + b);
+    if (view.area === 'blocks') p.push('lotb=1');
+    if (view.lab !== 'same') p.push('lotl=' + (view.lab === 'off' ? 'off' : lvFields().join(',')));
+    if (outlined()) p.push('lotv=outline');
+    if (filters().length) p.push('lotf=' + filters().map(([k, v]) => k + ':' + [...v].join('.')).join(';'));
+    return p;
+  }
+  let saySettings = false;   // not until the link's own settings are in, or the first draw would write over them
+  const toHash = () => { if (saySettings) writeHash(); };
   function setView(v, save = true) {
     view = lvClean({ ...view, ...v });
     if (save) try { localStorage.setItem(LV_KEY, JSON.stringify(view)); } catch (e) { }
-    draw(); applyParcelStyle(); AsrMap.sync();
+    draw(); applyParcelStyle(); AsrMap.sync(); toHash();
   }
   // v164: the key is a Lots section at the top of the map key: a menu to pick the field (handy once a filter leaves
   // one color), the rows with counts, and "Only lots" / "Everything" (the map key's in-between view)
@@ -7849,7 +7919,7 @@ const CardLots = (() => {
     if (active) by = k;
     else if (p.grp === 'lu' && (asr() || pl())) setOverlay('landuse', k);   // only the Parcels layer showing: Land use / Zoning are its own modes
     else if (p.grp === 'a' && pl()) setOverlay('landuse', 'assessor');   // v182: from Land use / Zoning to an Assessor field
-    refresh(); updateLanduseLegend(); AsrMap.sync();
+    refresh(); updateLanduseLegend(); AsrMap.sync(); toHash();
   }
   // a row of an open Land use or Zoning fold under the pointer: its lots stay, the rest fade
   function lit(v) {
@@ -8002,12 +8072,16 @@ const CardLots = (() => {
     });
     // a link with lot=<id>,<lng>,<lat>: go there and pin its record
     fromHashFn = h => {
+      try { linkIn(h); } finally { saySettings = true; toHash(); }
+    };
+    const linkIn = h => {
       for (const part of (h.lotf || '').split(';')) { const [k, v] = part.split(':'); if (prop(k) && v) picks[k] = new Set(v.split('.').map(Number).filter(Number.isFinite)); }
       const m = /^([0-9A-Z]+),(-?[\d.]+),(-?[\d.]+)$/.exec(h.lot || '');
       // v185: labels and outlines from the link, for this visit only; a link to a lot shows lots
-      if (h.lotl || h.lotv || m || h.lots) {
+      if (h.lotl != null || h.lotv || h.lotb || h.blks || m || h.lots) {
         const fl = (h.lotl || '').split(',').filter(f => LV.includes(f));
-        setView({ lab: h.lotl === 'off' ? 'off' : fl.length ? 'pick' : 'same', ...(fl.length ? { fields: fl } : {}), show: h.lotv === 'outline' ? 'outline' : 'color', area: 'auto' }, false);
+        setView({ lab: h.lotl === 'off' ? 'off' : fl.length || h.lotl === '' ? 'pick' : 'same', ...(fl.length ? { fields: fl } : {}), show: h.lotv === 'outline' ? 'outline' : 'color', area: h.lotb === '1' && !m ? 'blocks' : 'auto' }, false);
+        AsrMap.setPick(h.blks || 'auto', false);
       }
       // v179: the link turns the Lots layer on. It used to set only the color and the pin, and the layer's on / off
       // lives in this browser, so a link opened elsewhere showed just the street. Assessor fields → Assessor;
@@ -8078,7 +8152,7 @@ const CardLots = (() => {
     });
     lgLots.addEventListener('change', e => {
       if (e.target.id === 'lots-key-by') { if (fField === e.target.value) fField = null; setBy(e.target.value); }
-      if (e.target.id === 'asr-blk-by') { AsrMap.setPick(e.target.value); syncMenu(); return; }   // v176
+      if (e.target.id === 'asr-blk-by') { AsrMap.setPick(e.target.value), CardLots.toHash(); syncMenu(); return; }   // v176
       if (e.target.id === 'lots-filter-by') { fField = e.target.value || null; countSig = ''; syncMenu(); recount(); }
     });
     $('lg-landuse-table').addEventListener('click', e => { const tr = e.target.closest('[data-lots-i]'); if (tr && asr()) pick(+tr.dataset.lotsI); });
@@ -8111,7 +8185,7 @@ const CardLots = (() => {
   // v169: the filters in a line, for the table's head
   const filterText = () => filters().map(([k]) => t('lp_' + k) + ': ' + chipText(k)).join(' · ');
   return { tableLots, filterText, openAt: (lot, ll) => openAtFn && openAtFn(lot, ll), selectLot: lot => selectFn && selectFn(lot),
-    luOpacity, pl, toggle, sync, refresh, wire, off, setBy, legendRows, pick, rowOff, countOf, recount, labelsOn, fromHash: h => fromHashFn && fromHashFn(h), tipAt: e => !!(tipAtFn && tipAtFn(e)), openBlock: (n, ll) => openBlockFn && openBlockFn(n, ll), syncAdd: () => syncAddFn && syncAddFn(), syncKey: () => syncMenu(), redraw: () => draw(), resetView: () => setView(LV_DEFAULT), lvFields, get view() { return view; }, get active() { return active; }, get by() { return by; }, get aBy() { return aBy; }, get ids() { return ids; } };
+    luOpacity, pl, toggle, sync, refresh, wire, off, setBy, legendRows, pick, rowOff, countOf, recount, labelsOn, fromHash: h => fromHashFn && fromHashFn(h), tipAt: e => !!(tipAtFn && tipAtFn(e)), openBlock: (n, ll) => openBlockFn && openBlockFn(n, ll), syncAdd: () => syncAddFn && syncAddFn(), hashParts, toHash, syncKey: () => syncMenu(), redraw: () => draw(), resetView: () => setView(LV_DEFAULT), lvFields, get view() { return view; }, get active() { return active; }, get by() { return by; }, get aBy() { return aBy; }, get ids() { return ids; } };
 })();
 const LotRec = (() => {
   const files = new Map();
@@ -11929,7 +12003,7 @@ const AsrBlocks = (() => {
   let ybView = (() => { try { return localStorage.getItem(YB_KEY) || 'dec'; } catch (e) { return 'dec'; } })();
   const load = () => loading ||= SFBlocks.json('data/assessor/blocks.json').then(d => { data = d; }).catch(() => { data = {}; });
   const of = n => data ? data[n] || null : (renderWhen('asrblocks', () => !!data, load), undefined);
-  const BLUE = '#4C6EF5', GRAY = '#B4B9CC', WORK = [['adds_yr', '#4C6EF5', 'asrAdds'], ['newbldg_yr', '#2F9E44', 'asrNewBldg'], ['condo_yr', '#E8853D', 'asrCondo'], ['remap_yr', '#9C6FB6', 'asrRemap']];
+  const BLUE = '#4C6EF5', GRAY = '#B4B9CC', SALES = '#2F9E44', WORK = [['adds_yr', '#E8A13A', 'asrAdds'], ['newbldg_yr', '#C2255C', 'asrNewBldg'], ['condo_yr', '#7048A8', 'asrCondo'], ['remap_yr', '#8D8A83', 'asrRemap']];
   const W = 300;
   const txt = (x, y, s, o = '') => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="9" text-anchor="middle" fill="currentColor" opacity=".6" ${o}>${esc(String(s))}</text>`;
   // cols: { tick, parts: [[v, color, title]] } stacked, or { subs: [...] } side by side under a dashed total
@@ -11982,7 +12056,7 @@ const AsrBlocks = (() => {
       ${ybView === 'dec' ? builtDec(r) : builtYr(r)}
       <p class="asr-note"><i class="asr-sw" style="background:${GRAY}"></i>${esc(t('asr1900Note', { n: n1900 || 0 }))}${ybView === 'yr' ? ` <i class="asr-dash"></i>${esc(t('asr1906'))}` : ''} ${esc(ybNote)}</p>
       <div class="asr-h">${esc(t('asrSales'))}<small>${esc(t('asrSince', { y: 2007 }))}</small></div>
-      ${bars(years(2007, last).map(y => ({ tick: y % 4 === 3 ? y : '', parts: [[(r.sales_yr || {})[y] || 0, BLUE, String(y)]] })))}
+      ${bars(years(2007, last).map(y => ({ tick: y % 4 === 3 ? y : '', parts: [[(r.sales_yr || {})[y] || 0, SALES, String(y)]] })))}
       <div class="asr-h">${esc(t('asrWork'))}<small>${esc(t('asrSince', { y: 2008 }))}</small></div>
       ${bars(years(2008, last).map(y => ({ tick: y % 4 === 0 ? y : '', parts: WORK.map(([k, c, l]) => [(r[k] || {})[y] || 0, c, `${y} · ${t(l)}`]) })), 36)}
       <p class="asr-note">${WORK.map(([, c, l]) => `<i class="asr-sw" style="background:${c}"></i>${esc(t(l))}`).join(' ')}</p>
@@ -11998,6 +12072,7 @@ const AsrBlocks = (() => {
    They fade out between zoom 14 and 15, as the lots come in. By default a block takes the median of the field the lots
    are colored by; the key can switch to the spread within a block (dollars or land $/sq ft) or the homeowner's share. */
 const AsrMap = (() => {
+  // each block's number is `blk` in its map data; `n` is a field (condo units on a parcel), like the rest of FIELDS
   const SRC = 'asr-blocks', FILL = 'bp-asr-blk-fill', LINE = 'bp-asr-blk-line', KEY = 'bp-asr-blk-by', NOD = 'bp-asr-blk-nodata', LAB = 'bp-asr-blk-label', PTS = 'asr-blk-pts';
   // v178: a block shows the same field as its lots, in the same units and colors (the median per parcel, from
   // sf-blocks' block summaries), so zooming out doesn't switch what the colors mean. SAME: lot field → block field.
@@ -12013,6 +12088,9 @@ const AsrMap = (() => {
     lpsfr: { get: r => r.land_psf_recent_median, pal: 'money', breaks: [100, 250, 500, 750, 1000, 1500, 2000], money: true, per: true },
     vspread: { get: r => r.value_max != null && r.value_min != null ? r.value_max - r.value_min : null, pal: 'money', breaks: [250e3, 500e3, 1e6, 2e6, 5e6, 10e6, 25e6], money: true },
     lspread: { get: r => r.land_psf_max != null && r.land_psf_min != null ? r.land_psf_max - r.land_psf_min : null, pal: 'money', breaks: [25, 50, 100, 200, 400, 800, 1600], money: true, per: true },
+    // v189: the same spreads for homes only (houses and condo units, each on its own); listed once sf-blocks has them (#265)
+    hvspread: { get: r => r.home_value_max != null && r.home_value_min != null ? r.home_value_max - r.home_value_min : null, pal: 'money', breaks: [250e3, 500e3, 750e3, 1e6, 1.5e6, 2e6, 3e6, 5e6], money: true },
+    hlspread: { get: r => r.home_land_psf_max != null && r.home_land_psf_min != null ? r.home_land_psf_max - r.home_land_psf_min : null, pal: 'money', breaks: [25, 50, 100, 200, 400, 800, 1600], money: true, per: true },
     hox: { get: r => r.hox_share != null ? Math.round(r.hox_share * 100) : null, pal: 'size', breaks: [10, 20, 30, 40, 50, 60, 70], pct: true },
   };
   // the lots' field when blocks have it; else (land use, zoning, kind of property) total assessed value
@@ -12051,8 +12129,8 @@ const AsrMap = (() => {
   // a block's label: its number, then the colored field, or the picked fields (units are the block's total, the rest medians)
   function labelText(p) {
     const v = CardLots.view, k = field(), yr = x => String(Math.round(x)), short = (f, x) => x == null ? '' : f === 'sold' ? '’' + yr(x).slice(2) : FIELDS[f].year ? yr(x) : FIELDS[f].per ? lotMoney(x) : fmt(f, x);
-    if (v.lab === 'same') return [p.n, k === 'sold' ? (p.sold ? yr(p.sold) : '') : short(k, p[k])].filter(Boolean).join('\n');
-    return CardLots.lvFields().map(f => f === 'num' ? p.n : f === 'units' ? (p.utot ? `${p.utot.toLocaleString()} ${t(p.utot === 1 ? 'lvUnit' : 'lvUnits')}` : '') : short(f, p[f])).filter(Boolean).join('\n');
+    if (v.lab === 'same') return [p.blk, k === 'sold' ? (p.sold ? yr(p.sold) : '') : short(k, p[k])].filter(Boolean).join('\n');
+    return CardLots.lvFields().map(f => f === 'num' ? p.blk : f === 'units' ? (p.utot ? `${p.utot.toLocaleString()} ${t(p.utot === 1 ? 'lvUnit' : 'lvUnits')}` : '') : short(f, p[f])).filter(Boolean).join('\n');
   }
   let ptFeats = [], labSig = '';
   function syncLabels() {
@@ -12070,7 +12148,7 @@ const AsrMap = (() => {
       const d = AsrBlocks.all() || {}, feats = [];
       for (const n of Areas.inBox('ablk', [-123.2, 37.6, -122.3, 37.9])) {
         const r = d[n], g = Areas.geom('ablk', n); if (!r || !g) continue;
-        const props = { n, p1900: r.built_1900 || 0, parcels: r.parcels || 0 }; for (const [k, f] of Object.entries(FIELDS)) { const v = f.get(r); if (v != null) props[k] = v; }
+        const props = { blk: n, p1900: r.built_1900 || 0, parcels: r.parcels || 0 }; for (const [k, f] of Object.entries(FIELDS)) { const v = f.get(r); if (v != null) props[k] = v; }
         if (r.units) props.utot = r.units;
         for (const at of labelPoints(g)) ptFeats.push({ type: 'Feature', properties: { ...props, lab: '' }, geometry: { type: 'Point', coordinates: at } });
         feats.push({ type: 'Feature', properties: props, geometry: g });
@@ -12079,10 +12157,10 @@ const AsrMap = (() => {
       if (!map.getSource(SRC)) {
         map.addSource(SRC, { type: 'geojson', data: { type: 'FeatureCollection', features: feats } });
         map.addLayer({ id: FILL, type: 'fill', source: SRC, layout: { visibility: 'none' }, paint: { 'fill-color': '#ccc', 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 14, 0.85, 15, 0] } });
-        addNodataImage(); map.addLayer({ id: NOD, type: 'fill', source: SRC, filter: ['==', ['get', 'n'], ''], layout: { visibility: 'none' }, paint: { 'fill-pattern': NODATA_IMG, 'fill-opacity': 0 } });
+        addNodataImage(); map.addLayer({ id: NOD, type: 'fill', source: SRC, filter: ['==', ['get', 'blk'], ''], layout: { visibility: 'none' }, paint: { 'fill-pattern': NODATA_IMG, 'fill-opacity': 0 } });
         map.addLayer({ id: LINE, type: 'line', source: SRC, minzoom: 12, layout: { visibility: 'none' }, paint: { 'line-color': '#FFFFFF', 'line-width': 0.6, 'line-opacity': ['interpolate', ['linear'], ['zoom'], 14, 0.8, 15, 0] } });
         // v180: the pinned block's outline (yellow: picked on the map)
-        map.addLayer({ id: 'bp-asr-blk-sel', type: 'line', source: SRC, filter: ['==', ['get', 'n'], ''], paint: { 'line-color': '#F2C200', 'line-width': 3 } });
+        map.addLayer({ id: 'bp-asr-blk-sel', type: 'line', source: SRC, filter: ['==', ['get', 'blk'], ''], paint: { 'line-color': '#F2C200', 'line-width': 3 } });
         map.addSource(PTS, { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
         map.addLayer({ id: LAB, type: 'symbol', source: PTS, minzoom: 14, layout: { visibility: 'none', 'text-field': ['get', 'lab'], 'text-font': LABEL_FONT, 'text-padding': 1, 'text-line-height': 1.1,
           'text-size': ['interpolate', ['linear'], ['zoom'], 14, 9.5, 15, 11.5, 17, 14] }, paint: { 'text-color': '#1E2340', 'text-halo-color': 'rgba(255,255,255,0.92)', 'text-halo-width': 1.5 } });
@@ -12094,10 +12172,10 @@ const AsrMap = (() => {
           const k = field(), v = f.properties[k];
           const ph = k === 'yb' && f.properties.p1900 >= Math.max(1, f.properties.parcels / 4) ? `<br><span class="muted">${esc(t('asrBlk1900', { n: (+f.properties.p1900).toLocaleString(), of: (+f.properties.parcels).toLocaleString() }))}</span>` : '';
           const fp = f.properties, tot = fp.vtot != null ? `<br><span class="muted">${esc(t('asrBlkTotals', { v: lotMoney(fp.vtot), l: lotMoney(fp.ltot || 0), i: lotMoney(fp.itot || 0) }))}</span>` : '';
-          pop.setLngLat(e.lngLat).setHTML(`<b>${esc(t('blkChip'))} ${esc(fp.n)}</b><br>${esc(t('asrBy_' + k))}: ${v == null ? '—' : esc(fmt(k, v))}${ph}${k !== 'vtot' ? tot : ''}${(b => { if (!b) return ''; closeSharedPopup('bp-lyr-buildings-fill'); return `<div class="lot-tip-bldg">${bldgTipHTML(b.properties)}</div>`; })(buildingAt(e))}`).addTo(map); });
+          pop.setLngLat(e.lngLat).setHTML(`<b>${esc(t('blkChip'))} ${esc(fp.blk)}</b><br>${esc(t('asrBy_' + k))}: ${v == null ? '—' : esc(fmt(k, v))}${ph}${k !== 'vtot' ? tot : ''}${(b => { if (!b) return ''; closeSharedPopup('bp-lyr-buildings-fill'); return `<div class="lot-tip-bldg">${bldgTipHTML(b.properties)}</div>`; })(buildingAt(e))}`).addTo(map); });
         map.on('mouseleave', FILL, () => pop.remove());
         // v180: a click on a block (while blocks show) pins its record and charts, like a lot's
-        map.on('click', FILL, e => { if (map.getZoom() >= until() || busy(e)) return; const f = e.features[0]; if (!f) return; pop.remove(); CardLots.openBlock(f.properties.n, e.lngLat); });
+        map.on('click', FILL, e => { if (map.getZoom() >= until() || busy(e)) return; const f = e.features[0]; if (!f) return; pop.remove(); CardLots.openBlock(f.properties.blk, e.lngLat); });
         let wasBlocks = null;
         map.on('zoomend', () => { const b = blocksNow(); if (b !== wasBlocks) { wasBlocks = b; CardLots.syncKey(); } });
       }
@@ -12135,12 +12213,12 @@ const AsrMap = (() => {
     const tag = `<span class="lots-now ${bn ? '' : 'later'}">${esc(t(bn ? 'lotsOnMap' : 'asrBlkZoomOut'))}</span>`;
     return `<div class="lots-blk ${bn ? '' : 'lots-dim'}"><div class="lots-sec">${esc(t(both ? 'asrBlkSame' : 'asrBlkHead2'))}${tag}</div><select id="asr-blk-by" aria-label="${esc(t('asrBlkHead'))}">${opts.map(([v, l]) => `<option value="${v}" ${v === pick ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>${legend}</div>`;
   }
-  function setPick(v) { pick = v; try { localStorage.setItem(KEY, v); } catch (e) { } sync(); }
+  function setPick(v, save = true) { pick = v === 'auto' || FIELDS[v] ? v : 'auto'; if (save) try { localStorage.setItem(KEY, pick); } catch (e) { } sync(); }
   const shown = () => on() && built && mapReady && !!map.getLayer(FILL);
   const stripInfo = () => { const k = field(), f = FIELDS[k]; return { label: t('asrBy_' + k), colors: colorsOf(f), cats: !!f.cats,
     lo: f.cats ? '' : fmt(k, f.breaks[0]), hi: f.cats ? '' : fmt(k, f.breaks[f.breaks.length - 1]) + '+' }; };   // v184: the folded key's end labels
-  const selectBlock = n => { if (mapReady && map.getLayer('bp-asr-blk-sel')) map.setFilter('bp-asr-blk-sel', ['==', ['get', 'n'], n || '']); };
-  return { sync, keyHTML, setPick, build, shown, blocksNow, stripInfo, selectBlock, same, tipAt: e => blocksNow() && map.getLayer(FILL) && map.queryRenderedFeatures(e.point, { layers: [FILL] }).length > 0 };
+  const selectBlock = n => { if (mapReady && map.getLayer('bp-asr-blk-sel')) map.setFilter('bp-asr-blk-sel', ['==', ['get', 'blk'], n || '']); };
+  return { sync, keyHTML, get pick() { return pick; }, setPick, build, shown, blocksNow, stripInfo, selectBlock, same, tipAt: e => blocksNow() && map.getLayer(FILL) && map.queryRenderedFeatures(e.point, { layers: [FILL] }).length > 0 };
 })();
 
 const SelAreas = (() => {
@@ -14018,6 +14096,7 @@ function setupMapMenus() {
 
 /* ---------- v172: the Map menu (style, satellite, the basemap's own labels, hills, 3D, street filters) ---------- */
 const MapMenu = (() => {
+  let peek = 0;
   const el = () => $('map-panel');
   const BM = [['pois', 'mmPois'], ['buildings', 'mmBuildings'], ['addresses', 'mmAddresses'], ['shields', 'mmShields']];
   const bmShown = k => k === 'shields' ? basemapHide.shields === false : !basemapHide[k];
@@ -14026,6 +14105,8 @@ const MapMenu = (() => {
     const p = el(); if (!p) return;
     p.innerHTML = `<p class="areas-cap">${esc(t('mmStyle'))}</p><div class="mm-pills">${FLAVORS.map(v => pill('data-mm-style', v, t('flavor_' + v), false)).join('')}${pill('data-mm-style', 'sat', t('mmSat'), false)}</div>
       <p class="areas-cap">${esc(t('mmOnBasemap'))}</p><div class="mm-pills">${BM.map(([k, l]) => pill('data-mm-bm', k, t(l), false)).join('')}</div>
+      <p class="areas-cap">${esc(t('mmRoads'))}<button type="button" class="mm-reset" id="mm-road-reset" hidden>${esc(t('mmRoadReset'))}</button></p><div class="mm-roads">${Object.entries(ROAD_RANGE).map(([k, [a, b, st]]) => `<label for="mm-road-${k}">${esc(t('mmRoad_' + k))}</label><input type="range" id="mm-road-${k}" data-mm-road="${k}" min="${a}" max="${b}" step="${st}" autocomplete="off"><output for="mm-road-${k}" id="mm-road-${k}-v"></output>`).join('')}</div>
+      <p class="mm-note">${esc(t('mmRoadNote'))}</p>
       <p class="areas-cap">${esc(t('mmHills'))}</p><div class="mm-pills">${pill('data-mm-hill', 'hillshade', t('lyr_hillshade'), false)}${pill('data-mm-hill', 'contours', t('lyr_contours'), false)}</div>
       <p class="mm-note">${esc(t('mmHillsNote'))}</p>
       <p class="areas-cap">${esc(t('mm3d'))}</p><div class="lseg mm-3d" role="group" aria-label="${esc(t('mm3d'))}">${[['flat', 'mm3dFlat'], ['hills', 'mm3dHills'], ['bldg', 'mm3dBldg']].map(([v, l]) => `<button type="button" data-mm-d3="${v}" aria-pressed="false">${esc(t(l))}</button>`).join('')}</div>
@@ -14037,13 +14118,18 @@ const MapMenu = (() => {
       else if (b.dataset.mmBm) { const k = b.dataset.mmBm; setBasemapHide(k, bmShown(k)); }
       else if (b.dataset.mmHill) { const k = b.dataset.mmHill; setOverlay(k, overlayMode[k] === 'on' ? 'off' : 'on'); }
       else if (b.dataset.mmD3) set3d(b.dataset.mmD3);
+      else if (b.id === 'mm-road-reset') setRoadLook(ROAD_DEF);
       else if (b.id === 'mm-filter') { setTimeout(() => $('quiet-btn').click()); return; }
       setTimeout(sync);
     });
+    p.addEventListener('input', e => { const k = e.target.dataset.mmRoad; if (!k) return; setRoadLook({ [k]: +e.target.value }); sync();
+      if (PHONE) { p.classList.add('mm-peek'); clearTimeout(peek); peek = setTimeout(() => p.classList.remove('mm-peek'), 1200); } });   // the menu covers a phone's map: see through it while a slider moves
     sync();
   }
   function sync() {
     const p = el(); if (!p || !p.childElementCount) return;
+    for (const k of Object.keys(ROAD_RANGE)) { $('mm-road-' + k).value = roadLook[k]; $('mm-road-' + k + '-v').textContent = roadLook[k] + (k === 'contrast' ? '%' : ' px'); }
+    $('mm-road-reset').hidden = JSON.stringify(roadLook) === JSON.stringify(ROAD_DEF);
     p.querySelectorAll('[data-mm-style]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mmStyle === 'sat' ? satOn : !satOn && basemapFlavor === b.dataset.mmStyle));
     p.querySelectorAll('[data-mm-bm]').forEach(b => b.setAttribute('aria-pressed', bmShown(b.dataset.mmBm)));
     p.querySelectorAll('[data-mm-hill]').forEach(b => b.setAttribute('aria-pressed', overlayMode[b.dataset.mmHill] === 'on'));
@@ -14540,7 +14626,7 @@ function drawBunting() {
   await Promise.race([AMLib.ready, new Promise(r => setTimeout(r, 3000))]);
   factsP.then(() => render());
   applyHash();
-  try { const q = new URLSearchParams(bootHash.slice(1)); CardLots.fromHash({ lot: q.get('lot'), lots: q.get('lots'), lotf: q.get('lotf'), lotl: q.get('lotl'), lotv: q.get('lotv') }); } catch (e) { console.warn('[block-party] lot link', e); }
+  lotsFromHash(bootHash);
   try { Ride.restoreTrace(); } catch (e) { console.warn('[block-party] trace', e); }
   // a copy's own files (SITES), unless the link already says which files to show
   if (SITE.files.length && (h.sources || !h.urls.length)) {
