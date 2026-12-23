@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build: v189 -->
+<!-- build: v190 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -1128,6 +1128,10 @@ body.picker-embed .lookup { padding-top: 12px; }
   body.picker-embed .map-wrap { height: 360px; }
 }
 body.site-picker #seg-list .seg-ft { display: none !important; }
+/* v190: only the map; the page around it has the menus and the list */
+body.picker-maponly .lookup, body.picker-maponly .results, body.picker-maponly #results { display: none !important; }
+body.picker-maponly .app, body.picker-maponly .app:has(#tools:not(.no-sel)) { display: block; min-height: 0; }
+body.picker-maponly .map-wrap { height: 100vh; border: 0; }
 body.site-picker #tools:not(.no-sel) { position: sticky; top: 0; z-index: 7; background: var(--paper); padding-top: 10px; padding-bottom: 6px; align-self: start; }
 body.site-picker .app:has(#tools:not(.no-sel)) { grid-template-rows: auto auto auto 1fr; grid-template-areas: "head map" "tools map" "lookup map" "results map"; }
 @media (max-width: 860px) { body.site-picker .app:has(#tools:not(.no-sel)) { grid-template-areas: "head" "tools" "lookup" "map" "results"; } }
@@ -1694,7 +1698,7 @@ window.GoogleDrive = (() => {
 
 </script>
 <script>
-const _BUILD_VERSION = 'v189';
+const _BUILD_VERSION = 'v190';
 // airmapper-lib (burritojustice/airmapper-lib), shared with Airmapper: how a row picks its shape, CNNs or
 // lat / lon (geometryOf), and the switch from dots to shapes by zoom (autoZoom). Pinned to a commit, with
 // the same commit in vendor/airmapper-lib.js for when jsDelivr can't be reached.
@@ -1832,8 +1836,11 @@ const feat = k => SITE.features[k] !== false;
 // v156: a picker inside another page's iframe (?site=cjf-apply&embed=1): no header or Continue button; each change
 // posts { type: 'bp-pick', cnns, places } to the parent page, and the page's height as { type: 'bp-height' }
 SITE.embed = !!SITE.picker && (() => { try { return new URLSearchParams(location.search).get('embed') === '1' && window.parent !== window; } catch (e) { return false; } })();
+// v190: &ui=map leaves only the map (pick/start.js has the menus). The page around it can set what's picked with
+// { type: 'bp-set', cnns: [...] }, and gets { type: 'bp-ready' } once the map can take one
+SITE.mapOnly = SITE.embed && new URLSearchParams(location.search).get('ui') === 'map';
 const Embed = (() => {
-  let last = '', lastH = 0;
+  let last = '', lastH = 0, ready = false;
   const send = msg => { try { window.parent.postMessage(msg, '*'); } catch (e) { } };
   return {
     post() {
@@ -1848,6 +1855,19 @@ const Embed = (() => {
       if (!SITE.embed) return;
       const wide = window.innerWidth > 860, h = Math.ceil(document.documentElement.scrollHeight);
       if (wide || Math.abs(h - lastH) > 4) { lastH = h; send({ type: 'bp-height', height: h, wide }); }
+    },
+    ready() {
+      if (!SITE.embed || ready) return;
+      ready = true;
+      addEventListener('message', e => {
+        if (e.source !== window.parent || !e.data || e.data.type !== 'bp-set' || !Array.isArray(e.data.cnns)) return;
+        const items = e.data.cnns.slice(0, 500).map(c => Logic.item(+c)).filter(Boolean);
+        const had = checkedSegs().map(s => s.cnn).sort().join(), now = items.map(s => s.cnn).sort().join();
+        if (had === now) return;
+        setResults(items, '', 'all');
+        fitSegs(items);
+      });
+      send({ type: 'bp-ready' });
     },
   };
 })();
@@ -14568,6 +14588,7 @@ function drawBunting() {
     $('apply').after(skip);
     if (SITE.embed) {
       document.body.classList.add('picker-embed');
+      if (SITE.mapOnly) document.body.classList.add('picker-maponly');
       addEventListener('resize', () => Embed.height());
       if ('ResizeObserver' in window) new ResizeObserver(() => Embed.height()).observe(document.body);
       setTimeout(() => Embed.post(), 0);
@@ -14622,8 +14643,10 @@ function drawBunting() {
   Ride.setup();
   Drops.setupUI();
   // the street facts (small) before the first cards, so they don't start reading tiles; at most 4 s
-  await Promise.race([factsP, new Promise(r => setTimeout(r, 4000))]);
-  await Promise.race([AMLib.ready, new Promise(r => setTimeout(r, 3000))]);
+  if (!SITE.mapOnly) {
+    await Promise.race([factsP, new Promise(r => setTimeout(r, 4000))]);
+    await Promise.race([AMLib.ready, new Promise(r => setTimeout(r, 3000))]);
+  } else try { map.cooperativeGestures.enable(); } catch (e) { }   // one finger (or the wheel) scrolls the page around the map
   factsP.then(() => render());
   applyHash();
   lotsFromHash(bootHash);
@@ -14639,6 +14662,7 @@ function drawBunting() {
   // keep the spinner until the map has drawn the link (or a few seconds, whichever comes first)
   const done = () => { const el = $('map-loading'); if (el) el.remove(); };
   if (many) { map.once('idle', done); setTimeout(done, 6000); } else done();
+  Embed.ready();
 })();
 </script>
 </body>
