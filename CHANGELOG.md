@@ -2,12 +2,21 @@
 
 All changes are in `index.html` unless noted. `data/streets.json` and `scripts/build_data.py` are unchanged since v1.
 
-## v188
+## v190
 
 - **The first step of an application, for Squarespace or any web page** (`pick/start.js`): name, organization and location, then on to the Airtable form with all of it filled in. Two lines to paste, set up for Civic Joy Fund's 2027 grants and the 2027 Block Party Fund. See `pick/SQUARESPACE.md`.
 - **Picking a location without a map:** type a street, choose a cross street, then choose the next cross street, one farther along, or just the corner. Each menu only offers what fits the one before. A street address finds its block. It works alone, and stays if the map can't load. On its own page: `pick/?map=off`.
 - **The map and the menus share one list:** a click on the map adds or takes out a block, and a menu choice shows on the map. The picker has a map-only embed for this (`?site=cjf-apply&embed=1&ui=map`), where one finger or the mouse wheel scrolls the page rather than the map.
 - `pick/logic.js` is Block Party's own street lookup, copied out of `index.html` by `scripts/build_pick_logic.mjs`.
+
+## v189
+
+- **Assessor blocks work again.** With the newest Assessor data, a block's number was overwritten by its median unit count, so labels said "1", a click outlined every block, and the panel stayed on "Checking…".
+- **The page's address keeps the Lots settings:** what lots and blocks are colored by, filters, labels, outlines, and blocks only (`lots=`, `blks=`, `lotf=`, `lotl=`, `lotv=`, `lotb=1`). Opening it shows the same map.
+- **Street names are easier to read:** a 2 px halo (was 1), and somewhat stronger color: darker on light maps, lighter on Dark, Black and satellite. Map menu → Street names has sliders for size, halo and contrast.
+- On Dark and Black, the Muni band is a muted brown instead of bright pink, and bike lanes, Slow Streets and their names use their lighter colors with a dark halo.
+- Block charts: sales are green, year built stays blue, and building work uses neither.
+- Blocks can be colored by the spread for homes only (houses and condo units), once sf-blocks' Assessor data has it (sf-blocks #265).
 
 ## v187
 
