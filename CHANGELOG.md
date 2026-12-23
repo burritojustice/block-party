@@ -2,6 +2,14 @@
 
 All changes are in `index.html` unless noted. `data/streets.json` and `scripts/build_data.py` are unchanged since v1.
 
+## v186
+
+- **Links open at a sensible zoom.** A link to lots, assessor blocks or census areas (`#pick=…`) used to stay on the whole city; now the map goes to them. Every link fits what it names, and no closer than zoom 17.5, so one lot or a short street shows with the blocks around it. A lot number that's gone shows its block.
+- A link with both streets and picked lots or blocks fits all of them.
+- A corner link could stop partway, around zoom 13, on phones. Links now jump to their place instead of gliding there.
+- On computers, a link's place is kept clear of the open map key.
+- A file in a link (or a site's own files) no longer moves the map away from the place the link names.
+
 ## v185
 
 - **Labels** in the Lots key (#182): Off, Same as color, or Pick up to three fields (street number, year built, units, assessed value, last sale, use), one per line. A fourth replaces the first one picked, but never the street number. Labels start at zoom 17 when every field is short, else 18.

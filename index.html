@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build: v185 -->
+<!-- build: v186 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -1690,7 +1690,7 @@ window.GoogleDrive = (() => {
 
 </script>
 <script>
-const _BUILD_VERSION = 'v185';
+const _BUILD_VERSION = 'v186';
 // airmapper-lib (burritojustice/airmapper-lib), shared with Airmapper: how a row picks its shape, CNNs or
 // lat / lon (geometryOf), and the switch from dots to shapes by zoom (autoZoom). Pinned to a commit, with
 // the same commit in vendor/airmapper-lib.js for when jsDelivr can't be reached.
@@ -5551,8 +5551,18 @@ function readHash() {
     layers: Object.fromEntries(list('layers').map(x => x.split(':')).filter(x => x.length === 2)), lands: p.get('lands'),
     areas: Object.fromEntries(list('areas').map(x => x.split(':')).filter(x => x.length === 2)), urls: p.getAll('url'), sources: p.has('sources') ? list('sources') : null, pick: p.get('pick'), route: p.get('route') === '1' };
 }
-function applyHash() {
+// v186: how a link sets the view. It fits everything the link picks (streets, corners, lots, blocks), no closer than
+// LINK_MAX_ZOOM, so one lot or a short street shows with the blocks around it. Files in the link don't move the map
+// away from a place it names (linkHasPlace), and a lot that's slow to load doesn't once you've moved it yourself.
+// It jumps: an animated move is cut short while the page is still laying itself out (a corner link stopped at zoom 13).
+// On computers it keeps clear of the open map key.
+const LINK_MAX_ZOOM = 17.5;
+let fitMaxZoom = 18, linkFit = false, linkHasPlace = false, handMoves = 0;
+function atLinkZoom(fn) { fitMaxZoom = LINK_MAX_ZOOM; linkFit = true; try { return fn(); } finally { fitMaxZoom = 18; linkFit = false; } }
+function applyHash() { atLinkZoom(applyLink); }
+function applyLink() {
   const h = readHash();
+  linkHasPlace = !!(h.cnn.length || h.pick || h.street.length || /[#&]lot=/.test(location.hash));
   if (h.lang && I18N[h.lang]) { LANG = h.lang; applyI18n(); }
   // always from the link, so a reload never brings back boxes the browser remembered (or put on the wrong ones)
   document.querySelectorAll('[data-quiet]').forEach(i => i.checked = h.quiet.includes(i.dataset.quiet));
@@ -5561,7 +5571,11 @@ function applyHash() {
   for (const [k, v] of Object.entries(h.areas)) if (!AREA_GROUP_KEYS.includes(k)) setArea(k, v, false);
   if (h.lands) setLandCats(h.lands.split(','), false);
   if (!SITE.picker) for (const u of h.urls) Drops.addURL(u, true);
-  if (h.pick) SelAreas.restore(h.pick);
+  if (h.pick) {
+    const n = handMoves;
+    SelAreas.restore(h.pick).then(shapes => { if (shapes && shapes.length && n === handMoves) atLinkZoom(() => fitSegs([...checkedSegs(), ...shapes])); })
+      .catch(e => console.warn('[block-party] pick link', e));
+  }
   state.route = h.route;
   if (h.minor !== Logic.db.includeMinor) { $('include-minor').checked = h.minor; Logic.setIncludeMinor(h.minor); refreshMapFilter(); }
   if (h.all !== Logic.db.searchAll) { $('search-all').checked = h.all; Logic.setSearchAll(h.all); refreshMapFilter(); }
@@ -5953,6 +5967,7 @@ function addMapLayers() {
   collectLineLabelLayers();
   basemapLabelIds = map.getStyle().layers.filter(l => l.type === 'symbol' && !l.id.startsWith('bp-')).map(l => l.id);
   mapReady = true;
+  map.on('movestart', e => { if (e.originalEvent) handMoves++; });   // v186: see applyHash
   arrangeLayers();
   refreshMapFilter();
   Areas.apply();
@@ -9832,7 +9847,7 @@ const Drops = (() => {
     if (sf && sf.title && f.fields.includes(sf.title)) f.nameField = sf.title;
     prep(f);
     files.push(f);
-    addLayers(f); fit(f);
+    addLayers(f); if (!(quiet && linkHasPlace)) fit(f);   // v186: the link's place wins
     toast(t(f.skipped ? 'dropAddedSkip' : 'dropAdded', { name, n: f.feats.length.toLocaleString(), k: f.skipped.toLocaleString() }));
     renderMenu(); changed();
     if (!quiet) nextSteps(f);   // not for files the link or the site brings back (v109)
@@ -12493,21 +12508,26 @@ const SelAreas = (() => {
     if (e.target.closest('.facts')) return;
     goPick(n);
   }
-  // from a link: #pick=ablk:0587;0588
+  // a pick's outline as lines, for fitSegs
+  const ringsOf = g => g ? (g.type === 'Polygon' ? [g.coordinates] : g.coordinates).map(p => ({ coords: p[0] })) : [];
+  // from a link: #pick=ablk:0587;0588. Returns the outlines, to zoom to
   async function restore(v) {
     const [k, list] = String(v || '').split(':'); if (!k || !list || !(k === 'parcel' || AREA_SETS.some(c => c.k === k))) return;
     if (k === 'parcel') {
       await Areas.need('ablk'); pickSet = 'parcel'; picks = new Set();
+      const shapes = [];
       for (const lot of list.split(';').filter(Boolean)) {
-        const r = await Parcels.findLot(lot, Areas.geom('ablk', lot.slice(0, -3)));
+        const block = Areas.geom('ablk', lot.slice(0, -3)), r = await Parcels.findLot(lot, block);
         if (r) { lotStore.set(lot, { geom: r.geom, l: r.l }); picks.add(lot); }
+        shapes.push(...ringsOf(r ? r.geom : block));   // a lot number that's gone: its block
       }
-      showSet('parcel'); drawPicks(); return;
+      showSet('parcel'); drawPicks(); return shapes;
     }
     await needSet(k);
     pickSet = k; picks = new Set(list.split(';').filter(Boolean));
     showSet(k);
     drawPicks();
+    return [...picks].flatMap(n => ringsOf(geomOf(n)));
   }
   function exportRows() {
     if (!pickSet || !picks.size) return [];
@@ -14359,12 +14379,13 @@ function fitSegs(segs) {
   if (!mapReady || !segs.length) return;
   const b = new maplibregl.LngLatBounds();
   segs.forEach(s => s.coords.forEach(c => b.extend(c)));
+  const small = window.innerWidth <= 860, pad = small ? 50 : 90, ms = linkFit || reducedMotion() ? 0 : 900;
+  const lg = $('legend'), key = linkFit && !small && lg && lg.open && map.getCanvas().clientWidth >= 700 ? Math.min(lg.offsetWidth + 40, map.getCanvas().clientWidth / 2) : 0;
+  const token = ++fitToken;
   if (segs.every(isInt) && segs.length === 1) {   // a single corner: just center on it
-    map.easeTo({ center: segs[0].coords[0], zoom: Math.max(map.getZoom(), 17), duration: reducedMotion() ? 0 : 900 });
+    map.easeTo({ center: segs[0].coords[0], zoom: linkFit ? 17 : Math.max(map.getZoom(), 17), offset: [key / 2, 0], duration: ms });
     return;
   }
-  const small = window.innerWidth <= 860, pad = small ? 50 : 90;
-  const token = ++fitToken;
   // fitBounds measures the blocks at sea level. Once the terrain under them has loaded, hills sit closer
   // to the camera and look bigger, so a fit made before then (opening a #cnn= link) can spill off screen.
   // After the move, once the terrain there has loaded, measure again and zoom out just enough. Moving the
@@ -14392,7 +14413,7 @@ function fitSegs(segs) {
     if (ready || ++tries >= 40) refit(); else setTimeout(wait, 250);
   };
   map.once('moveend', () => setTimeout(wait, 100));
-  map.fitBounds(b, { padding: pad, maxZoom: 18, duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 900 });
+  map.fitBounds(b, { padding: key ? { top: pad, bottom: pad, right: pad, left: Math.max(pad, key) } : pad, maxZoom: fitMaxZoom, duration: ms });
 }
 let fitToken = 0;
 function resetView() {
