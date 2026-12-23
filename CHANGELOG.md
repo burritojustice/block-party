@@ -2,6 +2,11 @@
 
 All changes are in `index.html` unless noted. `data/streets.json` and `scripts/build_data.py` are unchanged since v1.
 
+## v187
+
+- On a phone, a link to a place or a file opens scrolled to the map. It stays put if you've already touched the page.
+- Street names over satellite are right after the Dark or Black style: they kept that style's dark grey text and black halo. They now always use the Light style's colors there, and the style's own come back when satellite is turned off.
+
 ## v186
 
 - **Links open at a sensible zoom.** A link to lots, assessor blocks or census areas (`#pick=…`) used to stay on the whole city; now the map goes to them. Every link fits what it names, and no closer than zoom 17.5, so one lot or a short street shows with the blocks around it. A lot number that's gone shows its block.
