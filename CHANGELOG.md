@@ -2,6 +2,13 @@
 
 All changes are in `index.html` unless noted. `data/streets.json` and `scripts/build_data.py` are unchanged since v1.
 
+## v191
+
+- **Blocks stay on longer:** lots take over at zoom 15.5 (was about 14.5), which leaves more room for block labels.
+- **The fade is back when blocks and lots show different things**, without the mud: the block colors fade out first, then the lots fade in, so two palettes never mix. Each block keeps an outline in its color while that happens.
+- **New in the Lots key:** "Lots from" moves the changeover in half steps from zoom 14.5 to 18, and "Change by" picks Fade or Switch. This browser remembers both; links don't carry them.
+- **Labels for lots and blocks can differ.** There's one Labels row while both show the same thing, and one each when they don't, or after Set separately. Block labels can also show total value and the spread in value. Links keep them (`blkl=`).
+
 ## v190
 
 - **The first step of an application, for Squarespace or any web page** (`pick/start.js`): name, organization and location, then on to the Airtable form with all of it filled in. Two lines to paste, set up for Civic Joy Fund's 2027 grants and the 2027 Block Party Fund. See `pick/SQUARESPACE.md`.
